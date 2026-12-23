@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Barokai/psnprofiles-app/compare/v1.2.0...v1.3.0) (2026-12-23)
+
+
+### Features
+
+* zoom into pictures and calm the video player ([#62](https://github.com/Barokai/psnprofiles-app/issues/62)) ([a560d6a](https://github.com/Barokai/psnprofiles-app/commit/a560d6a2cfc4772936b3ee70f723ae6402bfdda1))
+
 ## [1.2.0](https://github.com/Barokai/psnprofiles-app/compare/v1.1.0...v1.2.0) (2026-12-23)
 
 
