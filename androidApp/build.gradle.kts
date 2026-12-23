@@ -43,6 +43,13 @@ android {
         }
     }
 
+    lint {
+        checkDependencies = true // also checks the shared module
+        warningsAsErrors = true
+        // Renovate takes care of updates; a new release must not break the build of an unrelated change.
+        disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -53,6 +60,7 @@ kotlin {
     jvmToolchain(17)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        allWarningsAsErrors = true
     }
 }
 

@@ -12,9 +12,12 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - `./gradlew :androidApp:assembleDebug`: build the debug APK.
 - `./gradlew :shared:testAndroidHostTest`: run the parser tests in `shared/src/commonTest` on the JVM (no device needed).
 - `./gradlew :shared:compileTestKotlinIosSimulatorArm64`: compile the iOS code (works without macOS).
+- `./gradlew spotlessApply`: format the code (ktlint, rules in `.editorconfig`). `spotlessCheck` only checks.
+- `./gradlew :androidApp:lintDebug`: Android Lint; warnings count as errors.
 - `./gradlew installDebug`: install on a device/emulator.
 - `./gradlew clean` / `cleanup.sh`: clean build output and IDE state (the script deletes `.idea`, `.gradle`, `build`, iOS Pods).
-- CI runs the three tasks above; run them before pushing. There is no lint task and there are no UI tests.
+- CI runs all of the tasks above except `installDebug` and `clean`; run them before pushing. There are no UI tests.
+- Compiler warnings fail the build, except deprecated calls. Lint does not cover `shared/`, so this is its static analysis.
 - Requires JDK 17.
 
 ## Rules and gotchas
@@ -24,6 +27,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Load pages with `loadPage` and show them with `rememberPage` / `PageErrorMessage`. Expected failures are `PageError`s; screens must not call the HTTP client themselves.
 - Don't store or redistribute PSNProfiles content in the repo. The locally saved pages (`guide.html`, `game.html`, `brotato.html` and their `*_files/`) are gitignored test fixtures: keep them out of commits.
 - Only debug APKs are built; there is no release signing or Play Store distribution.
+- CI: `.github/scripts/check_apk.sh` lists the permissions the APK may ask for; `pr_title.yml` checks the PR title. Actions are pinned to commit SHAs.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`; releases only via manual `workflow_dispatch` with "Create Release" and a version.
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
 - Keep `docs/PLAN.md` current: remove an item in the PR that finishes it, add new ones when they are decided. The repo is public, so describe ideas on their own and do not name the maintainer's other projects.

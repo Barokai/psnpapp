@@ -10,6 +10,12 @@ plugins {
 kotlin {
     jvmToolchain(17)
 
+    compilerOptions {
+        // Every other warning fails the build. Deprecated calls are left for the clean-up in docs/PLAN.md.
+        allWarningsAsErrors = true
+        freeCompilerArgs.add("-Xwarning-level=DEPRECATION:warning")
+    }
+
     android {
         namespace = "com.psnp.app.common"
         compileSdk = (findProperty("android.compileSdk") as String).toInt()

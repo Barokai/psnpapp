@@ -32,6 +32,11 @@ To run the project locally on your Android device or emulator:
 ./gradlew installDebug
 ```
 
+To format the code and run the static analysis:
+```bash
+./gradlew spotlessApply :androidApp:lintDebug
+```
+
 To run the parser tests (no device needed):
 ```bash
 ./gradlew :shared:testAndroidHostTest
@@ -45,8 +50,10 @@ To run the parser tests (no device needed):
 > This keeps machine-specific paths out of version control and prevents CI failures.
 
 ### CI/CD Pipeline
-- **Automated Builds**: Every push to `main` and all Pull Requests automatically run the parser tests, compile the iOS code and build a debug APK.
-- **GitHub Artifacts**: Download the latest build from the "Actions" tab.
+- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the parser tests, compile the iOS code and build a debug APK. Compiler warnings fail the build, except for deprecated calls.
+- **APK Check**: The build fails if the APK asks for a new permission or is not signed with the shared debug key.
+- **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
+- **GitHub Artifacts**: Download the latest build from the "Actions" tab. They are kept for 14 days.
 - **Manual Releases**: To create a formal release with a changelog:
   1. Go to the **Actions** tab in GitHub.
   2. Select **Android Build & Release**.
