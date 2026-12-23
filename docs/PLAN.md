@@ -5,8 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Small pictures in guides:** show icons that authors uploaded themselves inside the sentence. First find out whether
-   that works without the text jumping while they load.
+Nothing is decided at the moment.
 
 ## Help wanted
 
