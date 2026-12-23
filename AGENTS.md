@@ -3,7 +3,7 @@
 Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` is the public plan of what comes next.
 
 ## Layout
-- `shared/`: KMP module (`commonMain`, `androidMain`, `iosMain`): parsing (`GuideRepository`), networking (Ktor), screens (Voyager) and the `NativeHtmlRenderer` HTML-to-Compose table/text engine. Most changes go here.
+- `shared/`: KMP module (`commonMain`, `androidMain`, `iosMain`): parsing (`GuideRepository`, `GuideContentParser`, `GuideTableParser`), networking (Ktor), screens (Voyager) and the components that draw a parsed guide (`components/GuideNodes.kt` and the other `Guide*.kt`). Most changes go here.
 - `androidApp/`: Android entry point, home screen widgets (`widget/`, plain `RemoteViews`; their data comes from `LastProfile` in `shared/`), resources, `debug.keystore`.
 - `iosApp/`: Xcode project (only `project.pbxproj` is tracked).
 - Versions live in `gradle/libs.versions.toml` and updated by Renovate (monthly, grouped).

@@ -1,0 +1,193 @@
+package components
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import io.kamel.image.KamelImage
+import io.kamel.image.asyncPainterResource
+import repository.GuideNode
+
+/** Adds a guide to a list. `anchorIndexes` relies on how many items each node takes. */
+fun LazyListScope.renderGuideNodes(
+    nodes: List<GuideNode>,
+    onAnchorClick: (String) -> Unit,
+    onImageClick: (String) -> Unit
+) {
+    nodes.forEachIndexed { index, node ->
+        when (node) {
+            is GuideNode.SectionHeader -> stickyHeader { GuideSectionTitle(node.title) }
+
+            is GuideNode.TrophyGroup -> {
+                stickyHeader { TrophyTitle(node, onImageClick) }
+                // One item per part: touch stops working in the lower part of very tall items.
+                item { TrophyPart(node, isLast = node.details.isEmpty()) { TrophyDescription(node) } }
+                itemsIndexed(node.details) { i, detail ->
+                    TrophyPart(node, isLast = i == node.details.lastIndex) {
+                        StaticGuideNode(detail, onAnchorClick, onImageClick, node.details.isJoinedToNext(i))
+                    }
+                }
+            }
+
+            is GuideNode.GenericBox -> item { TextBox(node, onAnchorClick, onImageClick) }
+
+            is GuideNode.GuideInfoBox -> item { GuideInfoCard(node, onAnchorClick) }
+
+            else -> item { StaticGuideNode(node, onAnchorClick, onImageClick, nodes.isJoinedToNext(index)) }
+        }
+    }
+}
+
+@Composable
+private fun TextBox(node: GuideNode.GenericBox, onAnchorClick: (String) -> Unit, onImageClick: (String) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        elevation = 1.dp,
+        backgroundColor = MaterialTheme.colors.card,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colors.cardBorder)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 12.dp)) {
+            StaticGuideNodes(node.details, onAnchorClick, onImageClick)
+        }
+    }
+}
+
+@Composable
+fun StaticGuideNodes(nodes: List<GuideNode>, onAnchorClick: (String) -> Unit, onImageClick: (String) -> Unit) {
+    Column {
+        nodes.forEachIndexed { index, node ->
+            StaticGuideNode(node, onAnchorClick, onImageClick, nodes.isJoinedToNext(index))
+        }
+    }
+}
+
+@Composable
+private fun StaticGuideNode(
+    node: GuideNode,
+    onAnchorClick: (String) -> Unit,
+    onImageClick: (String) -> Unit,
+    joinsNext: Boolean
+) {
+    when (node) {
+        is GuideNode.Paragraph -> GuideText(node, onAnchorClick)
+
+        is GuideNode.ImageNode -> GuideImage(node.url, onClick = { onImageClick(node.url) })
+
+        is GuideNode.YouTubeNode -> VideoThumbnail(
+            node.videoId,
+            onClick = { onAnchorClick("https://www.youtube.com/watch?v=${node.videoId}") }
+        )
+
+        is GuideNode.TagNode -> GuideTag(node)
+
+        is GuideNode.RoadmapGrid -> RoadmapTrophies(node, onAnchorClick)
+
+        is GuideNode.Table -> GuideTable(node, joinsNext, onAnchorClick, onImageClick)
+
+        is GuideNode.LinkedGuide -> LinkedGuideCard(node, onClick = { onAnchorClick(node.url) })
+
+        else -> {}
+    }
+}
+
+@Composable
+private fun GuideText(node: GuideNode.Paragraph, onLinkClick: (String) -> Unit) {
+    if (node.spans.isEmpty()) return
+    val annotatedString = buildAnnotatedString {
+        for (span in node.spans) {
+            val link = span.link?.takeIf { it.isNotEmpty() }
+            if (link != null) pushLink(LinkAnnotation.Clickable(link) { onLinkClick(link) })
+            withStyle(
+                style = SpanStyle(
+                    fontWeight = if (span.isBold) FontWeight.Bold else null,
+                    fontStyle = if (span.isItalic) FontStyle.Italic else null,
+                    color = if (span.link != null) MaterialTheme.colors.primary else Color.Unspecified,
+                    textDecoration = if (span.link != null) TextDecoration.Underline else null
+                )
+            ) {
+                append(span.text)
+            }
+            if (link != null) pop()
+        }
+    }
+    Text(
+        text = annotatedString,
+        style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
+            .copy(color = MaterialTheme.colors.onSurface),
+        modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth()
+    )
+}
+
+@Composable
+private fun GuideImage(url: String, onClick: () -> Unit) {
+    KamelImage(
+        resource = { asyncPainterResource(data = url) },
+        contentDescription = "Guide Image",
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
+        onFailure = { Text("Failed to load image") }
+    )
+}
+
+@Composable
+private fun VideoThumbnail(videoId: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxWidth().aspectRatio(16 / 9f).padding(vertical = 8.dp).clickable {
+            onClick()
+        },
+        contentAlignment = Alignment.Center
+    ) {
+        KamelImage(
+            resource = { asyncPainterResource(data = "https://img.youtube.com/vi/$videoId/0.jpg") },
+            contentDescription = "YouTube Thumbnail",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Surface(
+            color = Color.Black.copy(alpha = 0.6f),
+            shape = CircleShape,
+            modifier = Modifier.size(64.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = "Play Video",
+                tint = Color.White,
+                modifier = Modifier.size(48.dp).padding(8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun GuideTag(node: GuideNode.TagNode) {
+    Box(
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            .background(hexColor(node.colorHex), shape = RoundedCornerShape(4.dp))
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(text = node.text, color = Color.White, style = MaterialTheme.typography.button)
+    }
+}
+
+/** Tables without anything between them form one block, so they are drawn without a gap. */
+private fun List<GuideNode>.isJoinedToNext(index: Int): Boolean =
+    this[index] is GuideNode.Table && (getOrNull(index + 1) as? GuideNode.Table)?.joinsPrevious == true

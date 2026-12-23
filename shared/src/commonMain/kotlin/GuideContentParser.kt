@@ -1,0 +1,151 @@
+package repository
+
+import com.fleeksoft.ksoup.nodes.Element
+import com.fleeksoft.ksoup.nodes.Node
+import com.fleeksoft.ksoup.nodes.TextNode
+
+/** Turns what is inside of [parent] into nodes, in the same order. */
+internal fun parseContent(parent: Element): List<GuideNode> = GuideContentParser().parse(parent)
+
+/** How the text at one place in the page looks and where it links to. */
+private data class TextContext(val isBold: Boolean = false, val isItalic: Boolean = false, val link: String? = null)
+
+/** Collects pieces of text until something ends the paragraph. */
+private class GuideContentParser {
+    private val nodes = mutableListOf<GuideNode>()
+    private val spans = mutableListOf<TextSpan>()
+
+    fun parse(parent: Element): List<GuideNode> {
+        parent.childNodes().filterNot { it is Element && it.isEmptyHeading() }.forEach { read(it, TextContext()) }
+        endParagraph()
+        return mergeAdjacentTables(nodes)
+    }
+
+    private fun Element.isEmptyHeading() = (hasClass("title") || tagName() in listOf("h3", "h4")) && text().isEmpty()
+
+    private fun endParagraph(isHeader: Boolean = false) {
+        if (spans.any { it.text.isNotBlank() }) nodes.add(GuideNode.Paragraph(spans.toList(), isHeader))
+        spans.clear()
+    }
+
+    private fun addBlock(node: GuideNode?) {
+        endParagraph()
+        if (node != null) nodes.add(node)
+    }
+
+    private fun addText(text: String, context: TextContext) {
+        if (text.isNotEmpty()) spans.add(TextSpan(text, context.isBold, context.isItalic, context.link))
+    }
+
+    private fun readChildren(element: Element, context: TextContext) =
+        element.childNodes().forEach { read(it, context) }
+
+    private fun read(node: Node, context: TextContext) {
+        if (node is TextNode) addText(node.text(), context)
+        if (node !is Element) return
+        val linkedGuide = if (node.hasClass("linked-guide")) parseLinkedGuide(node) else null
+        when {
+            node.hasClass("roadmap-intended-trophies") -> addBlock(parseRoadmapGrid(node))
+
+            linkedGuide != null -> addBlock(linkedGuide)
+
+            node.hasClass("lazyYT") && node.hasAttr("data-youtube-id") ->
+                addBlock(GuideNode.YouTubeNode(node.attr("data-youtube-id")))
+
+            else -> readTag(node, context)
+        }
+    }
+
+    private fun readTag(element: Element, context: TextContext) {
+        when (val tag = element.tagName().lowercase()) {
+            "br", "p", "div", "li", "ul", "ol" -> {
+                endParagraph()
+                readChildren(element, context)
+                endParagraph()
+            }
+
+            "h1", "h2", "h3", "h4", "h5" -> {
+                endParagraph()
+                readChildren(element, context.copy(isBold = true))
+                endParagraph(isHeader = true)
+            }
+
+            "hr" -> endParagraph()
+
+            "table" -> {
+                endParagraph()
+                nodes.addAll(parseTable(element))
+            }
+
+            "span" -> if (element.hasClass("tag")) {
+                val text = element.text().trim()
+                addBlock(if (text.isEmpty()) null else GuideNode.TagNode(text, tagColor(element)))
+            } else {
+                readChildren(element, context.withClassesOf(element))
+            }
+
+            "img" -> if (element.hasClass("input") || element.hasClass("icon-sprite")) {
+                // Buttons of the controller and the like, in the middle of the text.
+                element.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
+            } else {
+                addBlock(parseImage(element))
+            }
+
+            "iframe" -> addBlock(parseVideoFrame(element))
+
+            "a" -> readChildren(
+                element,
+                context.withClassesOf(element).copy(link = resolveLink(element.attr("href")) ?: context.link)
+            )
+
+            else -> readChildren(
+                element,
+                context.copy(
+                    isBold = context.isBold || tag == "b" || tag == "strong",
+                    isItalic = context.isItalic || tag == "i" || tag == "em"
+                )
+            )
+        }
+    }
+
+    private fun TextContext.withClassesOf(element: Element) =
+        copy(isBold = isBold || element.hasClass("bold"), isItalic = isItalic || element.hasClass("italic"))
+}
+
+private fun parseImage(image: Element): GuideNode? {
+    val url = resolveUrl(image.attr("src"))
+    return when {
+        url.contains("youtube.com/vi/") -> GuideNode.YouTubeNode(url.substringAfter("vi/").substringBefore("/"))
+        image.hasClass("trophy") || url.isEmpty() -> null
+        else -> GuideNode.ImageNode(url)
+    }
+}
+
+private fun parseVideoFrame(frame: Element): GuideNode? {
+    val url = frame.attr("src")
+    if (!url.contains("youtube.com/embed/")) return null
+    return GuideNode.YouTubeNode(url.substringAfterLast("/").substringBefore("?"))
+}
+
+private fun parseLinkedGuide(box: Element): GuideNode? {
+    val url = resolveLink(box.selectFirst("a")?.attr("href").orEmpty()) ?: return null
+    val name = box.selectFirst(".name") ?: return null
+    val description = name.parent()?.text().orEmpty().removePrefix(name.text()).trim()
+    return GuideNode.LinkedGuide(name.text().removePrefix("Linked:").trim(), description, url)
+}
+
+/** The trophies to earn in one step of the roadmap. */
+private fun parseRoadmapGrid(grid: Element): GuideNode? {
+    val trophies = grid.select("div.col-xs-6").mapNotNull { column ->
+        val trophy = column.selectFirst("div.trophy") ?: return@mapNotNull null
+        val title = trophy.selectFirst("a.title, a[href*='guide']") ?: return@mapNotNull null
+        GuideNode.RoadmapTrophy(
+            name = title.text().trim(),
+            desc = trophy.selectFirst(".small-info")?.text()?.trim().orEmpty(),
+            rarityLabel = trophyType(trophy.selectFirst("img")?.attr("src").orEmpty()),
+            anchor = anchorOf(title),
+            isEarned = trophy.hasClass("earned")
+        )
+    }.filter { it.name.isNotEmpty() }
+    return if (trophies.isEmpty()) null else GuideNode.RoadmapGrid(trophies)
+}
