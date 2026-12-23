@@ -376,6 +376,7 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
         is GuideNode.Table -> {
             RenderTable(node, joinsNext, onAnchorClick, onImageClick)
         }
+        is GuideNode.LinkedGuide -> LinkedGuideCard(node, onClick = { onAnchorClick(node.url) })
         else -> {}
     }
 }
@@ -523,10 +524,30 @@ private fun rememberCellWidth(): (cell: GuideNode.TableCell, readable: Boolean) 
                 is GuideNode.Paragraph -> paragraphWidth(node, readable)
                 is GuideNode.Table -> minColumnWidths(node) { cellWidth(it, readable) }.sum()
                 is GuideNode.ImageNode -> 40f
-                is GuideNode.YouTubeNode -> 120f
+                is GuideNode.YouTubeNode, is GuideNode.LinkedGuide -> 120f
                 else -> 0f
             }
         } ?: 0f)
         ::cellWidth
+    }
+}
+
+@Composable
+private fun LinkedGuideCard(node: GuideNode.LinkedGuide, onClick: () -> Unit) {
+    androidx.compose.material.Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).clickable(onClick = onClick),
+        elevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colors.primary)
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("ANOTHER GUIDE", style = MaterialTheme.typography.overline, color = Color.Gray)
+                Text(node.title, style = MaterialTheme.typography.subtitle1, color = MaterialTheme.colors.primary)
+                if (node.description.isNotEmpty()) {
+                    Text(node.description, style = MaterialTheme.typography.body2, color = Color.DarkGray)
+                }
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colors.primary)
+        }
     }
 }

@@ -17,11 +17,20 @@ class GuideLinkTest {
     }
 
     @Test
+    fun otherGuidesOpenAsGuides() {
+        for (url in listOf(
+            "https://psnprofiles.com/guide/123-other-guide",
+            "https://psnprofiles.com/guide/123-other-guide#1-overview",
+        )) assertEquals(GuideLink.Guide(url), resolve(url))
+    }
+
+    @Test
     fun otherLinksOpenAsPages() {
         for (url in listOf(
-            "https://psnprofiles.com/guide/123-other-guide#1-overview",
             "https://psnprofiles.com/trophy/7-moon-farm/1-seeds",
             "https://video.example/watch?v=1#t=30",
+            "https://video.example/guide/12-moon-farm",
+            "https://psnprofiles.com/guides/popular",
         )) assertEquals(GuideLink.Page(url), resolve(url))
     }
 }

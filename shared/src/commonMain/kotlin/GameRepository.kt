@@ -2,6 +2,7 @@ package repository
 
 import NetworkClient
 import com.fleeksoft.ksoup.Ksoup
+import com.fleeksoft.ksoup.nodes.Document
 import io.ktor.client.HttpClient
 
 data class TrophyRow(val name: String, val description: String, val earned: Boolean, val timestamp: String?, val imageUrl: String?, val rarity: String)
@@ -24,7 +25,10 @@ data class GameDetails(
     val totalPoints: Int
 )
 
-data class GamePage(val trophies: List<TrophyRow>, val details: GameDetails, val guideUrl: String?)
+/** A link to a guide. */
+data class GuideRef(val title: String, val url: String)
+
+data class GamePage(val trophies: List<TrophyRow>, val details: GameDetails, val guides: List<GuideRef>)
 
 object GameRepository {
 
@@ -36,9 +40,6 @@ object GameRepository {
 
     fun parseGame(html: String): GamePage {
         val doc = Ksoup.parse(html)
-
-        val guideNode = doc.selectFirst("a[href^=/guide/]")
-        val guideUrl = guideNode?.let { "https://psnprofiles.com" + it.attr("href") }
 
         val tempTrophies = mutableListOf<TrophyRow>()
         val rows = doc.select("table.zebra tr")
@@ -111,6 +112,15 @@ object GameRepository {
             }
         }
         val details = GameDetails(progAvatarUrl, progUsername, progEarnedCount, progTotalCount, progRank, progPercent, coverImgUrl, plats, pCount, gCount, sCount, bCount, tTrophies, tPoints)
-        return GamePage(tempTrophies, details, guideUrl)
+        return GamePage(tempTrophies, details, parseGuideRefs(doc))
     }
+
+    /** The page links the main guide first. A guide can be linked twice: as a tab and as a box with its title. */
+    private fun parseGuideRefs(doc: Document): List<GuideRef> =
+        doc.select("a[href*=/guide/]")
+            .groupBy { "https://psnprofiles.com" + it.attr("href").removePrefix("https://psnprofiles.com") }
+            .map { (url, links) ->
+                val title = links.firstNotNullOfOrNull { it.selectFirst("h3") } ?: links.first()
+                GuideRef(title.text().trim(), url)
+            }
 }

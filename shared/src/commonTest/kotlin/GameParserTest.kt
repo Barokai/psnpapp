@@ -1,5 +1,6 @@
 import repository.GameDetails
 import repository.GameRepository.parseGame
+import repository.GuideRef
 import repository.TrophyRow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,12 +33,30 @@ class GameParserTest {
     }
 
     @Test
-    fun linksToTheGuideWhenThereIsOne() {
+    fun listsEveryGuideOnceWithItsTitle() {
+        fun box(href: String, title: String) =
+            """<div class="guide-page-info"><a href="$href"><h3><span>$title</span></h3>Written by farmer_1 <b>7 Ratings</b></a></div>"""
+
         assertEquals(
-            "https://psnprofiles.com/guide/1-moon-farm",
-            parseGame("""<a href="/trophies/1">x</a><a href="/guide/1-moon-farm">Guide</a>""").guideUrl
+            listOf(
+                GuideRef("Moon Farm Trophy Guide", "https://psnprofiles.com/guide/1-moon-farm"),
+                GuideRef("Night Harvest", "https://psnprofiles.com/guide/2-night-harvest"),
+            ),
+            parseGame(
+                """<ul class="navigation"><li><a href="/trophies/1">Trophies</a></li><li><a href="/guide/1-moon-farm">Trophy Guide</a></li></ul>
+                ${box("https://psnprofiles.com/guide/1-moon-farm", "Moon Farm Trophy Guide")}${box("/guide/2-night-harvest", "Night Harvest")}
+                <a href="/guides/new">Write a guide</a>"""
+            ).guides
         )
-        assertEquals(null, parseGame("""<a href="/trophies/1">x</a>""").guideUrl)
+    }
+
+    @Test
+    fun aGuideWithoutABoxUsesTheTextOfItsLink() {
+        assertEquals(
+            listOf(GuideRef("Trophy Guide", "https://psnprofiles.com/guide/1-moon-farm")),
+            parseGame("""<a href="/guide/1-moon-farm">Trophy Guide</a>""").guides
+        )
+        assertEquals(emptyList(), parseGame("""<a href="/trophies/1">x</a>""").guides)
     }
 
     @Test

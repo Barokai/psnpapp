@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.renderGuideNodes
+import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.SystemAppearance
 import components.hexColor
@@ -38,12 +40,16 @@ import repository.markEarned
 import repository.resolveGuideLink
 import repository.withoutEarned
 
+/** [guideUrl] may end with the anchor of a section, which is shown first. */
 class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : Screen {
+    /** A guide can be opened from another guide: without its own key it would show the state of that one. */
+    override val key = "guide $guideUrl"
+
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        val page = rememberPage { GuideRepository.fetchGuide(guideUrl) }
+        val page = rememberPage { GuideRepository.fetchGuide(guideUrl.substringBefore("#")) }
         val guideNodes = page.content
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         var showTocMenu by remember { mutableStateOf(false) }
@@ -70,10 +76,19 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
 
         val anchorIndexMap = remember(filteredNodes) { filteredNodes.orEmpty().anchorIndexes() }
 
+        var startShown by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(filteredNodes) {
+            if (filteredNodes != null && !startShown) {
+                startShown = true
+                anchorIndexMap[guideUrl.substringAfter("#", "")]?.let { listState.scrollToItem(it) }
+            }
+        }
+
         val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
         val followLink: (String) -> Unit = { link ->
             when (val target = resolveGuideLink(link, guideUrl)) {
                 is GuideLink.Page -> uriHandler.openUri(target.url)
+                is GuideLink.Guide -> navigator?.push(GuideScreen(target.url, earnedTrophyNames))
                 is GuideLink.Section -> anchorIndexMap[target.anchor]?.let { index ->
                     coroutineScope.launch { listState.animateScrollToItem(index) }
                 }
@@ -125,17 +140,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
             )
             
             // Toggle controller dynamically localizing the hide logic physically on screen
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Hide Earned Trophies", style = MaterialTheme.typography.subtitle2)
-                Switch(
-                    checked = localHideEarned,
-                    onCheckedChange = { localHideEarned = it }
-                )
-            }
+            HideEarnedSwitch(localHideEarned) { localHideEarned = it }
             
             Divider()
 

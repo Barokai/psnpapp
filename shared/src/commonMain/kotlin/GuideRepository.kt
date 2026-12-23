@@ -50,6 +50,7 @@ sealed class GuideNode {
     )
     data class Table(val rows: List<List<TableCell>>, val isInvisible: Boolean, val joinsPrevious: Boolean = false) : GuideNode()
     data class GuideTitle(val title: String) : GuideNode()
+    data class LinkedGuide(val title: String, val description: String, val url: String) : GuideNode()
 }
 
 object GuideRepository {
@@ -385,6 +386,17 @@ object GuideRepository {
                     }
                     if (rmTrophies.isNotEmpty()) list.add(GuideNode.RoadmapGrid(rmTrophies))
                     return
+                }
+
+                if (node.hasClass("linked-guide")) {
+                    val url = resolveLink(node.selectFirst("a")?.attr("href").orEmpty())
+                    val name = node.selectFirst(".name")
+                    if (url != null && name != null) {
+                        flushSpans()
+                        val description = name.parent()?.text().orEmpty().removePrefix(name.text()).trim()
+                        list.add(GuideNode.LinkedGuide(name.text().removePrefix("Linked:").trim(), description, url))
+                        return
+                    }
                 }
 
                 if (node.hasClass("lazyYT") && node.hasAttr("data-youtube-id")) {
