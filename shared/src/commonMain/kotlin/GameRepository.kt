@@ -4,7 +4,9 @@ import NetworkClient
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import io.ktor.client.HttpClient
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class TrophyRow(
     val name: String,
     val description: String,
@@ -14,6 +16,7 @@ data class TrophyRow(
     val rarity: String
 )
 
+@Serializable
 data class GameDetails(
     val avatarUrl: String?,
     val username: String?,
@@ -33,8 +36,10 @@ data class GameDetails(
 )
 
 /** A link to a guide. */
+@Serializable
 data class GuideRef(val title: String, val url: String)
 
+@Serializable
 data class GamePage(val trophies: List<TrophyRow>, val details: GameDetails, val guides: List<GuideRef>)
 
 object GameRepository {

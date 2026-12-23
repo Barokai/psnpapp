@@ -31,6 +31,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.HideEarnedSwitch
 import components.PageErrorMessage
+import components.SavedCopyNotice
 import components.SavedGuideList
 import components.TrophiesPlaceholder
 import components.card
@@ -44,8 +45,8 @@ import components.secondaryText
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.launch
-import repository.GameRepository
 import repository.GuideRef
+import repository.savedGames
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
     override val key = "game $gameHref"
@@ -54,9 +55,10 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        val page = rememberPage { GameRepository.fetchGame(gameHref) }
-        val trophies = page.content?.trophies
-        val guides = page.content?.guides.orEmpty()
+        val page = rememberPage { savedGames.open(gameHref) }
+        val game = page.content?.page
+        val trophies = game?.trophies
+        val guides = game?.guides.orEmpty()
         val openGuide = { guide: GuideRef, trophyName: String? ->
             val earned = trophies.orEmpty().filter { it.earned }.map { it.name }
             navigator?.push(GuideScreen(guide.url, earned, trophyName))
@@ -86,6 +88,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                 HideEarnedSwitch(localHideEarned) { localHideEarned = it }
 
                 page.error?.let { PageErrorMessage(it, page::reload) }
+                page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
                 if (page.error != null && page.content == null) SavedGuideList()
 
                 if (filteredTrophies != null) {
@@ -108,7 +111,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                             }
                         }
                         item {
-                            page.content?.details?.let { info ->
+                            game?.details?.let { info ->
                                 // Cover Image and Stats
                                 Card(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

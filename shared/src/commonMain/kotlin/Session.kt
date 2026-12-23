@@ -1,4 +1,5 @@
 import repository.guidePlaces
+import repository.savedGames
 import repository.savedGuides
 
 /** The signed-in PSNProfiles session stored on this device. */
@@ -19,6 +20,7 @@ object Session {
         forget()
         lastProfile.clear()
         savedProfile.clear()
+        savedGames.clear()
         guidePlaces.clear()
         savedGuides.clear()
         clearWebCookies()
