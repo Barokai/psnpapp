@@ -10,7 +10,9 @@ Your games, most recently played first unless you choose another order. The scre
 - **If loading fails**, the games stay, and "Try again" continues where it stopped.
 - **Coming back from a game or guide** lands at the same place in the list.
 - **Pull down to refresh.**
-- **The round arrow updates your profile**: PSNProfiles fetches your new trophies from PlayStation. A line below the title says how far it is, then the list reloads by itself. If the site refuses, for example because the last update was a moment ago, the line says why.
+- **The round arrow updates your profile**: PSNProfiles fetches your new trophies from PlayStation. A line below the title
+  shows how far it is, then the list reloads by itself. If the site refuses, for example because the last update was a
+  moment ago, the line says why.
 
 | Filters | Search with filters |
 |---|---|
@@ -19,3 +21,7 @@ Your games, most recently played first unless you choose another order. The scre
 | Loading more | Loading failed |
 |---|---|
 | ![Spinner below the last game](loading-more.png) | ![Message and Try again button below the last game](loading-failed.png) |
+
+| Updating the profile | The site refuses |
+|---|---|
+| ![Line with the progress of the update below the title](updating.png) | ![Line with the reason and an OK button](update-refused.png) |

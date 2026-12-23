@@ -86,7 +86,9 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
         Ksoup.parse(html).selectFirst("meta[name=csrf-token]")?.attr("content") ?: throw PageError.Unreadable()
 
     private fun parseUpdateStatus(html: String): UpdateStatus {
-        val title = Ksoup.parse(html).selectFirst("#update span") ?: throw PageError.Unreadable()
+        val box = Ksoup.parse(html).selectFirst("#update") ?: throw PageError.Unreadable()
+        // While the site is at work, there is only text, such as "Generating Trophy Cards".
+        val title = box.selectFirst("span.success, span.error") ?: return UpdateStatus.Waiting(box.text())
         return when {
             title.hasClass("error") -> UpdateStatus.Refused(
                 title.parent()?.textNodes().orEmpty().map {

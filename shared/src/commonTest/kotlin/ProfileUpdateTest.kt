@@ -23,6 +23,7 @@ class ProfileUpdateTest {
         <script>window.clearInterval(x);</script>"""
 
     private val queued = box("success", "In Queue", "farmer_1 has been added to the queue")
+    private val working = """<span id="update"><div class="loading"><img src="/x.svg" /></div><br>Counting Trophies</span>"""
     private val updated = box("success", "Updated", "farmer_1 has been updated")
 
     private fun json(html: String) =
@@ -49,8 +50,8 @@ class ProfileUpdateTest {
     @Test
     fun waitsUntilTheSiteHasUpdatedTheProfile() = runTest {
         val seen = mutableListOf<String>()
-        assertEquals(UpdateStatus.Done, site(queued, queued, updated).updateProfile { seen += it })
-        assertEquals(listOf("In Queue", "In Queue"), seen)
+        assertEquals(UpdateStatus.Done, site(queued, queued, working, updated).updateProfile { seen += it })
+        assertEquals(listOf("In Queue", "In Queue", "Counting Trophies"), seen)
         assertEquals("farmer_1", requests.last().url.parameters["user"])
     }
 

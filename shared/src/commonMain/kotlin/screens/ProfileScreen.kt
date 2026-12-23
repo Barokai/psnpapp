@@ -91,6 +91,8 @@ private class ProfileModel : ScreenModel {
         updateProblem = null
         updateStatus = UPDATING
         screenModelScope.launch {
+            // Two pages at once could each get a new session, and the site accepts the update only in the last one.
+            snapshotFlow { page.isLoading }.first { !it }
             try {
                 val result = ProfileRepository().updateProfile { updateStatus = "$UPDATING (${it.lowercase()})" }
                 when (result) {
