@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/Barokai/psnprofiles-app/compare/v1.3.1...v1.4.0) (2026-12-23)
+
+
+### Features
+
+* keep guides with their pictures on the device ([#66](https://github.com/Barokai/psnprofiles-app/issues/66)) ([27ae793](https://github.com/Barokai/psnprofiles-app/commit/27ae793eced786f7f29ccb9ea34c24ba7acef24c))
+* swipe through the pictures of a section ([#67](https://github.com/Barokai/psnprofiles-app/issues/67)) ([d098970](https://github.com/Barokai/psnprofiles-app/commit/d098970b63956a8c015eb99b6e264129cb2f9bc5))
+
 ## [1.3.1](https://github.com/Barokai/psnprofiles-app/compare/v1.3.0...v1.3.1) (2026-12-23)
 
 
