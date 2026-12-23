@@ -22,6 +22,19 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Only the owner of the website could make this the default; the settings of the app help the user do it. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="psnprofiles.com" />
+                <data android:host="www.psnprofiles.com" />
+                <data android:pathPrefix="/guide/" />
+                <data android:pathPrefix="/trophies/" />
+            </intent-filter>
         </activity>
         <receiver
             android:name=".widget.GamesWidget"

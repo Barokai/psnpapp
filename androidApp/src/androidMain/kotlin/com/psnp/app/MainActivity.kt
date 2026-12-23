@@ -1,7 +1,7 @@
 package com.psnp.app
 
-import GameRequest
 import MainView
+import ScreenRequest
 import SnapshotGame
 import android.content.Context
 import android.content.Intent
@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
         lastProfile.onChange = { ProfileWidget.onProfileChanged(app) }
         // Opened again from the list of recent apps, the activity gets its old intent once more.
         val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !isFromRecents) openGame(intent)
+        if (savedInstanceState == null && !isFromRecents) open(intent)
 
         setContent {
             MainView()
@@ -30,11 +30,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openGame(intent)
+        open(intent)
     }
 
-    private fun openGame(intent: Intent) {
-        GameRequest.open(intent.getStringExtra(EXTRA_TITLE) ?: return, intent.getStringExtra(EXTRA_HREF) ?: return)
+    private fun open(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) return ScreenRequest.openLink(intent.dataString.orEmpty())
+        ScreenRequest.openGame(
+            intent.getStringExtra(EXTRA_TITLE) ?: return,
+            intent.getStringExtra(EXTRA_HREF) ?: return
+        )
     }
 
     companion object {

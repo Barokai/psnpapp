@@ -29,6 +29,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Fullscreen Images**: Tap an image in a guide to see it on the whole screen; swipe for the next one of the section, pinch or double-tap to zoom ([details](docs/features/pictures/README.md)).
 - **From Trophy to Guide**: Tap a trophy of a game to read how to earn it ([details](docs/features/game-page/README.md)).
 - **Search in a Guide**: Find a word and jump from match to match ([details](docs/features/guide-search/README.md)).
+- **Links Open Here** (Android): Links to guides and games in other apps can open in the app ([details](docs/features/game-page/README.md)).
 - **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
 
 ---

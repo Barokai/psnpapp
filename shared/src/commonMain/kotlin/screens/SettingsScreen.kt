@@ -2,6 +2,7 @@ package screens
 
 import AppSettings
 import Session
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.ThemeChoice
+import components.rememberLinkSettings
 import components.secondaryText
 import repository.SavedGuides
 import repository.savedGuides
@@ -85,6 +87,17 @@ class SettingsScreen : Screen {
                             savedGuides.isEnabled = newState
                         }
                     )
+                }
+
+                rememberLinkSettings()?.let { openLinkSettings ->
+                    Column(Modifier.fillMaxWidth().clickable(onClick = openLinkSettings).padding(16.dp)) {
+                        Text("Open links in this app")
+                        Text(
+                            "Tap “Add link” on the next page and choose psnprofiles.com, then guides and games open here",
+                            style = MaterialTheme.typography.caption,
+                            color = MaterialTheme.colors.secondaryText
+                        )
+                    }
                 }
 
                 Text("Theme", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.subtitle2)
