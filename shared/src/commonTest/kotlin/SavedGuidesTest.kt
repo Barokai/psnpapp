@@ -143,6 +143,15 @@ class SavedGuidesTest {
     }
 
     @Test
+    fun countsThePicturesThatAreMissing() = runTest {
+        saved.open(farm, emptyList(), site)
+        assertEquals(2, saved.missingPictures(farm, nodes))
+        broken = "one.png"
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        assertEquals(1, saved.missingPictures(farm, nodes))
+    }
+
+    @Test
     fun neverDropsAKeptGuide() = runTest {
         saved.open(farm, emptyList(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
