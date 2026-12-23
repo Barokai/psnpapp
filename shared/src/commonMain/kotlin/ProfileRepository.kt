@@ -1,6 +1,9 @@
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import io.ktor.client.HttpClient
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import repository.PageError
 import repository.loadPage
 
@@ -14,11 +17,15 @@ data class GameListRow(
     val earnedTrophies: String,
     val totalTrophies: String
 )
+
+/** One page of the game list. [hasMore] says whether the site offers another one. */
+data class GamesPage(val games: List<GameListRow>, val hasMore: Boolean)
+
 data class ProfileOverview(
     val psnId: String, 
     val level: String, 
-    val gamesPlayed: String, 
-    val gamesList: List<GameListRow>,
+    val profileUrl: String,
+    val games: GamesPage,
     val barStats: List<String>,
     val avatarUrl: String?
 )
@@ -32,6 +39,13 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
         val user = loadPage(client, "https://psnprofiles.com/", ::parseSignedInUser)
         return loadPage(client, "https://psnprofiles.com${user.profileUrl}") { parseProfile(it, user) }
     }
+
+    /** Loads a further [page] of the game list, the way the site does when scrolling down. The first one is 1. */
+    suspend fun fetchMoreGames(profileUrl: String, page: Int): GamesPage = loadPage(
+        client,
+        "https://psnprofiles.com$profileUrl?ajax=1&completion=all&order=last-played&pf=all&page=$page",
+        ::parseMoreGames
+    )
 
     /** Throws [PageError.SignedOut] if the page offers a login instead of the user menu. */
     fun parseSignedInUser(frontPageHtml: String): SignedInUser {
@@ -62,14 +76,42 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
              else if (txt.isNotEmpty()) parsedStats.add(txt)
         }
 
+        return ProfileOverview(
+            psnId = user.username,
+            level = "1",
+            profileUrl = user.profileUrl,
+            games = parseGames(doc2),
+            barStats = parsedStats,
+            avatarUrl = user.avatarUrl
+        )
+    }
+
+    /** Reads the JSON answer that carries the table rows of a further page. */
+    fun parseMoreGames(json: String): GamesPage {
+        val rows = try {
+            Json.parseToJsonElement(json).jsonObject.getValue("html").jsonPrimitive
+        } catch (e: IllegalArgumentException) { // not JSON, or another shape
+            throw PageError.Unreadable()
+        } catch (e: NoSuchElementException) {
+            throw PageError.Unreadable()
+        }
+        if (!rows.isString) throw PageError.Unreadable()
+        return parseGames(Ksoup.parse("<table class=\"zebra\">${rows.content}</table>"))
+    }
+
+    private fun parseGames(doc: Document): GamesPage {
         val games = mutableListOf<GameListRow>()
-        val tableRows = doc2.select("table.zebra tr")
+        var hasMore = false
+        val tableRows = doc.select("table.zebra tr")
         
         for (row in tableRows) {
             val titleNode = row.selectFirst("a.title")
             if (titleNode != null) {
                 val title = titleNode.text()
-                if (title.contains("more games", ignoreCase = true)) continue
+                if (title.contains("more games", ignoreCase = true)) {
+                    hasMore = true
+                    continue
+                }
                 
                 val href = titleNode.attr("href") // e.g. /trophies/1234-game
                 val platforms = row.select("span.platform").joinToString(" ") { it.text() }
@@ -102,14 +144,6 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
                 ))
             }
         }
-        
-        return ProfileOverview(
-            psnId = user.username,
-            level = "1",
-            gamesPlayed = games.size.toString(),
-            gamesList = games,
-            barStats = parsedStats,
-            avatarUrl = user.avatarUrl
-        )
+        return GamesPage(games, hasMore)
     }
 }
