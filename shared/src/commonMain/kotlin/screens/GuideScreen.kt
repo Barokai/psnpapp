@@ -16,7 +16,6 @@ import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,12 +33,18 @@ import components.rememberPage
 import components.renderGuideNodes
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import repository.GuideLink
 import repository.GuideNode
 import repository.GuideRepository
 import repository.anchorIndexes
+import repository.guidePlaces
+import repository.indexOf
 import repository.markEarned
+import repository.placeAt
 import repository.resolveGuideLink
 import repository.withoutEarned
 
@@ -47,6 +52,12 @@ import repository.withoutEarned
 class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : Screen {
     /** A guide can be opened from another guide: without its own key it would show the state of that one. */
     override val key = "guide $guideUrl"
+
+    /** List index and offset of the linked section, or else of the place where reading stopped last time. */
+    private fun startPlace(anchorIndexes: Map<String, Int>): Pair<Int, Int>? {
+        anchorIndexes[guideUrl.substringAfter("#", "")]?.let { return it to 0 }
+        return guidePlaces[guideUrl]?.let { anchorIndexes.indexOf(it) to it.offset }
+    }
 
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
@@ -56,7 +67,6 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val guideNodes = page.content
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         var showTocMenu by remember { mutableStateOf(false) }
-        val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
 
@@ -77,12 +87,20 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
 
         val anchorIndexMap = remember(filteredNodes) { filteredNodes.orEmpty().anchorIndexes() }
 
-        var startShown by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(filteredNodes) {
-            if (filteredNodes != null && !startShown) {
-                startShown = true
-                anchorIndexMap[guideUrl.substringAfter("#", "")]?.let { listState.scrollToItem(it) }
-            }
+        // Only the first list with content knows where to start; its state then survives like any other.
+        val listState = key(filteredNodes != null) {
+            val start = remember { startPlace(anchorIndexMap) }
+            rememberLazyListState(start?.first ?: 0, start?.second ?: 0)
+        }
+        // Whenever the list rests, because nothing tells the app before it is removed from memory.
+        LaunchedEffect(anchorIndexMap, listState) {
+            if (filteredNodes == null) return@LaunchedEffect
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                .drop(1)
+                .collectLatest { (index, offset) ->
+                    delay(300)
+                    guidePlaces[guideUrl] = anchorIndexMap.placeAt(index, offset)
+                }
         }
 
         val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
