@@ -15,6 +15,10 @@ The app keeps the text of the last 5 guides you opened, so you can go on reading
 |---|---|
 | ![Guide with a line saying how many pictures are loaded](keeping.png) | ![Offline copy of the guide with its map](kept.png) |
 
+| The question on mobile data |
+|---|
+| ![Question whether to load 28 pictures](mobile-data.png) |
+
 | No connection | A copy of a guide | The switch in the settings |
 |---|---|---|
 | ![Start screen without a connection and a list of three guides](list.png) | ![Guide with a line saying it is an offline copy](guide.png) | ![Settings with a switch for keeping guides](settings.png) |
