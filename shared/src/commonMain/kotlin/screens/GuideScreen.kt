@@ -61,7 +61,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         SystemAppearance(MaterialTheme.colors.primary)
         
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             onRefresh = page::reload
         )
 
@@ -178,7 +178,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
             }
         }
         PullRefreshIndicator(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter)
         )

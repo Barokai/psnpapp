@@ -29,6 +29,9 @@ class PageState<T : Any> {
         private set
     var isLoading by mutableStateOf(true)
         private set
+
+    /** Loading again, as opposed to the first time, when the screen shows a placeholder. */
+    val isReloading: Boolean get() = isLoading && (content != null || error != null)
     internal var attempt by mutableStateOf(0)
         private set
 

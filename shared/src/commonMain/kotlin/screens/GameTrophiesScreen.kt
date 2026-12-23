@@ -58,7 +58,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         SystemAppearance(MaterialTheme.colors.primary)
         
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             onRefresh = page::reload
         )
         
@@ -276,7 +276,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         }
 
         PullRefreshIndicator(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter)
         )
