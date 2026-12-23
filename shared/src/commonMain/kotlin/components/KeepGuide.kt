@@ -72,7 +72,11 @@ class KeptGuide(private val url: String) {
         val failed = savedGuides.keepPictures(url, guide.nodes) { done, total ->
             message = "Keeping this guide with its pictures… ($done of $total)"
         }
-        message = if (failed == 0) null else "$failed pictures could not be loaded. Open the guide again to retry."
+        message = when (failed) {
+            0 -> null
+            1 -> "One picture could not be loaded. Open the guide again to retry."
+            else -> "$failed pictures could not be loaded. Open the guide again to retry."
+        }
     }
 }
 
