@@ -429,6 +429,7 @@ object GuideRepository {
                         node.childNodes().forEach { traverse(it, bold, italic, link) }
                         flushSpans(isHeader = tag.startsWith("h"))
                     }
+                    "hr" -> flushSpans()
                     "table" -> {
                         flushSpans()
                         val rows = mutableListOf<List<GuideNode.TableCell>>()

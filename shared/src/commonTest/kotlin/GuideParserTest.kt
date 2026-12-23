@@ -225,6 +225,12 @@ class GuideParserTest {
     }
 
     @Test
+    fun aHorizontalLineEndsTheParagraph() {
+        val nodes = parseBox("More enemies.<hr><strong>Elite</strong>")
+        assertEquals(listOf("More enemies.", "Elite"), nodes.map { (it as Paragraph).text() })
+    }
+
+    @Test
     fun marksHeadings() {
         val nodes = parseBox("<h2><span>Easy <b>mode</b></span></h2><p>Text</p>")
         assertEquals(
