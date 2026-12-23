@@ -1,7 +1,7 @@
 # Loading screens
 
-While a page loads, the screen says in plain words what is coming and shows gently pulsing grey shapes where the content
-will be.
+While a page loads, the screen says in plain words what is coming. The check mark in the logo draws itself, and gently
+pulsing grey shapes show where the content will be.
 
 | Your games | Trophies of a game | Guide |
 |---|---|---|

@@ -5,25 +5,23 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **App icon and logo:** an original one, not one of PSNProfiles or Sony, also shown with a subtle animation on the
-   loading screens.
-2. **Pipeline checks** for every pull request:
+1. **Pipeline checks** for every pull request:
    - Code format and static analysis (there is no lint task yet).
    - The APK asks for no permissions other than the known ones and is signed with the shared debug key.
    - The pull request title is a Conventional Commit, because it becomes the commit on `main` and the changelog line.
    - Outdated runs are cancelled, jobs have a time limit and read-only access, and test APKs are deleted after two weeks.
    - GitHub Actions are pinned to commit SHAs, kept current by Renovate.
-3. **Dark mode** (System / Light / Dark in the settings), including the fixed colours of tables and earned trophies.
-4. **Status bar and window insets** on Android 15 and newer.
-5. **Releases** with [release-please](https://github.com/googleapis/release-please):
+2. **Dark mode** (System / Light / Dark in the settings), including the fixed colours of tables and earned trophies.
+3. **Status bar and window insets** on Android 15 and newer.
+4. **Releases** with [release-please](https://github.com/googleapis/release-please):
    - A release pull request keeps the next version and `CHANGELOG.md` up to date from the Conventional Commits. Merging
      it creates the tag and the GitHub release, and a job attaches the APK (still the debug build).
    - `versionName` comes from release-please and `versionCode` rises with every release. Today every build has
      `versionCode` 1, so Android cannot tell a newer build from an older one.
    - A manual run attaches the APK to an existing release again if that job failed.
    - The setting "Allow GitHub Actions to create and approve pull requests" is already on.
-6. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
-7. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls.
+5. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
+6. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls.
 
 ## Ideas
 
