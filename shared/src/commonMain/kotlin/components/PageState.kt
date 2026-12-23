@@ -50,10 +50,13 @@ class PageState<T : Any> {
 }
 
 @Composable
-fun <T : Any> rememberPage(fetch: suspend () -> T): PageState<T> {
-    val state = remember { PageState<T>() }
-    LaunchedEffect(state.attempt) { state.load(fetch) }
-    return state
+fun <T : Any> rememberPage(fetch: suspend () -> T): PageState<T> =
+    remember { PageState<T>() }.also { LoadPage(it, fetch) }
+
+/** Loads [state] unless it already is: one that outlives the screen is not loaded again when coming back. */
+@Composable
+fun <T : Any> LoadPage(state: PageState<T>, fetch: suspend () -> T) {
+    LaunchedEffect(state, state.attempt) { if (state.isLoading) state.load(fetch) }
 }
 
 /** Says what went wrong and offers the way out: retry, or sign in again. */

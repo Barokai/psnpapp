@@ -1,16 +1,21 @@
 package screens
 
+import GameList
+import ProfileOverview
 import ProfileRepository
 import components.EdgeShadow
+import components.LoadPage
 import components.PageErrorMessage
+import components.PageState
 import components.SystemAppearance
-import components.rememberPage
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,19 +35,49 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+
+/** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
+private class ProfileModel : ScreenModel {
+    class Content(val profile: ProfileOverview, val games: GameList)
+
+    val page = PageState<Content>()
+
+    /** The site may have new trophies: load again when the screen is back. */
+    var isOutdated = false
+
+    suspend fun fetch(): Content {
+        val repository = ProfileRepository()
+        val profile = repository.fetchProfileOverview()
+        return Content(profile, GameList(profile.games) { repository.fetchMoreGames(profile.profileUrl, it) })
+    }
+}
+
+/** How many games before the end of the list the next page is loaded. */
+private const val LOAD_AHEAD = 15
 
 class ProfileScreen : Screen {
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        val page = rememberPage { ProfileRepository().fetchProfileOverview() }
-        val profile = page.content
+        val model = rememberScreenModel { ProfileModel() }
+        val page = model.page
+        LoadPage(page, model::fetch)
+        val profile = page.content?.profile
         val listState = rememberLazyListState()
+        LaunchedEffect(Unit) {
+            if (model.isOutdated) {
+                model.isOutdated = false
+                page.reload()
+                listState.scrollToItem(0)
+            }
+        }
         val coroutineScope = rememberCoroutineScope()
         val uriHandler = LocalUriHandler.current
 
@@ -68,7 +103,10 @@ class ProfileScreen : Screen {
                     }
                 },
                 actions = {
-                    IconButton(onClick = { navigator?.push(UpdateProfileScreen()) }) {
+                    IconButton(onClick = {
+                        model.isOutdated = true
+                        navigator?.push(UpdateProfileScreen())
+                    }) {
                         Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update Profile")
                     }
                     IconButton(onClick = { navigator?.push(SettingsScreen()) }) {
@@ -79,7 +117,9 @@ class ProfileScreen : Screen {
 
             page.error?.let { PageErrorMessage(it, page::reload) }
 
-            if (profile != null) {
+            val games = page.content?.games
+            if (profile != null && games != null) {
+                LoadMoreGames(games, listState)
                 Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         // Synthesize the extracted ul.profile-bar explicitly over the Game List
@@ -119,7 +159,7 @@ class ProfileScreen : Screen {
                         Divider()
 
                         LazyColumn(modifier = Modifier.weight(1f), state = listState) {
-                            items(profile.gamesList) { game ->
+                            items(games.games) { game ->
                         Row(modifier = Modifier.fillMaxWidth().clickable { 
                             navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
                         }.padding(16.dp)) {
@@ -152,6 +192,7 @@ class ProfileScreen : Screen {
                                 }
                                 Divider(startIndent = 16.dp)
                             }
+                            if (games.hasMore) item { MoreGamesFooter(games) }
                         }
                     }
 
@@ -183,6 +224,32 @@ class ProfileScreen : Screen {
                     Text("Loading native ecosystem data...")
                 }
             }
+        }
+    }
+}
+
+/** Loads the next page of [games] whenever the end of the list comes near. */
+@Composable
+private fun LoadMoreGames(games: GameList, listState: LazyListState) {
+    LaunchedEffect(games) {
+        while (true) {
+            snapshotFlow {
+                val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                games.canLoadMore && lastVisible != null && lastVisible >= games.games.size - LOAD_AHEAD
+            }.first { it }
+            games.loadNext()
+        }
+    }
+}
+
+@Composable
+private fun MoreGamesFooter(games: GameList) {
+    val error = games.error
+    if (error != null) {
+        PageErrorMessage(error, games::retry)
+    } else {
+        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         }
     }
 }

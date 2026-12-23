@@ -1,5 +1,6 @@
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** All HTML here is made up: it copies the site's structure, not its content. */
 class ProfileParserTest {
@@ -43,7 +44,9 @@ class ProfileParserTest {
                     earnedTrophies = "5", totalTrophies = "20"
                 )
             ),
-            profile.gamesList
+            profile.games.games
         )
+        assertTrue(profile.games.hasMore)
+        assertEquals("/farmer_1", profile.profileUrl)
     }
 }
