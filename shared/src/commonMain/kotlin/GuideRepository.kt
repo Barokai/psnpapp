@@ -55,8 +55,11 @@ sealed class GuideNode {
 object GuideRepository {
 
     suspend fun fetchGuide(url: String): List<GuideNode> {
-        val response = NetworkClient.client.get(url)
-        val doc: Document = Ksoup.parse(response.bodyAsText())
+        return parseGuide(NetworkClient.client.get(url).bodyAsText())
+    }
+
+    fun parseGuide(html: String): List<GuideNode> {
+        val doc: Document = Ksoup.parse(html)
         val extractedNodes = mutableListOf<GuideNode>()
 
         val docTitle = doc.selectFirst("title")?.text()?.trim() ?: "Trophy Guide"

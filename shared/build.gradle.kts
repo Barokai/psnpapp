@@ -17,6 +17,7 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+        withHostTest {}
     }
 
     listOf(
@@ -48,6 +49,9 @@ kotlin {
             api(libs.androidx.appcompat)
             api(libs.androidx.core.ktx)
             implementation(libs.ktor.client.okhttp)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

@@ -1,7 +1,6 @@
 package screens
 
 import AppSettings
-import NetworkClient
 import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -30,32 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import com.fleeksoft.ksoup.Ksoup
 import components.SystemAppearance
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
-
-data class TrophyRow(val name: String, val description: String, val earned: Boolean, val timestamp: String?, val imageUrl: String?, val rarity: String)
-
-data class GameDetails(
-    val avatarUrl: String?,
-    val username: String?,
-    val earnedCount: Int,
-    val totalCount: Int,
-    val rank: String?,
-    val progressPercent: Int,
-
-    val coverImageUrl: String?,
-    val platforms: List<String>,
-    val platCount: Int,
-    val goldCount: Int,
-    val silverCount: Int,
-    val bronzeCount: Int,
-    val totalTrophies: Int,
-    val totalPoints: Int
-)
+import repository.GameDetails
+import repository.GameRepository
+import repository.TrophyRow
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
@@ -74,86 +53,10 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         
         suspend fun fetchGameData() {
             isRefreshing = true
-            val response = NetworkClient.client.get("https://psnprofiles.com$gameHref")
-            val doc = Ksoup.parse(response.bodyAsText())
-            
-            val guideNode = doc.selectFirst("a[href^=/guide/]")
-            if (guideNode != null) {
-                guideHref = "https://psnprofiles.com" + guideNode.attr("href")
-            }
-
-            val tempTrophies = mutableListOf<TrophyRow>()
-            val rows = doc.select("table.zebra tr")
-            for (row in rows) {
-                val titleNode = row.selectFirst("a.title")
-                if (titleNode != null) {
-                    val name = titleNode.text()
-                    val desc = row.selectFirst("td")?.text()?.substringAfter(name)?.trim() ?: "" 
-                    val definitelyEarned = row.hasClass("completed")
-                    val timestamp = if (definitelyEarned) row.selectFirst(".typo-top-date nobr")?.text()?.trim() else null
-                    
-                    var imageUrl = row.selectFirst("picture.trophy img, img.trophy")?.attr("src") ?: ""
-                    if (imageUrl.startsWith("/")) imageUrl = "https://psnprofiles.com$imageUrl"
-                    
-                    val rarityNode = row.selectFirst("img[title=Bronze], img[title=Silver], img[title=Gold], img[title=Platinum]")
-                    val rarityStr = rarityNode?.attr("title") ?: "Unknown"
-
-                    tempTrophies.add(TrophyRow(name, desc, definitelyEarned, timestamp, imageUrl, rarityStr))
-                }
-            }
-            trophies = tempTrophies
-
-            var progAvatarUrl: String? = null
-            var progUsername: String? = null
-            var progEarnedCount = 0
-            var progTotalCount = 0
-            var progRank: String? = null
-            var progPercent = 0
-            
-            val progTable = doc.selectFirst("table.box")
-            if (progTable != null) {
-                progAvatarUrl = progTable.selectFirst("img.trophy")?.attr("src")?.let { 
-                    if (it.startsWith("/")) "https://psnprofiles.com$it" else it 
-                }
-                progUsername = progTable.selectFirst("a.title")?.text()
-                val infoText = progTable.select("span.small-info b").map { it.text().trim() }
-                if (infoText.size >= 2) {
-                    progEarnedCount = infoText[0].toIntOrNull() ?: 0
-                    progTotalCount = infoText[1].toIntOrNull() ?: 0
-                }
-                progRank = progTable.select("span[class^=game-rank]").text()
-                progPercent = progTable.selectFirst(".progress-bar span")?.text()?.removeSuffix("%")?.toIntOrNull() ?: 0
-            }
-
-            var coverImgUrl: String? = null
-            var plats = listOf<String>()
-            var pCount = 0
-            var gCount = 0
-            var sCount = 0
-            var bCount = 0
-            var tTrophies = 0
-            var tPoints = 0
-            
-            val gameImgHolder = doc.selectFirst(".game-image-holder")
-            if (gameImgHolder != null) {
-                coverImgUrl = gameImgHolder.selectFirst("picture.game img")?.attr("src")?.let {
-                    if (it.startsWith("/")) "https://psnprofiles.com$it" else it
-                }
-                val statTable = gameImgHolder.nextElementSibling()
-                if (statTable != null) {
-                    plats = statTable.select("span.platform").map { it.text().trim() }
-                    pCount = statTable.selectFirst("li.platinum")?.text()?.toIntOrNull() ?: 0
-                    gCount = statTable.selectFirst("li.gold")?.text()?.toIntOrNull() ?: 0
-                    sCount = statTable.selectFirst("li.silver")?.text()?.toIntOrNull() ?: 0
-                    bCount = statTable.selectFirst("li.bronze")?.text()?.toIntOrNull() ?: 0
-                    val bTags = statTable.select("span.small-info b").map { it.text().replace(",", "") }
-                    if (bTags.size >= 2) {
-                        tTrophies = bTags[0].toIntOrNull() ?: 0
-                        tPoints = bTags[1].toIntOrNull() ?: 0
-                    }
-                }
-            }
-            details = GameDetails(progAvatarUrl, progUsername, progEarnedCount, progTotalCount, progRank, progPercent, coverImgUrl, plats, pCount, gCount, sCount, bCount, tTrophies, tPoints)
+            val page = GameRepository.fetchGame(gameHref)
+            page.guideUrl?.let { guideHref = it }
+            trophies = page.trophies
+            details = page.details
             isRefreshing = false
         }
 
