@@ -27,6 +27,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
+import components.SavedCopyNotice
 import components.earnedText
 import components.hexColor
 import components.rememberPage
@@ -39,13 +40,13 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import repository.GuideLink
 import repository.GuideNode
-import repository.GuideRepository
 import repository.anchorIndexes
 import repository.guidePlaces
 import repository.indexOf
 import repository.markEarned
 import repository.placeAt
 import repository.resolveGuideLink
+import repository.savedGuides
 import repository.withoutEarned
 
 /** [guideUrl] may end with the anchor of a section, which is shown first. */
@@ -63,8 +64,8 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        val page = rememberPage { GuideRepository.fetchGuide(guideUrl.substringBefore("#")) }
-        val guideNodes = page.content
+        val page = rememberPage { savedGuides.open(guideUrl, earnedTrophyNames) }
+        val guideNodes = page.content?.nodes
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         var showTocMenu by remember { mutableStateOf(false) }
         val coroutineScope = rememberCoroutineScope()
@@ -172,6 +173,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                 Divider()
 
                 page.error?.let { PageErrorMessage(it, page::reload) }
+                page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
 
                 if (filteredNodes != null) {
                     Box(modifier = Modifier.fillMaxSize()) {

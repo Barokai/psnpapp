@@ -22,6 +22,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Home Screen Widgets** (Android): Last played games with progress, and trophy counts, with a refresh button ([details](docs/features/widgets/README.md)).
 - **Dark Mode**: Follows the phone, or is always light or dark ([details](docs/features/dark-mode/README.md)).
 - **Continue Reading**: A guide opens where you stopped last time.
+- **Offline Guides**: The text of the last 5 guides stays on the device for reading without a connection ([details](docs/features/offline-guides/README.md)).
 - **Icons in the Text**: Trophies and controller buttons show as small pictures, as on the website ([details](docs/features/guide-layout/README.md)).
 - **Videos in the Guide**: YouTube videos play where they are, also on the whole screen (Android; [details](docs/features/videos/README.md)).
 - **Fullscreen Images**: Tap an image in a guide to see it on the whole screen.
@@ -94,7 +95,7 @@ The majority of the implementation in this project was built with the assistance
 ## ⚠️ Disclaimer
 
 - **Fan project**: This app is an independent, fan-made tool and is **not affiliated with, endorsed by, or in any way officially connected to PSNProfiles** or Sony Interactive Entertainment.
-- **No official API**: The app retrieves data by parsing PSNProfiles web pages directly. There is no official PSNProfiles API in use. Users authenticate using their own session. The app never stores the password; it keeps the session cookies on the device, excludes them from backups, and deletes them when you log out in the settings.
+- **No official API**: The app retrieves data by parsing PSNProfiles web pages directly. There is no official PSNProfiles API in use. Users authenticate using their own session. The app never stores the password; it keeps the session cookies and the last guides on the device, excludes them from backups, and deletes them when you log out in the settings.
 - **Terms of Service**: PSNProfiles' Terms of Service may restrict automated access to their platform. Use this app at your own risk. The authors accept no liability for account restrictions or other consequences arising from its use.
 - **All trademarks** (PlayStation, PSN, trophy icons, etc.) belong to their respective owners.
 

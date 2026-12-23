@@ -31,6 +31,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.HideEarnedSwitch
 import components.PageErrorMessage
+import components.SavedGuideList
 import components.TrophiesPlaceholder
 import components.card
 import components.earnedText
@@ -84,6 +85,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                 HideEarnedSwitch(localHideEarned) { localHideEarned = it }
 
                 page.error?.let { PageErrorMessage(it, page::reload) }
+                if (page.error != null && page.content == null) SavedGuideList()
 
                 if (filteredTrophies != null) {
                     guides.firstOrNull()?.let { guide ->

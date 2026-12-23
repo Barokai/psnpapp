@@ -1,4 +1,5 @@
 import repository.guidePlaces
+import repository.savedGuides
 
 /** The signed-in PSNProfiles session stored on this device. */
 object Session {
@@ -18,6 +19,7 @@ object Session {
         forget()
         lastProfile.clear()
         guidePlaces.clear()
+        savedGuides.clear()
         clearWebCookies()
     }
 }

@@ -5,9 +5,9 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Offline guides, a basic version:** read guides without a connection. The text comes first; pictures may be missing.
-2. **iOS:** sign in and play videos in the app.
+1. **iOS:** sign in and play videos in the app.
 
 ## Ideas
 
+- Keep the pictures of offline guides as well, and let people choose which guides to keep.
 - Let the widgets update by themselves now and then, if that works reliably in the background.

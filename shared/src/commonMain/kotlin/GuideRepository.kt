@@ -7,8 +7,12 @@ import io.ktor.client.HttpClient
 
 object GuideRepository {
 
-    suspend fun fetchGuide(url: String, client: HttpClient = NetworkClient.client): List<GuideNode> {
-        val nodes = loadPage(client, url, ::parseGuide)
+    suspend fun fetchGuide(url: String, client: HttpClient = NetworkClient.client): List<GuideNode> =
+        loadPage(client, url, ::readGuide)
+
+    /** Like [parseGuide], but throws [PageError.Unreadable] if there is no guide in [html]. */
+    fun readGuide(html: String): List<GuideNode> {
+        val nodes = parseGuide(html)
         if (nodes.all { it is GuideNode.GuideTitle }) throw PageError.Unreadable()
         return nodes
     }

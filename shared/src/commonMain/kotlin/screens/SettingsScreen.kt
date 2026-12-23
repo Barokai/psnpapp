@@ -32,11 +32,15 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.ThemeChoice
+import components.secondaryText
+import repository.SavedGuides
+import repository.savedGuides
 
 class SettingsScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
+        var saveGuides by remember { mutableStateOf(savedGuides.isEnabled) }
         var hideEarnedTrophies by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
 
         Column(Modifier.fillMaxWidth()) {
@@ -58,6 +62,24 @@ class SettingsScreen : Screen {
                     onCheckedChange = { newState ->
                         hideEarnedTrophies = newState
                         AppSettings.hideEarnedTrophies = newState
+                    }
+                )
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text("Keep guides for offline reading")
+                    Text(
+                        "The text of the last ${SavedGuides.MAX_GUIDES} guides you opened",
+                        style = MaterialTheme.typography.caption,
+                        color = MaterialTheme.colors.secondaryText
+                    )
+                }
+                Switch(
+                    checked = saveGuides,
+                    onCheckedChange = { newState ->
+                        saveGuides = newState
+                        savedGuides.isEnabled = newState
                     }
                 )
             }

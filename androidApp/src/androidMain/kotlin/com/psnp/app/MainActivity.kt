@@ -10,12 +10,14 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import com.psnp.app.widget.ProfileWidget
+import initFilesPath
 import lastProfile
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = applicationContext
+        initFilesPath(app)
         lastProfile.onChange = { ProfileWidget.onProfileChanged(app) }
         // Opened again from the list of recent apps, the activity gets its old intent once more.
         val isFromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
