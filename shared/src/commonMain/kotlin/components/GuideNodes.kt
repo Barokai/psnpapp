@@ -177,7 +177,16 @@ private fun GuideImage(url: String, onClick: () -> Unit) {
         resource = { asyncPainterResource(data = url) },
         contentDescription = "Guide Image",
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
-        onFailure = { Text("Failed to load image") }
+        onFailure = {
+            // Short and in one line, because the columns of tables can be narrow.
+            Text(
+                "No image",
+                style = MaterialTheme.typography.caption,
+                color = MaterialTheme.colors.mutedText,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     )
 }
 

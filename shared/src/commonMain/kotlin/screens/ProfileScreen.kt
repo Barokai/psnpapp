@@ -43,6 +43,7 @@ import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
+import components.SavedGuideList
 import components.secondaryText
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
@@ -155,6 +156,7 @@ class ProfileScreen : Screen {
             )
 
             page.error?.let { PageErrorMessage(it, page::reload) }
+            if (page.error != null && page.content == null) SavedGuideList()
 
             val games = page.content?.games(model.filter)
             if (profile != null && games != null) {

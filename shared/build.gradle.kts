@@ -44,6 +44,7 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ksoup)
             implementation(libs.coroutines.core)
+            implementation(libs.kotlinx.io.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.voyager.navigator)
             implementation(libs.voyager.screenmodel)
