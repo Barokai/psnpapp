@@ -70,6 +70,33 @@ class LastProfileTest {
     }
 
     @Test
+    fun isOldAfterTwoHoursOrWithoutData() = runTest {
+        assertTrue(last.isOld)
+        last.refresh(site())
+        time += 2 * 60 * 60 * 1000L - 1
+        assertFalse(last.isOld)
+        time++
+        assertTrue(last.isOld)
+        time = 0L // The clock was set back.
+        assertTrue(last.isOld)
+    }
+
+    @Test
+    fun anAutomaticRefreshFailsQuietly() = runTest {
+        val broken = site(status = HttpStatusCode.TooManyRequests)
+        last.refresh(broken, isAutomatic = true)
+        assertEquals(RefreshProblem.FAILED, last.problem, "without data there is nothing else to show")
+
+        last.refresh(site(), isAutomatic = true)
+        last.refresh(broken, isAutomatic = true)
+        assertEquals(moonFarm, last.snapshot)
+        assertNull(last.problem)
+
+        last.refresh(site(front = """<a href="/login">Log In</a>"""), isAutomatic = true)
+        assertEquals(RefreshProblem.SIGNED_OUT, last.problem)
+    }
+
+    @Test
     fun anExpiredSessionKeepsTheLastData() = runTest {
         last.refresh(site())
         last.refresh(site(front = """<a href="/login">Log In</a>"""))

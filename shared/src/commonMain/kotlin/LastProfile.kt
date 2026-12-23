@@ -4,6 +4,7 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.isSuccess
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,9 @@ enum class RefreshProblem { SIGNED_OUT, FAILED }
 
 /** More games than fit into a widget. */
 private const val MAX_GAMES = 10
+
+/** Less than the time between two updates of the widgets by Android, `updatePeriodMillis`. */
+private val maxAge = 2.hours
 
 /** Shorter than Android lets a widget work in the background. */
 private val refreshTimeout = 20.seconds
@@ -78,6 +82,13 @@ class LastProfile(
             }
         }
 
+    /** Whether widgets should load the profile again by themselves. */
+    val isOld: Boolean
+        get() {
+            val age = now() - (snapshot ?: return true).updatedAt
+            return age !in 0 until maxAge.inWholeMilliseconds
+        }
+
     fun store(profile: ProfileOverview) {
         save(profile)
         onChange()
@@ -89,25 +100,32 @@ class LastProfile(
         onChange()
     }
 
-    /** Loads the profile again. If that fails, [snapshot] keeps the last data and [problem] says why. */
-    suspend fun refresh(repository: ProfileRepository = ProfileRepository()) = withContext(Dispatchers.Default) {
-        if (!isSignedIn()) {
-            problem = RefreshProblem.SIGNED_OUT
-            return@withContext
-        }
-        try {
-            val profile = withTimeoutOrNull(refreshTimeout) { repository.fetchProfileOverview() }
-            when {
-                !isSignedIn() -> problem = RefreshProblem.SIGNED_OUT
-                profile == null -> problem = RefreshProblem.FAILED
-                else -> save(profile)
+    /**
+     * Loads the profile again. If that fails, [snapshot] keeps the last data and [problem] says why. An automatic refresh
+     * does not report a failure that the next one may solve, such as a missing connection.
+     */
+    suspend fun refresh(repository: ProfileRepository = ProfileRepository(), isAutomatic: Boolean = false) =
+        withContext(Dispatchers.Default) {
+            fun reportFailure() {
+                if (!isAutomatic || snapshot == null) problem = RefreshProblem.FAILED
             }
-        } catch (_: PageError.SignedOut) {
-            problem = RefreshProblem.SIGNED_OUT
-        } catch (_: PageError) {
-            problem = RefreshProblem.FAILED
+            if (!isSignedIn()) {
+                problem = RefreshProblem.SIGNED_OUT
+                return@withContext
+            }
+            try {
+                val profile = withTimeoutOrNull(refreshTimeout) { repository.fetchProfileOverview() }
+                when {
+                    !isSignedIn() -> problem = RefreshProblem.SIGNED_OUT
+                    profile == null -> reportFailure()
+                    else -> save(profile)
+                }
+            } catch (_: PageError.SignedOut) {
+                problem = RefreshProblem.SIGNED_OUT
+            } catch (_: PageError) {
+                reportFailure()
+            }
         }
-    }
 
     private fun save(profile: ProfileOverview) {
         snapshot = profile.toSnapshot(now())

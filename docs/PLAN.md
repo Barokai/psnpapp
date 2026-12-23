@@ -13,4 +13,4 @@ Nothing is decided yet; the ideas below are candidates.
 
 ## Ideas
 
-- Let the widgets update by themselves now and then, if that works reliably in the background.
+None at the moment.

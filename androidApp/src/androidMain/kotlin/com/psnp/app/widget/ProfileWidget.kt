@@ -42,22 +42,23 @@ abstract class ProfileWidget(private val layout: Int) : AppWidgetProvider() {
         if (intent.action == ACTION_REFRESH) refresh(context) else super.onReceive(context, intent)
     }
 
+    /** Android calls this every few hours, after a restart of the phone and when a widget is added. */
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { show(context, manager, it) }
-        if (lastProfile.snapshot == null && Session.isStored) refresh(context)
+        if (lastProfile.isOld && Session.isStored) refresh(context, isAutomatic = true)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         show(context, manager, id)
 
     /** Android keeps the app alive until the result is finished. */
-    private fun refresh(context: Context) {
+    private fun refresh(context: Context, isAutomatic: Boolean = false) {
         if (!isRefreshing.compareAndSet(false, true)) return
         val result = goAsync()
         scope.launch {
             try {
                 showAll(context)
-                lastProfile.refresh()
+                lastProfile.refresh(isAutomatic = isAutomatic)
                 withTimeoutOrNull(IMAGES_TIMEOUT) { GameImages.load(context, lastProfile.snapshot) }
             } finally {
                 isRefreshing.set(false)
