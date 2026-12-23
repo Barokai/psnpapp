@@ -351,13 +351,8 @@ fun StaticGuideNode(
                 }
                 ClickableText(
                     text = annotatedString,
-                    style = if (node.isHeader) {
-                        MaterialTheme.typography.h6
-                    } else {
-                        MaterialTheme.typography.body1.copy(
-                            color = MaterialTheme.colors.onSurface
-                        )
-                    },
+                    style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
+                        .copy(color = MaterialTheme.colors.onSurface),
                     modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth(),
                     onClick = { offset ->
                         annotatedString.getStringAnnotations("URL", offset, offset).firstOrNull()?.let { annotation ->
