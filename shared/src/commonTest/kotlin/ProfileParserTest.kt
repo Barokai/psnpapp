@@ -46,12 +46,22 @@ class ProfileParserTest {
                     gameIdUrl = "/trophies/1-moon-farm/farmer_1",
                     imageUrl = "https://psnprofiles.com/g/1.png",
                     earnedTrophies = "5",
-                    totalTrophies = "20"
+                    totalTrophies = "20",
+                    hasPlatinum = false
                 )
             ),
             profile.games.games
         )
         assertTrue(profile.games.hasMore)
         assertEquals("/farmer_1", profile.profileUrl)
+    }
+
+    @Test
+    fun knowsWhichGamesHaveThePlatinum() {
+        fun row(marks: String, name: String) = """<tr class="$marks"><td><a class="title" href="/$name">$name</a>
+            <img class="icon-sprite platinum-18"><span class="platinum">18.83%</span></td></tr>"""
+        val rows = row("platinum", "earned") + row("completed", "without") + row("", "open")
+        val games = ProfileRepository().parseProfile("""<table class="zebra">$rows</table>""", farmer).games.games
+        assertEquals(listOf("earned"), games.filter { it.hasPlatinum }.map { it.title })
     }
 }

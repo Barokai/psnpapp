@@ -50,6 +50,7 @@ import components.SearchField
 import components.guidesIcon
 import components.secondaryText
 import components.userMessage
+import filteredBy
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.Dispatchers
@@ -71,9 +72,19 @@ private class ProfileModel : ScreenModel {
         private val fetch: suspend (GameFilter, Int) -> GamesPage
     ) {
         /** Lists stay loaded until the profile is loaded again: the site blocks apps that ask too often. */
-        private val lists = mutableMapOf(GameFilter() to GameList(profile.games) { fetch(GameFilter(), it) })
+        private val lists = mutableMapOf<GameFilter, GameList>()
 
-        fun games(filter: GameFilter): GameList = lists.getOrPut(filter) { GameList { fetch(filter, it) } }
+        /** The copy only has the games that were loaded before. */
+        val gamesAreMissing = savedAt != null && profile.games.hasMore
+
+        fun games(filter: GameFilter): GameList = lists.getOrPut(filter) {
+            val first = when {
+                savedAt != null -> profile.games.games.filteredBy(filter)?.let { GamesPage(it, hasMore = false) }
+                filter == GameFilter() -> profile.games
+                else -> null
+            }
+            GameList(first) { fetch(filter, it) }
+        }
     }
 
     val page = PageState<Content>()
@@ -323,6 +334,9 @@ class ProfileScreen : Screen {
                                     NoGamesFound(onShowAll = { show(GameFilter(), null) })
                                 }
                             }
+                            if (page.content?.gamesAreMissing == true && !games.hasMore) {
+                                item { MissingGamesNotice() }
+                            }
                         }
                     }
 
@@ -371,6 +385,16 @@ private fun UpdateNotice(text: String, onDismiss: (() -> Unit)? = null) {
         if (onDismiss != null) TextButton(onClick = onDismiss) { Text("OK") }
     }
     Divider()
+}
+
+@Composable
+private fun MissingGamesNotice() {
+    Text(
+        "Some of your games are missing here. Without a connection, the app only knows those you have scrolled to before.",
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        style = MaterialTheme.typography.body2,
+        color = MaterialTheme.colors.secondaryText
+    )
 }
 
 /** Keeps a copy of the unfiltered list on the device, and again whenever it grows. */

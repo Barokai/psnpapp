@@ -14,7 +14,7 @@ import repository.PageError
 /** Loading more games while scrolling. All HTML here is made up. */
 class GameListTest {
 
-    private fun game(name: String) = GameListRow(name, "PS5", "0%", "", "/trophies/$name/farmer_1", "", "", "")
+    private fun game(name: String) = GameListRow(name, "PS5", "0%", "", "/trophies/$name/farmer_1", "", "", "", false)
     private fun page(vararg names: String, hasMore: Boolean) = GamesPage(names.map(::game), hasMore)
     private fun GameList.titles() = games.map { it.title }
 

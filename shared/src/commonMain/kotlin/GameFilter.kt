@@ -32,6 +32,36 @@ enum class GameOrder(override val label: String, override val value: String) : F
     PERCENT("Percent", "percent")
 }
 
+/** The same choice among games on the device, or null if they do not tell: when the last trophies were earned. */
+fun List<GameListRow>.filteredBy(filter: GameFilter): List<GameListRow>? {
+    val chosen = filter { filter.platform.matches(it) && filter.completion.matches(it) }
+    return when (filter.order) {
+        GameOrder.LAST_PLAYED -> chosen
+        GameOrder.LAST_TROPHY -> null
+        GameOrder.ALPHABETICAL -> chosen.sortedBy { it.title.lowercase() }
+        GameOrder.PERCENT -> chosen.sortedByDescending { it.percent }
+    }
+}
+
+private fun PlatformFilter.matches(game: GameListRow): Boolean {
+    val name = if (this == PlatformFilter.VR) "VR" else value
+    return this == PlatformFilter.ALL || game.platform.split(' ').any { it.equals(name, ignoreCase = true) }
+}
+
+private fun CompletionFilter.matches(game: GameListRow): Boolean {
+    val isComplete = game.percent == 100
+    return when (this) {
+        CompletionFilter.ALL -> true
+        CompletionFilter.COMPLETE -> isComplete
+        CompletionFilter.INCOMPLETE -> !isComplete
+        CompletionFilter.NEITHER -> !isComplete && !game.hasPlatinum
+        CompletionFilter.PLATINUM -> game.hasPlatinum
+        CompletionFilter.PLATINUM_ONLY -> game.hasPlatinum && !isComplete
+    }
+}
+
+private val GameListRow.percent: Int get() = progress.removeSuffix("%").toIntOrNull() ?: 0
+
 /** Which games the list shows, and in which order. The default is what the profile page starts with. */
 data class GameFilter(
     val platform: PlatformFilter = PlatformFilter.ALL,
