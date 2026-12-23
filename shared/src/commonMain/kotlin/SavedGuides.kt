@@ -110,6 +110,20 @@ class SavedGuides(
         deleteFilesExcept(guides)
     }
 
+    /** Removes the guide from the device, with its pictures. */
+    fun remove(guideUrl: String) {
+        val guide = find(guideUrl) ?: return
+        pictures(guide).delete()
+        guides = guides - guide
+        deleteFilesExcept(guides)
+    }
+
+    /** How many bytes the guide takes on the device, with its pictures. */
+    fun size(guideUrl: String): Long {
+        val guide = find(guideUrl) ?: return 0
+        return (SystemFileSystem.metadataOrNull(file(guide.url))?.size ?: 0) + pictures(guide).size()
+    }
+
     fun hasPicture(url: String): Boolean = guides.any { it.hasPictures && pictures(it).has(url) }
 
     fun picture(url: String): ByteArray? =

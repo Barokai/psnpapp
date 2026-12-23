@@ -1,6 +1,7 @@
 package components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,17 +9,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Divider
+import androidx.compose.material.DropdownMenu
+import androidx.compose.material.DropdownMenuItem
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import repository.savedGuides
 import screens.GuideScreen
 
@@ -26,26 +39,55 @@ import screens.GuideScreen
 @Composable
 fun SavedGuideList() {
     val navigator = LocalNavigator.current
-    val guides = remember { savedGuides.guides }
+    var guides by remember { mutableStateOf(savedGuides.guides) }
+    var sizes by remember { mutableStateOf(emptyMap<String, Long>()) }
+    LaunchedEffect(guides) {
+        sizes = withContext(Dispatchers.Default) { guides.associate { it.url to savedGuides.size(it.url) } }
+    }
     if (guides.isEmpty()) return
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Text("Guides on this device", Modifier.padding(16.dp), style = MaterialTheme.typography.subtitle2)
         guides.forEach { guide ->
             Divider()
-            Column(
+            Row(
                 Modifier.fillMaxWidth()
                     .clickable { navigator?.push(GuideScreen(guide.url, guide.earnedTrophyNames)) }
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(guide.title, style = MaterialTheme.typography.subtitle1)
-                Text(
-                    "Loaded ${timeSince(guide.savedAt)}" + if (guide.hasPictures) ", kept with pictures" else "",
-                    style = MaterialTheme.typography.caption,
-                    color = MaterialTheme.colors.secondaryText
-                )
+                Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+                    Text(guide.title, style = MaterialTheme.typography.subtitle1)
+                    Text(
+                        "Loaded ${timeSince(guide.savedAt)}" + if (guide.hasPictures) ", kept with pictures" else "",
+                        style = MaterialTheme.typography.caption,
+                        color = MaterialTheme.colors.secondaryText
+                    )
+                }
+                sizes[guide.url]?.let { Text(sizeText(it), style = MaterialTheme.typography.caption) }
+                RemoveGuideButton(guide.title) {
+                    savedGuides.remove(guide.url)
+                    guides = savedGuides.guides
+                }
             }
         }
         Divider()
+    }
+}
+
+/** Asks with a menu, because loading all pictures again can take long. */
+@Composable
+private fun RemoveGuideButton(title: String, onRemove: () -> Unit) {
+    var showMenu by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { showMenu = true }) {
+            Icon(Icons.Default.Delete, "Remove $title", tint = MaterialTheme.colors.mutedText)
+        }
+        DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
+            DropdownMenuItem(onClick = {
+                showMenu = false
+                onRemove()
+            }) { Text("Remove from this device") }
+        }
     }
 }
 
@@ -63,6 +105,17 @@ fun SavedCopyNotice(savedAt: Long, onRetry: () -> Unit) {
             color = MaterialTheme.colors.secondaryText
         )
         TextButton(onClick = onRetry) { Text("Try again") }
+    }
+}
+
+/** [bytes] as the file manager of a phone would show it. */
+fun sizeText(bytes: Long): String {
+    val kilobytes = (bytes + 999) / 1000
+    val tenths = kilobytes / 100
+    return when {
+        kilobytes < 1000 -> "$kilobytes KB"
+        tenths < 100 -> "${tenths / 10}.${tenths % 10} MB"
+        else -> "${tenths / 10} MB"
     }
 }
 

@@ -152,6 +152,27 @@ class SavedGuidesTest {
     }
 
     @Test
+    fun knowsHowMuchSpaceAGuideTakes() = runTest {
+        saved.open(farm, emptyList(), site)
+        val text = saved.size(farm)
+        assertTrue(text > 0)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        assertEquals(text + 2 * "bytes of one.png".length, saved.size(farm))
+        assertEquals(0, saved.size("https://psnprofiles.com/guide/other"))
+    }
+
+    @Test
+    fun removesAGuideWithItsPictures() = runTest {
+        saved.open(farm, emptyList(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.open("https://psnprofiles.com/guide/a", emptyList(), site)
+        saved.remove(farm)
+        assertEquals(listOf("Guide a"), saved.guides.map { it.title })
+        assertNull(picture(pictures[0]))
+        assertEquals(0, saved.size(farm))
+    }
+
+    @Test
     fun neverDropsAKeptGuide() = runTest {
         saved.open(farm, emptyList(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }

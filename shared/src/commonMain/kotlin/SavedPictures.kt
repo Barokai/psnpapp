@@ -66,6 +66,17 @@ internal class SavedPictures(private val directory: Path) {
         }
     }
 
+    /** How many bytes all pictures take. */
+    fun size(): Long = try {
+        if (SystemFileSystem.exists(directory)) {
+            SystemFileSystem.list(directory).sumOf { SystemFileSystem.metadataOrNull(it)?.size ?: 0 }
+        } else {
+            0
+        }
+    } catch (_: IOException) { // removed at the same time
+        0
+    }
+
     private suspend fun save(url: String, client: HttpClient): Boolean = try {
         val response = client.get(url)
         val bytes = response.bodyAsBytes()
