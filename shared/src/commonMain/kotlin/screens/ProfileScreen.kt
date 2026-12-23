@@ -158,7 +158,11 @@ class ProfileScreen : Screen {
                         }
                         Divider()
 
-                        LazyColumn(modifier = Modifier.weight(1f), state = listState) {
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            state = listState,
+                            contentPadding = PaddingValues(bottom = 88.dp) // room for the scroll-to-top button
+                        ) {
                             items(games.games) { game ->
                         Row(modifier = Modifier.fillMaxWidth().clickable { 
                             navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
@@ -238,6 +242,8 @@ private fun LoadMoreGames(games: GameList, listState: LazyListState) {
                 games.canLoadMore && lastVisible != null && lastVisible >= games.games.size - LOAD_AHEAD
             }.first { it }
             games.loadNext()
+            val footerIsVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == games.games.size
+            if (games.error != null && footerIsVisible) listState.animateScrollToItem(games.games.size)
         }
     }
 }
