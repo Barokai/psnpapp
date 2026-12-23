@@ -76,6 +76,9 @@ val Colors.sectionHeader get() = pick(0xFF1A237E, 0xFF283593)
 val Colors.table get() = pick(0xFFF9F9F9, 0xFF1C1C1C)
 val Colors.scrollHint get() = pick(0xFFEDE7F6, 0xFF332A47)
 
+/** Behind text that was searched for. */
+val Colors.searchMatch get() = pick(0xFFFFE082, 0xFF7A5C00)
+
 val Colors.earnedCard get() = pick(0xFFE8F5E9, 0xFF1B3320)
 val Colors.earnedCardBorder get() = pick(0xFFC8E6C9, 0xFF35603C)
 val Colors.earnedTitle get() = pick(0xFF2E7D32, 0xFF81C784)

@@ -39,13 +39,13 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.EdgeShadow
 import components.GameFilterBar
-import components.GameSearchField
 import components.GamesPlaceholder
 import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
 import components.SavedGuideList
+import components.SearchField
 import components.guidesIcon
 import components.secondaryText
 import components.userMessage
@@ -146,7 +146,7 @@ class ProfileScreen : Screen {
                 title = {
                     val searchText = model.searchText
                     if (searchText != null) {
-                        GameSearchField(searchText) { show(model.filter, it) }
+                        SearchField(searchText, "Search your games") { show(model.filter, it) }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (profile?.avatarUrl != null) {

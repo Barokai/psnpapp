@@ -105,7 +105,7 @@ private fun <T : FilterOption> FilterMenu(title: String, options: List<T>, selec
 
 /** Takes the place of the title in the app bar. */
 @Composable
-fun GameSearchField(text: String, onChange: (String) -> Unit) {
+fun SearchField(text: String, placeholder: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     // Not when coming back to a finished search: the keyboard would cover the results.
@@ -114,7 +114,7 @@ fun GameSearchField(text: String, onChange: (String) -> Unit) {
         value = text,
         onValueChange = onChange,
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        placeholder = { Text("Search your games") },
+        placeholder = { Text(placeholder) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),

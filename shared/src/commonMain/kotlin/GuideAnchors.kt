@@ -49,4 +49,4 @@ fun List<GuideNode>.trophyIndex(name: String): Int? {
     return anchor?.let { anchorIndexes()[it.substringAfterLast("#")] }
 }
 
-private val GuideNode.listItems get() = if (this is GuideNode.TrophyGroup) 2 + details.size else 1
+internal val GuideNode.listItems get() = if (this is GuideNode.TrophyGroup) 2 + details.size else 1
