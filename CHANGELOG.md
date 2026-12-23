@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0](https://github.com/Barokai/psnprofiles-app/compare/v1.1.0...v1.2.0) (2026-12-23)
+
+
+### Features
+
+* open guides where reading stopped ([#58](https://github.com/Barokai/psnprofiles-app/issues/58)) ([98f2a3a](https://github.com/Barokai/psnprofiles-app/commit/98f2a3a85408967b414220c8c4bf6d3f8ce7c3ea))
+* read the last guides without a connection ([#59](https://github.com/Barokai/psnprofiles-app/issues/59)) ([23c8b7c](https://github.com/Barokai/psnprofiles-app/commit/23c8b7c2497238ed7be9dd4010d75d6b5a7aeb95))
+* sign in, update and play videos on iOS ([#60](https://github.com/Barokai/psnprofiles-app/issues/60)) ([2a075fc](https://github.com/Barokai/psnprofiles-app/commit/2a075fccafee9032da7a5a4eb7f1af009c5c8727))
+
 ## [1.1.0](https://github.com/Barokai/psnprofiles-app/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 
