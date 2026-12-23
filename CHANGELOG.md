@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.7.0](https://github.com/Barokai/psnprofiles-app/compare/v1.6.0...v1.7.0) (2026-12-23)
+
+
+### Features
+
+* filter the games without a connection ([#84](https://github.com/Barokai/psnprofiles-app/issues/84)) ([315b7f8](https://github.com/Barokai/psnprofiles-app/commit/315b7f87ceb8f7f46a287fd9bac638f0fa34cd4c))
+* show small pictures inside the text of guides ([#85](https://github.com/Barokai/psnprofiles-app/issues/85)) ([3d258e3](https://github.com/Barokai/psnprofiles-app/commit/3d258e39d2a8f0c5b0875ee33bcee0326e5a0a0c))
+* show the trophies of a game without a connection ([#82](https://github.com/Barokai/psnprofiles-app/issues/82)) ([43f85bd](https://github.com/Barokai/psnprofiles-app/commit/43f85bda33ea25b573a5c3dde73381d8401ffc29))
+
 ## [1.6.0](https://github.com/Barokai/psnprofiles-app/compare/v1.5.0...v1.6.0) (2026-12-23)
 
 
