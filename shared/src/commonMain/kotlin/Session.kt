@@ -18,6 +18,7 @@ object Session {
     fun signOut() {
         forget()
         lastProfile.clear()
+        savedProfile.clear()
         guidePlaces.clear()
         savedGuides.clear()
         clearWebCookies()

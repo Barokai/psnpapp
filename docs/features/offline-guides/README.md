@@ -7,7 +7,7 @@ The app keeps the text of the last 5 guides you opened, so you can go on reading
 - **Leaving early is fine:** the next time you open the guide, the app loads the pictures that are still missing. Guides with many pictures can take 50 MB and more.
 - **On mobile data,** the app asks before it loads 20 pictures or more. If a download was interrupted, the rest waits until you tap **Load now** or open the guide on Wi-Fi.
 - **Find them again:** the bookmark above your games lists the guides on the device, so you need not go through the game. It says how much space each one takes; the bin removes a guide with its pictures.
-- **Without a connection,** the start screen and the pages of games list the guides on the device. The same happens if PSNProfiles refuses to answer.
+- **Without a connection,** the pages of games list the guides on the device. So does the start screen, unless it can show [your games](../game-list/README.md). The same happens if PSNProfiles refuses to answer.
 - **A copy says so** above the text, with its age. **Try again** loads the current version.
 - **Videos** need a connection, and so may the pictures of guides you did not keep.
 - **Settings** has a switch to turn this off, which also deletes the copies. Logging out deletes them too.

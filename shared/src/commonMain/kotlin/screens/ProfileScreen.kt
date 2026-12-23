@@ -44,6 +44,7 @@ import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
+import components.SavedCopyNotice
 import components.SavedGuideList
 import components.SearchField
 import components.guidesIcon
@@ -51,16 +52,24 @@ import components.secondaryText
 import components.userMessage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import lastProfile
 import matching
 import repository.PageError
 import repository.savedGuides
+import savedProfile
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
 private class ProfileModel : ScreenModel {
-    class Content(val profile: ProfileOverview, private val fetch: suspend (GameFilter, Int) -> GamesPage) {
+    /** [savedAt] is the time of the copy on the device, or null for a profile that was just loaded. */
+    class Content(
+        val profile: ProfileOverview,
+        val savedAt: Long? = null,
+        private val fetch: suspend (GameFilter, Int) -> GamesPage
+    ) {
         /** Lists stay loaded until the profile is loaded again: the site blocks apps that ask too often. */
         private val lists = mutableMapOf(GameFilter() to GameList(profile.games) { fetch(GameFilter(), it) })
 
@@ -83,8 +92,17 @@ private class ProfileModel : ScreenModel {
 
     suspend fun fetch(): Content {
         val repository = ProfileRepository()
-        val profile = repository.fetchProfileOverview().also(lastProfile::store)
-        return Content(profile) { filter, number -> repository.fetchGames(profile.profileUrl, filter, number) }
+        fun content(profile: ProfileOverview, savedAt: Long? = null) = Content(profile, savedAt) { filter, number ->
+            repository.fetchGames(profile.profileUrl, filter, number)
+        }
+        return try {
+            content(repository.fetchProfileOverview().also(lastProfile::store))
+        } catch (e: PageError) {
+            // With games on the screen already, or signed out, the message helps more than the copy.
+            if (page.content != null || e is PageError.SignedOut) throw e
+            val copy = withContext(Dispatchers.Default) { savedProfile.load() } ?: throw e
+            content(copy.profile, copy.savedAt)
+        }
     }
 
     /** Lets the site look for new trophies, then loads the profile again. */
@@ -126,6 +144,7 @@ class ProfileScreen : Screen {
         val page = model.page
         LoadPage(page, model::fetch)
         val profile = page.content?.profile
+        SaveGames(page.content)
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         val show = { filter: GameFilter, searchText: String? ->
@@ -196,7 +215,13 @@ class ProfileScreen : Screen {
 
             model.updateStatus?.let { UpdateNotice(it) }
             model.updateProblem?.let { UpdateNotice(it, onDismiss = { model.updateProblem = null }) }
-            page.error?.let { PageErrorMessage(it, page::reload) }
+            val savedAt = page.content?.savedAt
+            val error = page.error
+            if (error != null) {
+                PageErrorMessage(error, page::reload)
+            } else if (savedAt != null) {
+                SavedCopyNotice(savedAt, page::reload)
+            }
             if (page.error != null && page.content == null) SavedGuideList()
 
             val games = page.content?.games(model.filter)
@@ -346,6 +371,16 @@ private fun UpdateNotice(text: String, onDismiss: (() -> Unit)? = null) {
         if (onDismiss != null) TextButton(onClick = onDismiss) { Text("OK") }
     }
     Divider()
+}
+
+/** Keeps a copy of the unfiltered list on the device, and again whenever it grows. */
+@Composable
+private fun SaveGames(content: ProfileModel.Content?) {
+    if (content == null || content.savedAt != null) return
+    val list = content.games(GameFilter())
+    LaunchedEffect(content, list.games) {
+        withContext(Dispatchers.Default) { savedProfile.store(content.profile, list.games, isComplete = !list.hasMore) }
+    }
 }
 
 /** Loads the next page of [games] whenever the end of the list comes near, or one after the other to search them all. */
