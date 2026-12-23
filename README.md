@@ -1,7 +1,7 @@
 <img src="androidApp/src/androidMain/ic_launcher-playstore.png" alt="App icon: a trophy cup with a check mark" width="96">
 
 # PSNProfiles KMP Application
-[![Android Build & Release](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml/badge.svg)](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml)
+[![Android Build](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml/badge.svg)](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) app for browsing your **PSNProfiles** games and trophy guides on a phone.
@@ -55,10 +55,9 @@ To run the parser tests (no device needed):
 - **APK Check**: The build fails if the APK asks for a new permission or is not signed with the shared debug key.
 - **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
 - **GitHub Artifacts**: Download the latest build from the "Actions" tab. They are kept for 14 days.
-- **Manual Releases**: To create a formal release with a changelog:
-  1. Go to the **Actions** tab in GitHub.
-  2. Select **Android Build & Release**.
-  3. Click **Run workflow**, check **Create Release**, and enter a version number (e.g., `1.0.1`).
+- **Releases** with [release-please](https://github.com/googleapis/release-please): every push to `main` updates a release pull request with the next version and `CHANGELOG.md`, taken from the commit titles.
+  1. Merge that pull request to release: this creates the tag and the GitHub release, and attaches the debug APK.
+  2. If attaching the APK failed, run the workflow **Release** in the **Actions** tab with the tag (e.g., `v1.1.0`).
 
 > **Note on committed debug keystore**: `androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are **intentionally committed**. This ensures that a locally ADB-sideloaded build and a downloaded GitHub artifact share the same signing certificate, so Android treats them as the same app and allows seamless updates between the two — no reinstall required. The credentials are the standard Android debug defaults (`android` / `androiddebugkey`) and are not production secrets.
 
