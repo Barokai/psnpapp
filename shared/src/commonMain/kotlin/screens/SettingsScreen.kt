@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedButton
+import androidx.compose.material.RadioButton
 import androidx.compose.material.Switch
 import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
@@ -24,15 +27,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.AppBarStatusBar
+import components.ThemeChoice
 
 class SettingsScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
         var hideEarnedTrophies by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
+
+        AppBarStatusBar()
 
         Column(Modifier.fillMaxWidth()) {
             TopAppBar(
@@ -47,7 +55,7 @@ class SettingsScreen : Screen {
             Spacer(Modifier.height(16.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-                Text("Hide Earned Trophies (In Guides)", modifier = Modifier.weight(1f))
+                Text("Hide earned trophies", modifier = Modifier.weight(1f))
                 Switch(
                     checked = hideEarnedTrophies,
                     onCheckedChange = { newState ->
@@ -55,6 +63,22 @@ class SettingsScreen : Screen {
                         AppSettings.hideEarnedTrophies = newState
                     }
                 )
+            }
+
+            Text("Theme", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.subtitle2)
+            Column(Modifier.padding(bottom = 16.dp).selectableGroup()) {
+                ThemeChoice.entries.forEach { choice ->
+                    val isSelected = choice == AppSettings.theme
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .selectable(isSelected, role = Role.RadioButton) { AppSettings.theme = choice }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(isSelected, onClick = null)
+                        Text(choice.label, Modifier.padding(start = 16.dp))
+                    }
+                }
             }
 
             OutlinedButton(

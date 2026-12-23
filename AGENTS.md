@@ -29,6 +29,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/scripts/check_apk.sh` lists the permissions the APK may ask for; `pr_title.yml` checks the PR title. Actions are pinned to commit SHAs.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`; releases only via manual `workflow_dispatch` with "Create Release" and a version.
+- Colours that differ between light and dark mode are in `components/Theme.kt`; use those or `MaterialTheme.colors`, and check visible changes in both modes.
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
 - Keep `docs/PLAN.md` current: remove an item in the PR that finishes it, add new ones when they are decided. The repo is public, so describe ideas on their own and do not name the maintainer's other projects.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.

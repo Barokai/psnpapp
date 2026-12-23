@@ -55,7 +55,7 @@ fun LazyListScope.renderGuideNodes(
                     androidx.compose.material.Card(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                         elevation = 4.dp,
-                        backgroundColor = Color(0xFF1A237E),
+                        backgroundColor = MaterialTheme.colors.sectionHeader,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                     ) {
                         Text(
@@ -86,7 +86,7 @@ fun LazyListScope.renderGuideNodes(
                             text = node.description,
                             modifier = Modifier.padding(vertical = 8.dp),
                             style = MaterialTheme.typography.body2,
-                            color = if (node.isEarned) Color(0xFF43A047) else Color.Gray
+                            color = with(MaterialTheme.colors) { if (node.isEarned) earnedText else mutedText }
                         )
                     }
                 }
@@ -108,9 +108,9 @@ fun LazyListScope.renderGuideNodes(
                     androidx.compose.material.Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
                         elevation = 1.dp,
-                        backgroundColor = Color(0xFFFDFDFD),
+                        backgroundColor = MaterialTheme.colors.card,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, Color(0xFFEEEEEE))
+                        border = BorderStroke(1.dp, MaterialTheme.colors.cardBorder)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 12.dp)) {
                             StaticGuideNodes(node.details, onAnchorClick, onImageClick)
@@ -124,7 +124,7 @@ fun LazyListScope.renderGuideNodes(
                     androidx.compose.material.Card(
                         modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
                         elevation = 2.dp,
-                        backgroundColor = Color(0xFFFAFAFA),
+                        backgroundColor = MaterialTheme.colors.card,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp)) {
@@ -186,7 +186,10 @@ fun LazyListScope.renderGuideNodes(
                                                 "Silver" -> Color(0xFFC0C0C0)
                                                 else -> Color(0xFFCD7F32)
                                             }
-                                            val txtColor = if (trophy.isEarned) Color(0xFF4CAF50) else Color.DarkGray
+                                            val txtColor =
+                                                with(MaterialTheme.colors) {
+                                                    if (trophy.isEarned) earnedText else secondaryText
+                                                }
                                             val txtStyle = if (trophy.isEarned) TextDecoration.LineThrough else null
                                             Row(
                                                 modifier = Modifier.clickable(enabled = trophy.anchor.isNotEmpty()) {
@@ -223,11 +226,12 @@ fun LazyListScope.renderGuideNodes(
     }
 }
 
-private val GuideNode.TrophyGroup.background get() = if (isEarned) Color(0xFFE8F5E9) else Color.White
-private val GuideNode.TrophyGroup.border get() = BorderStroke(
-    1.dp,
-    if (isEarned) Color(0xFFC8E6C9) else Color(0xFFEEEEEE)
-)
+private val GuideNode.TrophyGroup.background
+    @Composable get() = with(MaterialTheme.colors) { if (isEarned) earnedCard else card }
+private val GuideNode.TrophyGroup.border
+    @Composable get() = with(MaterialTheme.colors) {
+        BorderStroke(1.dp, if (isEarned) earnedCardBorder else cardBorder)
+    }
 
 /** Stays pinned while the trophy's text scrolls, so it only holds what is needed to recognize the trophy. */
 @Composable
@@ -251,7 +255,7 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
                 style = MaterialTheme.typography.h6.copy(
                     textDecoration = if (node.isEarned) TextDecoration.LineThrough else null
                 ),
-                color = if (node.isEarned) Color(0xFF2E7D32) else MaterialTheme.colors.primary,
+                color = if (node.isEarned) MaterialTheme.colors.earnedTitle else MaterialTheme.colors.primary,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
@@ -261,14 +265,14 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
                         text = node.completionRate,
                         style = MaterialTheme.typography.body2,
                         fontWeight = FontWeight.Bold,
-                        color = Color.DarkGray
+                        color = MaterialTheme.colors.secondaryText
                     )
                 }
                 if (node.rarityText.isNotEmpty()) {
                     Text(
                         text = node.rarityText.uppercase(),
                         style = MaterialTheme.typography.overline,
-                        color = Color.Gray
+                        color = MaterialTheme.colors.mutedText
                     )
                 }
             }
@@ -347,13 +351,8 @@ fun StaticGuideNode(
                 }
                 ClickableText(
                     text = annotatedString,
-                    style = if (node.isHeader) {
-                        MaterialTheme.typography.h6
-                    } else {
-                        MaterialTheme.typography.body1.copy(
-                            color = MaterialTheme.colors.onSurface
-                        )
-                    },
+                    style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
+                        .copy(color = MaterialTheme.colors.onSurface),
                     modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth(),
                     onClick = { offset ->
                         annotatedString.getStringAnnotations("URL", offset, offset).firstOrNull()?.let { annotation ->
@@ -430,9 +429,16 @@ fun StaticGuideNode(
                             androidx.compose.material.Card(
                                 modifier = Modifier.weight(1f).padding(4.dp).clickable { onAnchorClick(t.anchor) },
                                 elevation = 2.dp,
-                                backgroundColor = if (t.isEarned) Color(0xFFE8F5E9) else Color.White,
+                                backgroundColor = with(MaterialTheme.colors) { if (t.isEarned) earnedCard else card },
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-                                border = if (t.isEarned) BorderStroke(1.dp, Color(0xFFC8E6C9)) else null
+                                border = if (t.isEarned) {
+                                    BorderStroke(
+                                        1.dp,
+                                        MaterialTheme.colors.earnedCardBorder
+                                    )
+                                } else {
+                                    null
+                                }
                             ) {
                                 Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Box(modifier = Modifier.size(12.dp).background(rColor, shape = CircleShape))
@@ -448,7 +454,7 @@ fun StaticGuideNode(
                                         Text(
                                             t.desc,
                                             style = MaterialTheme.typography.overline,
-                                            color = Color.Gray,
+                                            color = MaterialTheme.colors.mutedText,
                                             maxLines = 1
                                         )
                                     }
@@ -472,7 +478,6 @@ fun StaticGuideNode(
 }
 
 private val cellPadding = 4.dp
-private val tableLine = Color(0xFFEEEEEE)
 
 /** Tables without anything between them form one block, so they are drawn without a gap. */
 private fun List<GuideNode>.isJoinedToNext(index: Int): Boolean =
@@ -495,7 +500,7 @@ private fun RenderTable(
     androidx.compose.material.Card(
         modifier = Modifier.fillMaxWidth().padding(top = margin * top, bottom = margin * bottom),
         elevation = 0.dp,
-        backgroundColor = if (node.isInvisible) Color.Transparent else Color(0xFFF9F9F9),
+        backgroundColor = if (node.isInvisible) Color.Transparent else MaterialTheme.colors.table,
         shape = RoundedCornerShape(
             topStart = 4.dp * top,
             topEnd = 4.dp * top,
@@ -503,7 +508,7 @@ private fun RenderTable(
             bottomEnd =
                 4.dp * bottom
         ),
-        border = if (node.isInvisible) null else BorderStroke(1.dp, tableLine)
+        border = if (node.isInvisible) null else BorderStroke(1.dp, MaterialTheme.colors.cardBorder)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val available = maxWidth.value
@@ -557,7 +562,7 @@ private fun TableRows(
                 }
             }
             if (rowIndex < node.rows.size - 1 && !node.isInvisible) {
-                Box(Modifier.width(widths.sum().dp).height(1.dp).background(tableLine))
+                Box(Modifier.width(widths.sum().dp).height(1.dp).background(MaterialTheme.colors.cardBorder))
             }
         }
     }
@@ -566,13 +571,16 @@ private fun TableRows(
 /** Shows that a table goes on sideways, with arrows to get there. */
 @Composable
 private fun ScrollBar(canScrollLeft: Boolean, canScrollRight: Boolean, onScroll: (direction: Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFFEDE7F6)), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colors.scrollHint),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         ScrollArrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Scroll table left", canScrollLeft) { onScroll(-1) }
         Text(
             text = "Swipe to see more columns",
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.caption,
-            color = Color.DarkGray,
+            color = MaterialTheme.colors.secondaryText,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         ScrollArrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Scroll table right", canScrollRight) { onScroll(1) }
@@ -582,14 +590,14 @@ private fun ScrollBar(canScrollLeft: Boolean, canScrollRight: Boolean, onScroll:
 @Composable
 private fun ScrollArrow(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(width = 48.dp, height = 36.dp)) {
-        Icon(icon, description, tint = if (enabled) MaterialTheme.colors.primary else Color.LightGray)
+        Icon(icon, description, tint = if (enabled) MaterialTheme.colors.primary else MaterialTheme.colors.outline)
     }
 }
 
 /** Shows at the edge of a scrollable row or table that there is more on that side. */
 @Composable
 internal fun BoxScope.EdgeShadow(toRight: Boolean) {
-    val colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f))
+    val colors = listOf(Color.Transparent, MaterialTheme.colors.shadow)
     Box(Modifier.matchParentSize(), contentAlignment = if (toRight) Alignment.CenterEnd else Alignment.CenterStart) {
         Box(
             Modifier.fillMaxHeight().width(16.dp)
@@ -644,10 +652,14 @@ private fun LinkedGuideCard(node: GuideNode.LinkedGuide, onClick: () -> Unit) {
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("ANOTHER GUIDE", style = MaterialTheme.typography.overline, color = Color.Gray)
+                Text("ANOTHER GUIDE", style = MaterialTheme.typography.overline, color = MaterialTheme.colors.mutedText)
                 Text(node.title, style = MaterialTheme.typography.subtitle1, color = MaterialTheme.colors.primary)
                 if (node.description.isNotEmpty()) {
-                    Text(node.description, style = MaterialTheme.typography.body2, color = Color.DarkGray)
+                    Text(
+                        node.description,
+                        style = MaterialTheme.typography.body2,
+                        color = MaterialTheme.colors.secondaryText
+                    )
                 }
             }
             Icon(

@@ -25,10 +25,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.AppBarStatusBar
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
-import components.SystemAppearance
+import components.earnedText
 import components.hexColor
 import components.rememberPage
 import components.renderGuideNodes
@@ -60,7 +61,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val coroutineScope = rememberCoroutineScope()
         var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
 
-        SystemAppearance(MaterialTheme.colors.primary)
+        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
@@ -126,13 +127,8 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                             ) {
                                 tocNode.items.forEach { tocItem ->
                                     val rColor = hexColor(tocItem.colorHex)
-                                    val txtColor = if (tocItem.isEarned) {
-                                        Color(
-                                            0xFF4CAF50
-                                        )
-                                    } else {
-                                        MaterialTheme.colors.onSurface
-                                    }
+                                    val txtColor =
+                                        with(MaterialTheme.colors) { if (tocItem.isEarned) earnedText else onSurface }
                                     val txtStyle = if (tocItem.isEarned) TextDecoration.LineThrough else null
                                     DropdownMenuItem(onClick = {
                                         showTocMenu = false
@@ -187,7 +183,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                                 Icon(
                                     Icons.Default.KeyboardArrowUp,
                                     contentDescription = "Scroll to top",
-                                    tint = Color.White
+                                    tint = MaterialTheme.colors.onPrimary
                                 )
                             }
                         }
