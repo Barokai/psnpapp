@@ -23,7 +23,8 @@ class ProfileUpdateTest {
         <script>window.clearInterval(x);</script>"""
 
     private val queued = box("success", "In Queue", "farmer_1 has been added to the queue")
-    private val working = """<span id="update"><div class="loading"><img src="/x.svg" /></div><br>Counting Trophies</span>"""
+    private val working =
+        """<span id="update"><div class="loading"><img src="/x.svg" /></div><br>Counting Trophies</span>"""
     private val updated = box("success", "Updated", "farmer_1 has been updated")
 
     private fun json(html: String) =
