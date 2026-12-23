@@ -31,7 +31,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`. Started by hand or by `release.yml`, it reports its result as the commit status `Build APK`, because GitHub does not count such runs for a pull request. `release.yml` runs release-please; merging its release PR publishes a release, so only do that when the maintainer asks.
 - Never edit the version in `gradle.properties` or `CHANGELOG.md` by hand: release-please does. `feat` raises the minor version, `fix` the patch version.
 - Colours that differ between light and dark mode are in `components/Theme.kt`; use those or `MaterialTheme.colors`, and check visible changes in both modes.
-- The login, update and video pages run in web views on both platforms. Their addresses, scripts and rules are shared (`SitePages.kt`, `components/VideoPlayer.kt`); on iOS `WebPage.kt` shows them.
+- The login and video pages run in web views on both platforms. Their addresses, scripts and rules are shared (`SitePages.kt`, `components/VideoPlayer.kt`); on iOS `WebPage.kt` shows them.
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
 - Keep `docs/PLAN.md` current: remove an item in the PR that finishes it, add new ones when they are decided. The repo is public, so describe ideas on their own and do not name the maintainer's other projects.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.

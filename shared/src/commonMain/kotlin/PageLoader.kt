@@ -1,7 +1,8 @@
 package repository
 
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.request
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -19,9 +20,17 @@ sealed class PageError(message: String, cause: Throwable? = null) : Exception(me
 }
 
 /** Loads [url] and runs [parse] on its HTML, off the main thread. Throws [PageError]. */
-suspend fun <T> loadPage(client: HttpClient, url: String, parse: (String) -> T): T = withContext(Dispatchers.Default) {
+suspend fun <T> loadPage(client: HttpClient, url: String, parse: (String) -> T): T = loadPage(client, url, {}, parse)
+
+/** The same for a [request] with a method, headers or content of its own. */
+suspend fun <T> loadPage(
+    client: HttpClient,
+    url: String,
+    request: HttpRequestBuilder.() -> Unit,
+    parse: (String) -> T
+): T = withContext(Dispatchers.Default) {
     val (status, html) = try {
-        val response = client.get(url)
+        val response = client.request(url, request)
         response.status to response.bodyAsText()
     } catch (e: CancellationException) {
         throw e

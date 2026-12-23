@@ -5,6 +5,7 @@ import GameList
 import GamesPage
 import ProfileOverview
 import ProfileRepository
+import UpdateStatus
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.EdgeShadow
@@ -45,12 +47,14 @@ import components.PageErrorMessage
 import components.PageState
 import components.SavedGuideList
 import components.secondaryText
+import components.userMessage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import lastProfile
 import matching
+import repository.PageError
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
 private class ProfileModel : ScreenModel {
@@ -63,8 +67,12 @@ private class ProfileModel : ScreenModel {
 
     val page = PageState<Content>()
 
-    /** The site may have new trophies: load again when the screen is back. */
-    var isOutdated = false
+    /** What to say while the site updates the profile, or null if it does not. */
+    var updateStatus by mutableStateOf<String?>(null)
+        private set
+
+    /** Why the last update did not work, until the user has read it. */
+    var updateProblem by mutableStateOf<String?>(null)
 
     var filter by mutableStateOf(GameFilter())
 
@@ -76,7 +84,31 @@ private class ProfileModel : ScreenModel {
         val profile = repository.fetchProfileOverview().also(lastProfile::store)
         return Content(profile) { filter, number -> repository.fetchGames(profile.profileUrl, filter, number) }
     }
+
+    /** Lets the site look for new trophies, then loads the profile again. */
+    fun update() {
+        if (updateStatus != null) return
+        updateProblem = null
+        updateStatus = UPDATING
+        screenModelScope.launch {
+            try {
+                val result = ProfileRepository().updateProfile { updateStatus = "$UPDATING (${it.lowercase()})" }
+                when (result) {
+                    is UpdateStatus.Done -> page.reload()
+                    is UpdateStatus.Refused -> updateProblem = result.reason
+                    is UpdateStatus.Waiting -> updateProblem = "PSNProfiles needs longer. Pull down to refresh later."
+                }
+            } catch (e: PageError) {
+                // Loading the profile fails for the same reason and offers to sign in again.
+                if (e is PageError.SignedOut) page.reload() else updateProblem = e.userMessage()
+            } finally {
+                updateStatus = null
+            }
+        }
+    }
 }
+
+private const val UPDATING = "Updating your profile…"
 
 /** How many games before the end of the list the next page is loaded. */
 private const val LOAD_AHEAD = 15
@@ -91,13 +123,6 @@ class ProfileScreen : Screen {
         LoadPage(page, model::fetch)
         val profile = page.content?.profile
         val listState = rememberLazyListState()
-        LaunchedEffect(Unit) {
-            if (model.isOutdated) {
-                model.isOutdated = false
-                page.reload()
-                listState.scrollToItem(0)
-            }
-        }
         val coroutineScope = rememberCoroutineScope()
         val show = { filter: GameFilter, searchText: String? ->
             model.filter = filter
@@ -143,11 +168,16 @@ class ProfileScreen : Screen {
                             Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
                         }
                     }
-                    IconButton(onClick = {
-                        model.isOutdated = true
-                        navigator?.push(UpdateProfileScreen())
-                    }) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update Profile")
+                    IconButton(onClick = model::update, enabled = model.updateStatus == null) {
+                        if (model.updateStatus == null) {
+                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update Profile")
+                        } else {
+                            CircularProgressIndicator(
+                                Modifier.size(20.dp),
+                                LocalContentColor.current,
+                                strokeWidth = 2.dp
+                            )
+                        }
                     }
                     IconButton(onClick = { navigator?.push(SettingsScreen()) }) {
                         Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
@@ -155,6 +185,8 @@ class ProfileScreen : Screen {
                 }
             )
 
+            model.updateStatus?.let { UpdateNotice(it) }
+            model.updateProblem?.let { UpdateNotice(it, onDismiss = { model.updateProblem = null }) }
             page.error?.let { PageErrorMessage(it, page::reload) }
             if (page.error != null && page.content == null) SavedGuideList()
 
@@ -288,6 +320,23 @@ class ProfileScreen : Screen {
             }
         }
     }
+}
+
+@Composable
+private fun UpdateNotice(text: String, onDismiss: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text,
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            style = MaterialTheme.typography.body2,
+            color = MaterialTheme.colors.secondaryText
+        )
+        if (onDismiss != null) TextButton(onClick = onDismiss) { Text("OK") }
+    }
+    Divider()
 }
 
 /** Loads the next page of [games] whenever the end of the list comes near, or one after the other to search them all. */

@@ -14,13 +14,6 @@ class SitePagesTest {
     }
 
     @Test
-    fun theUpdateIsOverWhenTheProfileOpens() {
-        assertTrue(hasLeftUpdate("https://psnprofiles.com/farmer_1"))
-        assertFalse(hasLeftUpdate(UPDATE_URL))
-        assertFalse(hasLeftUpdate("https://psnprofiles.com/"))
-    }
-
-    @Test
     fun theVideoCannotAddToThePlayerPage() {
         assertFalse("<script>" in playerPage("\"><script>"))
     }

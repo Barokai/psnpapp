@@ -9,7 +9,7 @@ Nothing is decided yet; the ideas below are candidates.
 
 ## Help wanted
 
-- **iOS:** try the app on a real iPhone. Signing in, updating the profile and videos are built, but the maintainer has no iPhone to test them.
+- **iOS:** try the app on a real iPhone. Signing in and videos are built, but the maintainer has no iPhone to test them.
 
 ## Ideas
 
