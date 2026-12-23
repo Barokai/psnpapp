@@ -146,7 +146,7 @@ private fun rememberCellWidth(): (cell: GuideNode.TableCell, readable: Boolean) 
     val textStyle = MaterialTheme.typography.body1
     return remember(measurer, density, headerStyle, textStyle) {
         fun paragraphWidth(node: GuideNode.Paragraph, readable: Boolean): Float {
-            val text = node.spans.joinToString("") { it.text }
+            val text = node.spans.joinToString("") { if (it.iconUrl != null) "WW" else it.text }
             val longestWord = text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()
             val style = if (node.isHeader) headerStyle else textStyle.copy(fontWeight = FontWeight.Bold)
             val word = with(density) { measurer.measure(longestWord, style, maxLines = 1).size.width.toDp().value } + 1f

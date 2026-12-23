@@ -6,15 +6,19 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -22,9 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import io.kamel.core.Resource
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.delay
 import repository.GuideNode
+import repository.TextSpan
 
 /** Adds a guide to a list. `anchorIndexes` relies on how many items each node takes. */
 fun LazyListScope.renderGuideNodes(
@@ -124,17 +132,53 @@ private fun GuideText(node: GuideNode.Paragraph, onLinkClick: (String) -> Unit) 
                     textDecoration = if (span.link != null) TextDecoration.Underline else null
                 )
             ) {
-                append(span.text)
+                if (span.iconUrl != null) appendInlineContent(span.iconUrl, span.text) else append(span.text)
             }
             if (link != null) pop()
         }
     }
     Text(
         text = annotatedString,
+        inlineContent = remember(node) { inlineIcons(node.spans) },
         style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
             .copy(color = MaterialTheme.colors.onSurface),
         modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth()
     )
+}
+
+private fun inlineIcons(spans: List<TextSpan>): Map<String, InlineTextContent> =
+    spans.filter { it.iconUrl != null }.associate { span ->
+        val url = span.iconUrl.orEmpty()
+        // All icons are about square, except for the touch pad.
+        val width = if (url.endsWith("/tp.svg")) 2.3.em else 1.3.em
+        url to InlineTextContent(Placeholder(width, 1.3.em, PlaceholderVerticalAlign.TextCenter)) { name ->
+            InlineIcon(url, name)
+        }
+    }
+
+/**
+ * Tries again after a failure: a guide shows the same icon many times, and of several downloads of one address at the
+ * same moment some can fail. Later attempts find it in memory.
+ */
+@Composable
+private fun InlineIcon(url: String, name: String) {
+    var attempt by remember(url) { mutableStateOf(1) }
+    key(attempt) {
+        val icon = asyncPainterResource(data = url)
+        LaunchedEffect(icon) {
+            if (icon is Resource.Failure && attempt < 4) {
+                delay(300L * attempt)
+                attempt++
+            }
+        }
+        KamelImage(
+            resource = { icon },
+            contentDescription = name,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            onFailure = { Text(name.take(2), style = MaterialTheme.typography.caption, maxLines = 1) }
+        )
+    }
 }
 
 @Composable

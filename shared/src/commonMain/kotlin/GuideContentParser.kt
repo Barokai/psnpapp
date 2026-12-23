@@ -37,6 +37,15 @@ private class GuideContentParser {
         if (text.isNotEmpty()) spans.add(TextSpan(text, context.isBold, context.isItalic, context.link))
     }
 
+    /** A button of the controller or a trophy, in the middle of the text. */
+    private fun addIcon(image: Element, context: TextContext) {
+        val url = resolveUrl(image.attr("src")).ifEmpty { return }
+        // Some guides call every trophy just "Trophy", but the picture says which one it is.
+        val type = listOf("Platinum", "Gold", "Silver", "Bronze").find { url.endsWith("/${it.lowercase()}.png") }
+        val name = type ?: image.attr("alt").ifBlank { "Icon" }
+        spans.add(TextSpan(name, link = context.link, iconUrl = url))
+    }
+
     private fun readChildren(element: Element, context: TextContext) =
         element.childNodes().forEach { read(it, context) }
 
@@ -84,11 +93,14 @@ private class GuideContentParser {
                 readChildren(element, context.withClassesOf(element))
             }
 
-            "img" -> if (element.hasClass("input") || element.hasClass("icon-sprite")) {
-                // Buttons of the controller and the like, in the middle of the text.
-                element.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
-            } else {
-                addBlock(parseImage(element))
+            "img" -> when {
+                element.hasClass("input") -> addIcon(element, context)
+
+                // Drawn by the style sheet of the site, so there is no picture to show.
+                element.hasClass("icon-sprite") ->
+                    element.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
+
+                else -> addBlock(parseImage(element))
             }
 
             "iframe" -> addBlock(parseVideoFrame(element))

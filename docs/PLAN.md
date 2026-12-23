@@ -5,9 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Icons in guide text:** show the trophy type as a coloured dot, like in the rest of the app, instead of its name in
-   brackets.
-2. **Videos in the app:** play YouTube videos inside the guide, with a way to open them in YouTube.
+1. **Videos in the app:** play YouTube videos inside the guide, with a way to open them in YouTube.
 
 ## Ideas
 

@@ -16,3 +16,9 @@ How trophy guides are laid out on a phone. The screenshots show a made-up guide.
 | Before | After |
 |---|---|
 | ![Four narrow columns](wide-table-before.png) | ![Readable columns with a scroll bar above](wide-table-after.png) |
+
+**Icons are part of the text.** Trophies and controller buttons show as small pictures instead of their name in brackets.
+
+| Before | After |
+|---|---|
+| ![Names such as Dig in brackets](icons-before.png) | ![The same text with a small round icon for each button](icons-after.png) |
