@@ -21,6 +21,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - **Never commit `org.gradle.java.home`** (or other machine-specific paths) to `gradle.properties`; put it in `~/.gradle/gradle.properties`.
 - **`androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are committed on purpose** (standard debug credentials) so sideloaded and CI builds update each other. Don't replace or "fix" them.
 - Repositories keep fetching and parsing apart: `parse*` functions take HTML and touch no network. Test parser changes there, with made-up HTML.
+- Load pages with `loadPage` and show them with `rememberPage` / `PageErrorMessage`. Expected failures are `PageError`s; screens must not call the HTTP client themselves.
 - Don't store or redistribute PSNProfiles content in the repo. The locally saved pages (`guide.html`, `game.html`, `brotato.html` and their `*_files/`) are gitignored test fixtures: keep them out of commits.
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`; releases only via manual `workflow_dispatch` with "Create Release" and a version.

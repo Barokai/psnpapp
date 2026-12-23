@@ -5,8 +5,7 @@ import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
 import com.fleeksoft.ksoup.nodes.TextNode
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.HttpClient
 import NetworkClient
 
 /** [link] is a full URL, or "#anchor" for the same page. */
@@ -55,8 +54,10 @@ sealed class GuideNode {
 
 object GuideRepository {
 
-    suspend fun fetchGuide(url: String): List<GuideNode> {
-        return parseGuide(NetworkClient.client.get(url).bodyAsText())
+    suspend fun fetchGuide(url: String, client: HttpClient = NetworkClient.client): List<GuideNode> {
+        val nodes = loadPage(client, url, ::parseGuide)
+        if (nodes.all { it is GuideNode.GuideTitle }) throw PageError.Unreadable()
+        return nodes
     }
 
     fun parseGuide(html: String): List<GuideNode> {

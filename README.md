@@ -73,7 +73,7 @@ The majority of the implementation in this project was built with the assistance
 ## ⚠️ Disclaimer
 
 - **Fan project**: This app is an independent, fan-made tool and is **not affiliated with, endorsed by, or in any way officially connected to PSNProfiles** or Sony Interactive Entertainment.
-- **No official API**: The app retrieves data by parsing PSNProfiles web pages directly. There is no official PSNProfiles API in use. Users authenticate using their own session — no credentials are stored by this project.
+- **No official API**: The app retrieves data by parsing PSNProfiles web pages directly. There is no official PSNProfiles API in use. Users authenticate using their own session. The app never stores the password; it keeps the session cookies on the device, excludes them from backups, and deletes them when you log out in the settings.
 - **Terms of Service**: PSNProfiles' Terms of Service may restrict automated access to their platform. Use this app at your own risk. The authors accept no liability for account restrictions or other consequences arising from its use.
 - **All trademarks** (PlayStation, PSN, trophy icons, etc.) belong to their respective owners.
 

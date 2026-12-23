@@ -1,7 +1,7 @@
 package screens
 
 import LoginWebView
-import NetworkClient
+import Session
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,8 +35,7 @@ class LoginScreen : Screen {
                     )
                     LoginWebView(onCookiesReceived = { cookies ->
                         sessionCookies = cookies
-                        NetworkClient.globalCookies = cookies
-                        AppSettings.sessionCookies = cookies
+                        Session.store(cookies)
                         navigator?.replace(ProfileScreen())
                     })
                 }

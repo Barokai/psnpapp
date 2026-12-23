@@ -1,7 +1,8 @@
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.HttpClient
+import repository.PageError
+import repository.loadPage
 
 data class GameListRow(
     val title: String, 
@@ -25,27 +26,21 @@ data class ProfileOverview(
 /** The user named in the site menu; [profileUrl] is site-relative. */
 data class SignedInUser(val username: String, val profileUrl: String, val avatarUrl: String?)
 
-class ProfileRepository {
+class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
     suspend fun fetchProfileOverview(): ProfileOverview {
         // Fetch front page to grab dynamic username profile link
-        val user = parseSignedInUser(NetworkClient.client.get("https://psnprofiles.com/").bodyAsText())
-        val profileHtml = NetworkClient.client.get("https://psnprofiles.com${user.profileUrl}").bodyAsText()
-        return parseProfile(profileHtml, user)
+        val user = loadPage(client, "https://psnprofiles.com/", ::parseSignedInUser)
+        return loadPage(client, "https://psnprofiles.com${user.profileUrl}") { parseProfile(it, user) }
     }
 
+    /** Throws [PageError.SignedOut] if the page offers a login instead of the user menu. */
     fun parseSignedInUser(frontPageHtml: String): SignedInUser {
         val doc1: Document = Ksoup.parse(frontPageHtml)
         val userMenuNode = doc1.selectFirst("a.dropdown-toggle")
-        if (userMenuNode == null) {
-            // If the user menu is missing, we might have been logged out or the parsing failed
-            val loginButton = doc1.selectFirst("a[href=/login]")
-            if (loginButton != null) {
-                 println("DEBUG: User is definitely logged out.")
-            }
-        }
-        val profileUrl = userMenuNode?.attr("href") ?: "/Unknown"
-        val username = userMenuNode?.text()?.trim() ?: "Unknown User"
-        var avatarUrl = userMenuNode?.selectFirst("img")?.attr("src")
+            ?: throw if (doc1.selectFirst("a[href=/login]") != null) PageError.SignedOut() else PageError.Unreadable()
+        val profileUrl = userMenuNode.attr("href")
+        val username = userMenuNode.text().trim()
+        var avatarUrl = userMenuNode.selectFirst("img")?.attr("src")
         if (avatarUrl?.startsWith("/") == true) avatarUrl = "https://psnprofiles.com$avatarUrl"
         return SignedInUser(username, profileUrl, avatarUrl)
     }

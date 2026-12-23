@@ -1,8 +1,9 @@
 package screens
 
-import ProfileOverview
 import ProfileRepository
+import components.PageErrorMessage
 import components.SystemAppearance
+import components.rememberPage
 import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -38,8 +39,8 @@ class ProfileScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        var profile by remember { mutableStateOf<ProfileOverview?>(null) }
-        var isRefreshing by remember { mutableStateOf(false) }
+        val page = rememberPage { ProfileRepository().fetchProfileOverview() }
+        val profile = page.content
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         val uriHandler = LocalUriHandler.current
@@ -47,23 +48,9 @@ class ProfileScreen : Screen {
         SystemAppearance(MaterialTheme.colors.primary)
 
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = isRefreshing,
-            onRefresh = {
-                coroutineScope.launch {
-                    isRefreshing = true
-                    profile = ProfileRepository().fetchProfileOverview()
-                    isRefreshing = false
-                }
-            }
+            refreshing = page.isLoading,
+            onRefresh = page::reload
         )
-
-        LaunchedEffect(Unit) {
-            isRefreshing = true
-            profile = ProfileRepository().fetchProfileOverview()
-            isRefreshing = false
-        }
-
-        SystemAppearance(MaterialTheme.colors.primary)
 
         Column(Modifier.fillMaxWidth()) {
             TopAppBar(
@@ -71,12 +58,12 @@ class ProfileScreen : Screen {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (profile?.avatarUrl != null) {
                             KamelImage(
-                                resource = asyncPainterResource(data = profile!!.avatarUrl!!),
+                                resource = asyncPainterResource(data = profile.avatarUrl),
                                 contentDescription = "Avatar",
                                 modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
                             )
                         }
-                        Text(profile?.psnId ?: "Loading...") 
+                        Text(profile?.psnId ?: if (page.error == null) "Loading..." else "PSNProfiles") 
                     }
                 },
                 actions = {
@@ -89,6 +76,8 @@ class ProfileScreen : Screen {
                 }
             )
 
+            page.error?.let { PageErrorMessage(it, page::reload) }
+
             if (profile != null) {
                 Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
                     Column(modifier = Modifier.fillMaxSize()) {
@@ -98,7 +87,7 @@ class ProfileScreen : Screen {
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            items(profile!!.barStats) { stat ->
+                            items(profile.barStats) { stat ->
                                 val color = when {
                                     stat.startsWith("Plat:") -> Color(0xFFB0BEC5)
                                     stat.startsWith("Gold:") -> Color(0xFFFFD700)
@@ -122,7 +111,7 @@ class ProfileScreen : Screen {
                         Divider()
 
                         LazyColumn(modifier = Modifier.weight(1f), state = listState) {
-                            items(profile!!.gamesList) { game ->
+                            items(profile.gamesList) { game ->
                         Row(modifier = Modifier.fillMaxWidth().clickable { 
                             navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
                         }.padding(16.dp)) {
@@ -176,12 +165,12 @@ class ProfileScreen : Screen {
                     }
 
                     PullRefreshIndicator(
-                        refreshing = isRefreshing,
+                        refreshing = page.isLoading,
                         state = pullRefreshState,
                         modifier = Modifier.align(Alignment.TopCenter)
                     )
                 }
-            } else {
+            } else if (page.error == null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                     Text("Loading native ecosystem data...")
                 }

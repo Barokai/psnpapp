@@ -4,7 +4,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.annotation.SuppressLint
 import android.webkit.CookieManager
-import NetworkClient
 
 class WebAppInterface(private val onFinished: () -> Unit) {
     @android.webkit.JavascriptInterface
@@ -27,7 +26,7 @@ actual fun UpdateProfileWebView(onFinished: () -> Unit) {
             }, "AndroidBridge")
             
             // Sync current in-memory Ktor cookies to CookieManager, though usually they already exist from LoginWebView
-            NetworkClient.globalCookies?.let {
+            AppSettings.sessionCookies?.let {
                 val cookieManager = CookieManager.getInstance()
                 cookieManager.setAcceptCookie(true)
                 // Split multi-cookies if necessary, but typically the standard setCookie is domain-based natively.

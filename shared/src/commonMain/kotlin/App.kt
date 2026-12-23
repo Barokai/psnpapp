@@ -7,7 +7,7 @@ import screens.ProfileScreen
 @Composable
 fun App() {
     MaterialTheme {
-        val initialScreen = if (AppSettings.sessionCookies != null) ProfileScreen() else LoginScreen()
+        val initialScreen = if (Session.isStored) ProfileScreen() else LoginScreen()
         Navigator(initialScreen)
     }
 }
