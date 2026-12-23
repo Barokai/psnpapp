@@ -5,8 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Filters without a connection:** apply platform and completion to the saved game list.
-2. **Small pictures in guides:** show icons that authors uploaded themselves inside the sentence. First find out whether
+1. **Small pictures in guides:** show icons that authors uploaded themselves inside the sentence. First find out whether
    that works without the text jumping while they load.
 
 ## Help wanted

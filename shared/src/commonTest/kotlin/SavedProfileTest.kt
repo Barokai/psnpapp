@@ -16,7 +16,7 @@ class SavedProfileTest {
     private val saved = SavedProfile(file) { time }
 
     private fun game(name: String, progress: String = "10%") =
-        GameListRow(name, "PS5", progress, "", "/trophies/$name/me", "", "1", "10")
+        GameListRow(name, "PS5", progress, "", "/trophies/$name/me", "", "1", "10", false)
 
     private fun profile(vararg games: GameListRow, id: String = "me") =
         ProfileOverview(id, "/$id", GamesPage(games.toList(), hasMore = true), listOf("Total: 1"), null)
@@ -51,6 +51,16 @@ class SavedProfileTest {
         saved.store(profile(), listOf(game("a"), game("b")), isComplete = true)
         saved.store(profile(), listOf(game("b")), isComplete = true)
         assertEquals(listOf("b"), titles())
+    }
+
+    @Test
+    fun knowsWhetherGamesAreMissing() {
+        saved.store(profile(), listOf(game("a")), isComplete = false)
+        assertEquals(true, saved.load()?.profile?.games?.hasMore)
+        saved.store(profile(), listOf(game("a"), game("b")), isComplete = true)
+        assertEquals(false, saved.load()?.profile?.games?.hasMore)
+        saved.store(profile(), listOf(game("a")), isComplete = false)
+        assertEquals(false, saved.load()?.profile?.games?.hasMore, "the others are still there from before")
     }
 
     @Test

@@ -24,7 +24,8 @@ data class GameListRow(
     val gameIdUrl: String,
     val imageUrl: String,
     val earnedTrophies: String,
-    val totalTrophies: String
+    val totalTrophies: String,
+    val hasPlatinum: Boolean
 )
 
 /** One page of the game list. [hasMore] says whether the site offers another one. */
@@ -216,7 +217,8 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
                         gameIdUrl = href,
                         imageUrl = imageUrl,
                         earnedTrophies = earnedTrophies,
-                        totalTrophies = totalTrophies
+                        totalTrophies = totalTrophies,
+                        hasPlatinum = row.hasClass("platinum")
                     )
                 )
             }

@@ -14,7 +14,8 @@ class SavedProfile(path: Path, private val now: () -> Long = { Clock.System.now(
         val earlier = if (isComplete) null else load()?.profile?.takeIf { it.psnId == profile.psnId }
         val loaded = games.mapTo(mutableSetOf()) { it.gameIdUrl }
         val all = games + earlier?.games?.games.orEmpty().filter { it.gameIdUrl !in loaded }
-        file.store(ProfileCopy(profile.copy(games = GamesPage(all, hasMore = false)), now()))
+        val gamesAreMissing = !isComplete && earlier?.games?.hasMore != false
+        file.store(ProfileCopy(profile.copy(games = GamesPage(all, hasMore = gamesAreMissing)), now()))
     }
 
     fun load(): ProfileCopy? = file.load()
