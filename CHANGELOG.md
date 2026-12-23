@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.6.0](https://github.com/Barokai/psnprofiles-app/compare/v1.5.0...v1.6.0) (2026-12-23)
+
+
+### Features
+
+* ask before loading many pictures on mobile data ([#72](https://github.com/Barokai/psnprofiles-app/issues/72)) ([ebdbccd](https://github.com/Barokai/psnprofiles-app/commit/ebdbccdfc6669a5108ea6587a074e01efb52fb5f))
+* list the guides on the device ([#76](https://github.com/Barokai/psnprofiles-app/issues/76)) ([0319f6e](https://github.com/Barokai/psnprofiles-app/commit/0319f6e9fec1159627a6c7c9a13cf39fb4ba6c0d))
+* open links to guides and games in the app ([#79](https://github.com/Barokai/psnprofiles-app/issues/79)) ([fd5ff62](https://github.com/Barokai/psnprofiles-app/commit/fd5ff629f509a2e0e364b113af131ce64eb0061e))
+* open the guide at a tapped trophy ([#77](https://github.com/Barokai/psnprofiles-app/issues/77)) ([47b5a27](https://github.com/Barokai/psnprofiles-app/commit/47b5a278cee00802bdc49d5a084fe07e5860202b))
+* search inside a guide ([#78](https://github.com/Barokai/psnprofiles-app/issues/78)) ([0b23aaf](https://github.com/Barokai/psnprofiles-app/commit/0b23aafa1f8ff4f7fbf037d7a31725c050c172aa))
+* show the games without a connection ([#81](https://github.com/Barokai/psnprofiles-app/issues/81)) ([3ef6498](https://github.com/Barokai/psnprofiles-app/commit/3ef6498daf04bf384bdee6b6e8c8820db0f6a787))
+* show the size of guides and remove them from the list ([#80](https://github.com/Barokai/psnprofiles-app/issues/80)) ([6c560ff](https://github.com/Barokai/psnprofiles-app/commit/6c560ff288d098c110c85fd840eb7358f7592814))
+
+
+### Bug Fixes
+
+* let the settings scroll on small screens ([#73](https://github.com/Barokai/psnprofiles-app/issues/73)) ([469928b](https://github.com/Barokai/psnprofiles-app/commit/469928bf1ee77b78047b4ca4ecb2c175002004a4))
+* show in dark mode that a row scrolls sideways ([#75](https://github.com/Barokai/psnprofiles-app/issues/75)) ([a542a5e](https://github.com/Barokai/psnprofiles-app/commit/a542a5ea01cd578df4f85361d886201b7ec2dc24))
+
 ## [1.5.0](https://github.com/Barokai/psnprofiles-app/compare/v1.4.0...v1.5.0) (2026-12-23)
 
 
