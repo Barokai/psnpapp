@@ -17,7 +17,7 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                 setBackgroundColor(android.graphics.Color.parseColor("#1a1a1a"))
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                NetworkClient.userAgent = settings.userAgentString
+                AppSettings.userAgent = settings.userAgentString
                 
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
@@ -68,8 +68,10 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                     """.trimIndent(), null)
 
                     val cookies = CookieManager.getInstance().getCookie(url)
-                    // Wait for the session token after successful login.
-                    if (cookies != null && cookies.contains("psnprofiles_session")) {
+                    // A cookie on /login itself proves nothing: it can be left over from an expired session,
+                    // and Cloudflare shows its check there. A successful login leads to another page.
+                    val hasLeftLogin = !url.startsWith("https://psnprofiles.com/login")
+                    if (hasLeftLogin && cookies != null && cookies.contains("psnprofiles_session")) {
                         onCookiesReceived(cookies)
                     }
                 }

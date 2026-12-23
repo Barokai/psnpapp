@@ -29,45 +29,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.PageErrorMessage
 import components.SystemAppearance
+import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import repository.GameDetails
 import repository.GameRepository
-import repository.TrophyRow
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        var trophies by remember { mutableStateOf<List<TrophyRow>?>(null) }
-        var details by remember { mutableStateOf<GameDetails?>(null) }
-        var guideHref by remember { mutableStateOf<String?>(null) }
+        val page = rememberPage { GameRepository.fetchGame(gameHref) }
+        val trophies = page.content?.trophies
+        val guideUrl = page.content?.guideUrl
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
-        var isRefreshing by remember { mutableStateOf(false) }
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
 
         SystemAppearance(MaterialTheme.colors.primary)
         
-        suspend fun fetchGameData() {
-            isRefreshing = true
-            val page = GameRepository.fetchGame(gameHref)
-            page.guideUrl?.let { guideHref = it }
-            trophies = page.trophies
-            details = page.details
-            isRefreshing = false
-        }
-
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = isRefreshing,
-            onRefresh = { coroutineScope.launch { fetchGameData() } }
+            refreshing = page.isLoading,
+            onRefresh = page::reload
         )
-
-        LaunchedEffect(Unit) {
-            fetchGameData()
-        }
         
         val filteredTrophies = if (localHideEarned) trophies?.filter { !it.earned } else trophies
 
@@ -94,11 +80,13 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     )
                 }
                 
+                page.error?.let { PageErrorMessage(it, page::reload) }
+
                 if (filteredTrophies != null) {
-                    if (guideHref != null) {
+                    if (guideUrl != null) {
                         Button(
                             onClick = {
-                                navigator?.push(GuideScreen(guideHref!!, trophies!!.filter { it.earned }.map { it.name }))
+                                navigator?.push(GuideScreen(guideUrl, trophies.orEmpty().filter { it.earned }.map { it.name }))
                             },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                         ) {
@@ -108,7 +96,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
 
                     LazyColumn(modifier = Modifier.weight(1f), state = listState) {
                     item {
-                        details?.let { info ->
+                        page.content?.details?.let { info ->
                             // Cover Image and Stats
                             Card(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -262,7 +250,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                         Divider(startIndent = 16.dp)
                     }
                 }
-            } else {
+            } else if (page.error == null) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text("Loading interactive interface...")
                 }
@@ -287,7 +275,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         }
 
         PullRefreshIndicator(
-            refreshing = isRefreshing,
+            refreshing = page.isLoading,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter)
         )

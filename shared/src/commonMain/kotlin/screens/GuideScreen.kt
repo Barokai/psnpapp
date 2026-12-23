@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.renderGuideNodes
+import components.PageErrorMessage
 import components.SystemAppearance
+import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import androidx.compose.ui.layout.ContentScale
@@ -35,30 +37,20 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        var guideNodes by remember { mutableStateOf<List<GuideNode>?>(null) }
+        val page = rememberPage { GuideRepository.fetchGuide(guideUrl) }
+        val guideNodes = page.content
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         var showTocMenu by remember { mutableStateOf(false) }
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
-        var isRefreshing by remember { mutableStateOf(false) }
         var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
 
         SystemAppearance(MaterialTheme.colors.primary)
         
-        suspend fun fetchGuideData() {
-            isRefreshing = true
-            guideNodes = GuideRepository.fetchGuide(guideUrl)
-            isRefreshing = false
-        }
-
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = isRefreshing,
-            onRefresh = { coroutineScope.launch { fetchGuideData() } }
+            refreshing = page.isLoading,
+            onRefresh = page::reload
         )
-
-        LaunchedEffect(Unit) {
-            fetchGuideData()
-        }
 
         // Native offline-ready data filtering mapped precisely to the local toggle
         val filteredNodes = remember(guideNodes, localHideEarned) {
@@ -228,6 +220,8 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
             
             Divider()
 
+            page.error?.let { PageErrorMessage(it, page::reload) }
+
             if (filteredNodes != null) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
@@ -254,14 +248,14 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                         }
                     }
                 }
-            } else {
+            } else if (page.error == null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Loading native guide data...")
                 }
             }
         }
         PullRefreshIndicator(
-            refreshing = isRefreshing,
+            refreshing = page.isLoading,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter)
         )

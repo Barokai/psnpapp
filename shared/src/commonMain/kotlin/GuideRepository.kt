@@ -5,8 +5,7 @@ import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
 import com.fleeksoft.ksoup.nodes.TextNode
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.HttpClient
 import NetworkClient
 
 data class TextSpan(val text: String, val isBold: Boolean = false, val isItalic: Boolean = false, val linkAnchor: String? = null)
@@ -54,8 +53,10 @@ sealed class GuideNode {
 
 object GuideRepository {
 
-    suspend fun fetchGuide(url: String): List<GuideNode> {
-        return parseGuide(NetworkClient.client.get(url).bodyAsText())
+    suspend fun fetchGuide(url: String, client: HttpClient = NetworkClient.client): List<GuideNode> {
+        val nodes = loadPage(client, url, ::parseGuide)
+        if (nodes.all { it is GuideNode.GuideTitle }) throw PageError.Unreadable()
+        return nodes
     }
 
     fun parseGuide(html: String): List<GuideNode> {
