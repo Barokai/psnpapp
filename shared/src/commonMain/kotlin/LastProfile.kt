@@ -40,7 +40,7 @@ enum class RefreshProblem { SIGNED_OUT, FAILED }
 /** More games than fit into a widget. */
 private const val MAX_GAMES = 10
 
-/** Less than the time between two updates of the widgets by Android, `updatePeriodMillis`. */
+/** Not more than the shortest time between two automatic updates of the widgets. */
 private val maxAge = 2.hours
 
 /** Shorter than Android lets a widget work in the background. */
