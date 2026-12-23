@@ -1,6 +1,6 @@
 # AGENTS.md — psnprofiles-app
 
-Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` holds planning notes.
+Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` is the public plan of what comes next.
 
 ## Layout
 - `shared/`: KMP module (`commonMain`, `androidMain`, `iosMain`): parsing (`GuideRepository`), networking (Ktor), screens (Voyager) and the `NativeHtmlRenderer` HTML-to-Compose table/text engine. Most changes go here.
@@ -26,10 +26,11 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`; releases only via manual `workflow_dispatch` with "Create Release" and a version.
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
+- Keep `docs/PLAN.md` current: remove an item in the PR that finishes it, add new ones when they are decided. The repo is public, so describe ideas on their own and do not name the maintainer's other projects.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.
 
 ## Emulator
-- This project uses the AVD `psnp_emu`. Every project has its own, named after the app (CapiNote: `capinote_emu`); never install, tap or type in another project's emulator, and never stop it.
+- This project uses the AVD `psnp_emu`. Every project has its own, named after the app (`<app>_emu`); never install, tap or type in another project's emulator, and never stop it.
 - Several emulators can run at once, so find the right one with `adb -s <serial> emu avd name` and pass `-s <serial>` to every `adb` command. `./gradlew installDebug` installs on all connected devices: set `ANDROID_SERIAL` first.
 - If `psnp_emu` is not running, start it instead of using one that is. If it shows another app, someone else is using it: stop and ask.
 

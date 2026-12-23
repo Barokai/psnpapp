@@ -5,6 +5,7 @@ Thanks for your interest in contributing! This is a fan-made hobby project, so k
 ## Before You Start
 
 - Check [open issues](https://github.com/Barokai/psnprofiles-app/issues) to avoid duplicate work.
+- See the [plan](docs/PLAN.md) for what comes next.
 - For large changes, open an issue first to discuss the approach.
 - This project scrapes [PSNProfiles](https://psnprofiles.com) — contributions must not store or redistribute PSNProfiles content.
 

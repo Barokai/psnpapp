@@ -2,7 +2,9 @@
 [![Android Build & Release](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml/badge.svg)](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-A high-performance, native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) application for browsing **PSNProfiles** trophy guides with a premium, mobile-optimized experience.
+A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) app for browsing your **PSNProfiles** games and trophy guides on a phone.
+
+**Android** works. **iOS** compiles, but signing in there is not built yet, so it cannot be used. What comes next is in the [plan](docs/PLAN.md).
 
 ---
 
@@ -13,9 +15,9 @@ A high-performance, native [Compose Multiplatform](https://github.com/JetBrains/
 - **Consolidated Trophy Guides**: Fragmented guide boxes are merged into single, cohesive trophy cards for a cleaner layout.
 - **Native Table Rendering**: Tables follow the column widths of the guide without breaking words apart; tables that are too wide scroll sideways ([details](docs/features/guide-layout/README.md)).
 - **Pinned Trophy Titles**: The title of a trophy stays visible, in green if earned, while you scroll through its text.
-- **Fullscreen Image Lightbox**: Dynamic tap-to-fullscreen support with landscape orientation for high-detail screenshots.
-- **High-Fidelity UI**: Modern, dark-mode-first aesthetic with Inter typography and vibrant accent colors.
-- **Fast Navigation**: Optimized Table of Contents and Roadmap deep-linking with recursive anchor mapping.
+- **Hide Earned Trophies**: Show only what is left, in the trophy list and in guides.
+- **Fullscreen Images**: Tap an image in a guide to see it on the whole screen.
+- **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
 
 ---
 
@@ -47,15 +49,17 @@ To run the parser tests (no device needed):
   2. Select **Android Build & Release**.
   3. Click **Run workflow**, check **Create Release**, and enter a version number (e.g., `1.0.1`).
 
-> **Note on committed debug keystore**: `androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are **intentionally committed**. This ensures that a locally ADB-sideloaded build and a downloaded GitHub artifact share the same signing certificate, so Android treats them as the same app and allows seamless updates between the two — no reinstall required. The credentials are the standard Android debug defaults (`android` / `androiddebugkey`) and are not production secrets. A future improvement may add APK naming prefixes (e.g. `-debug.apk`) to make artifact identification clearer.
+> **Note on committed debug keystore**: `androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are **intentionally committed**. This ensures that a locally ADB-sideloaded build and a downloaded GitHub artifact share the same signing certificate, so Android treats them as the same app and allows seamless updates between the two — no reinstall required. The credentials are the standard Android debug defaults (`android` / `androiddebugkey`) and are not production secrets.
 
 ---
 
 ## 📸 Screenshots
 
-| Trophy Guide Grid | Fullscreen Lightbox | Balanced Table Rendering |
-| :---: | :---: | :---: |
-| ![Guide Grid](https://github.com/Barokai/psnprofiles-app/raw/main/readme_images/guide_grid.png) | ![Lightbox](https://github.com/Barokai/psnprofiles-app/raw/main/readme_images/lightbox.png) | ![Tables](https://github.com/Barokai/psnprofiles-app/raw/main/readme_images/tables.png) |
+The screenshots show made-up games and guides.
+
+| Game List | Guides of a Game | Tables in a Guide | Wide Tables |
+| :---: | :---: | :---: | :---: |
+| ![Game list](docs/features/game-list/loading-more.png) | ![Guides](docs/features/game-page/guides.png) | ![Tables](docs/features/guide-layout/columns-after.png) | ![Wide tables](docs/features/guide-layout/wide-table-after.png) |
 
 ---
 
