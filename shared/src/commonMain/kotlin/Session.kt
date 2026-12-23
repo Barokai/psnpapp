@@ -1,3 +1,5 @@
+import repository.guidePlaces
+
 /** The signed-in PSNProfiles session stored on this device. */
 object Session {
     val isStored: Boolean get() = AppSettings.sessionCookies != null
@@ -15,6 +17,7 @@ object Session {
     fun signOut() {
         forget()
         lastProfile.clear()
+        guidePlaces.clear()
         clearWebCookies()
     }
 }
