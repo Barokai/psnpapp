@@ -133,7 +133,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                         }
                     },
                     actions = {
-                        if (guideNodes != null && savedGuides.isEnabled) KeepGuideButton(keptGuide)
+                        if (guideNodes != null && savedGuides.isEnabled) KeepGuideButton(keptGuide, guideNodes)
                         if (tocNode != null && tocNode.items.isNotEmpty()) {
                             IconButton(onClick = { showTocMenu = !showTocMenu }) {
                                 Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Table of Contents")

@@ -92,6 +92,12 @@ class SavedGuides(
         pictures(guide).load(nodes.pictureUrls(), client, onProgress)
     }
 
+    /** How many of the pictures in [nodes] are not on the device yet. */
+    suspend fun missingPictures(guideUrl: String, nodes: List<GuideNode>): Int = withContext(Dispatchers.Default) {
+        val saved = find(guideUrl)?.let(::pictures)
+        nodes.pictureUrls().count { saved?.has(it) != true }
+    }
+
     /** The guide stays on the device as long as it is one of the last. */
     fun removePictures(guideUrl: String) {
         val guide = find(guideUrl) ?: return
