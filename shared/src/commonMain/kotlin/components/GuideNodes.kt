@@ -11,8 +11,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,8 +27,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import io.kamel.core.Resource
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.delay
 import repository.GuideNode
 import repository.TextSpan
 
@@ -151,15 +152,34 @@ private fun inlineIcons(spans: List<TextSpan>): Map<String, InlineTextContent> =
         // All icons are about square, except for the touch pad.
         val width = if (url.endsWith("/tp.svg")) 2.3.em else 1.3.em
         url to InlineTextContent(Placeholder(width, 1.3.em, PlaceholderVerticalAlign.TextCenter)) { name ->
-            KamelImage(
-                resource = { asyncPainterResource(data = url) },
-                contentDescription = name,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-                onFailure = { Text(name.take(2), style = MaterialTheme.typography.caption, maxLines = 1) }
-            )
+            InlineIcon(url, name)
         }
     }
+
+/**
+ * Tries again after a failure: a guide shows the same icon many times, and of several downloads of one address at the
+ * same moment some can fail. Later attempts find it in memory.
+ */
+@Composable
+private fun InlineIcon(url: String, name: String) {
+    var attempt by remember(url) { mutableStateOf(1) }
+    key(attempt) {
+        val icon = asyncPainterResource(data = url)
+        LaunchedEffect(icon) {
+            if (icon is Resource.Failure && attempt < 4) {
+                delay(300L * attempt)
+                attempt++
+            }
+        }
+        KamelImage(
+            resource = { icon },
+            contentDescription = name,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            onFailure = { Text(name.take(2), style = MaterialTheme.typography.caption, maxLines = 1) }
+        )
+    }
+}
 
 @Composable
 private fun GuideImage(url: String, onClick: () -> Unit) {
