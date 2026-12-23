@@ -75,6 +75,9 @@ class SavedGuides(
         }
     }
 
+    /** Known from opening the guide through its game; a link does not tell them. */
+    fun earnedTrophyNames(guideUrl: String): List<String> = find(guideUrl)?.earnedTrophyNames.orEmpty()
+
     fun isKept(guideUrl: String): Boolean = find(guideUrl)?.hasPictures == true
 
     /**

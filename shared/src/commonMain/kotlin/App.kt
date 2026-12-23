@@ -23,17 +23,17 @@ fun App() {
             }
         }
         val initialScreens = remember {
-            if (Session.isStored) listOfNotNull(ProfileScreen(), GameRequest.pending) else listOf(LoginScreen())
+            if (Session.isStored) listOfNotNull(ProfileScreen(), ScreenRequest.pending) else listOf(LoginScreen())
         }
         Navigator(initialScreens) { navigator ->
-            val request = GameRequest.pending
+            val request = ScreenRequest.pending
             LaunchedEffect(request) {
                 if (request == null) return@LaunchedEffect
                 if (Session.isStored && navigator.lastItem.key != request.key) {
                     navigator.popUntilRoot()
                     navigator.push(request)
                 }
-                GameRequest.pending = null
+                ScreenRequest.pending = null
             }
             CompositionLocalProvider(LocalKamelConfig provides pictureConfig) { CurrentScreen() }
         }
