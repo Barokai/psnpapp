@@ -1,0 +1,11 @@
+# Game page and guides
+
+The trophies of a game and the way to its guides. The screenshots show a made-up game.
+
+- **All guides of a game** that its page links: the first one is the main button, others follow below with their titles.
+- **Guides linked inside a guide** are shown as a card and open in the app, at the right section if the link names one.
+- **"Hide earned trophies"** takes less room; the whole row can be tapped.
+
+| Several guides | A guide linked in a guide |
+|---|---|
+| ![One filled and two outlined buttons with guide titles](guides.png) | ![Card with title and description between two paragraphs](linked-guide.png) |

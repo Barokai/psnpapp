@@ -26,15 +26,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.SystemAppearance
 import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import repository.GameRepository
+import repository.GuideRef
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
@@ -43,7 +46,10 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         val navigator = LocalNavigator.current
         val page = rememberPage { GameRepository.fetchGame(gameHref) }
         val trophies = page.content?.trophies
-        val guideUrl = page.content?.guideUrl
+        val guides = page.content?.guides.orEmpty()
+        val openGuide = { guide: GuideRef ->
+            navigator?.push(GuideScreen(guide.url, trophies.orEmpty().filter { it.earned }.map { it.name }))
+        }
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
@@ -68,33 +74,29 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     }
                 )
                 
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Hide Earned Trophies", style = MaterialTheme.typography.subtitle2)
-                    Switch(
-                        checked = localHideEarned,
-                        onCheckedChange = { localHideEarned = it }
-                    )
-                }
+                HideEarnedSwitch(localHideEarned) { localHideEarned = it }
                 
                 page.error?.let { PageErrorMessage(it, page::reload) }
 
                 if (filteredTrophies != null) {
-                    if (guideUrl != null) {
+                    guides.firstOrNull()?.let { guide ->
                         Button(
-                            onClick = {
-                                navigator?.push(GuideScreen(guideUrl, trophies.orEmpty().filter { it.earned }.map { it.name }))
-                            },
+                            onClick = { openGuide(guide) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                         ) {
-                            Text("View Trophy Guide")
+                            if (guides.size == 1) Text("View Trophy Guide") else GuideTitle(guide)
                         }
                     }
 
                     LazyColumn(modifier = Modifier.weight(1f), state = listState) {
+                    items(guides.drop(1)) { guide ->
+                        OutlinedButton(
+                            onClick = { openGuide(guide) },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                        ) {
+                            GuideTitle(guide)
+                        }
+                    }
                     item {
                         page.content?.details?.let { info ->
                             // Cover Image and Stats
@@ -282,3 +284,6 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
     }
 }
 }
+
+@Composable
+private fun GuideTitle(guide: GuideRef) = Text(guide.title, maxLines = 1, overflow = TextOverflow.Ellipsis)

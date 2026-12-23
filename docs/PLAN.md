@@ -4,17 +4,22 @@ _Updated 2026-12-23. One pull request per item, in this order unless something m
 
 ## Next
 
-1. **Game page:** offer all guides of a game. Today the first link on the page is used and others are ignored.
-   Keep the first one as the main button and list the others below it with their titles. Make the
-   "Hide earned trophies" row more compact.
-2. **Search and filters for the game list**, with the options of the website: search by name; platform (PS5, PS4, PS3,
+1. **Search and filters for the game list**, with the options of the website: search by name; platform (PS5, PS4, PS3,
    Vita, VR); order (last played, last trophy, alphabetical, percent); completion (100%, not 100%, not 100% or platinum,
    platinum, platinum but not 100%). The list request already has parameters for platform, order and completion.
-3. **App icon and loading screen:** an original logo, not one of PSNProfiles or Sony. The loading screen shows it with
+2. **App icon and loading screen:** an original logo, not one of PSNProfiles or Sony. The loading screen shows it with
    a subtle animation and says "Loading your games…" instead of "Loading native ecosystem data...".
-4. **Dark mode** (System / Light / Dark in the settings), including the fixed colours of tables and earned trophies.
-5. **Status bar and window insets** on Android 15 and newer.
-6. **Releases** with release-please: version, rising `versionCode`, changelog and APK from one release pull request.
+3. **Dark mode** (System / Light / Dark in the settings), including the fixed colours of tables and earned trophies.
+4. **Status bar and window insets** on Android 15 and newer.
+5. **Releases** with release-please, as in CapiNote:
+   - A release pull request keeps the next version and `CHANGELOG.md` up to date from the Conventional Commits. Merging
+     it creates the tag and the GitHub release, and a job attaches the APK (still the debug build).
+   - `versionName` comes from release-please and `versionCode` rises with every release. Today every build has
+     `versionCode` 1, so Android cannot tell a newer build from an older one.
+   - A manual run attaches the APK to an existing release again if that job failed.
+   - The setting "Allow GitHub Actions to create and approve pull requests" is already on.
+6. **Project setup**, also from CapiNote: an overview page for `docs/features`, a checklist in the pull request template,
+   GitHub Actions pinned to commit SHAs (kept current by Renovate), and cancelling outdated CI runs.
 7. **Clean-up:** split the guide parser and renderer, remove dead code, replace deprecated calls, correct README claims.
 
 ## Ideas

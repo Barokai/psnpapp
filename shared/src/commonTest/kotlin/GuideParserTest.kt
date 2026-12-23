@@ -3,6 +3,7 @@ import repository.GuideNode.GenericBox
 import repository.GuideNode.GuideInfoBox
 import repository.GuideNode.GuideTitle
 import repository.GuideNode.ImageNode
+import repository.GuideNode.LinkedGuide
 import repository.GuideNode.Paragraph
 import repository.GuideNode.RoadmapGrid
 import repository.GuideNode.RoadmapTrophy
@@ -30,6 +31,22 @@ class GuideParserTest {
     /** Parses [html] as the content of one plain text box. */
     private fun parseBox(html: String): List<GuideNode> =
         parseGuide(section("""<div class="box">$html</div>""")).filterIsInstance<GenericBox>().single().details
+
+    @Test
+    fun aLinkedGuideIsOneBlock() {
+        val nodes = parseBox(
+            """More below.<div class="linked-guide"><a href="/guide/2-night-harvest"><table><tr>
+            <td><span class="name">Linked: Night Harvest</span><br>How to farm in the dark.</td>
+            <td><center><span class="typo-bottom">Guide Rating</span></center></td>
+            <td><center><span class="typo-top">1,234</span><br><span class="typo-bottom">Views</span></center></td>
+            </tr></table></a></div>"""
+        )
+        assertEquals(
+            LinkedGuide("Night Harvest", "How to farm in the dark.", "https://psnprofiles.com/guide/2-night-harvest"),
+            nodes.last()
+        )
+        assertEquals(2, nodes.size)
+    }
 
     private fun Paragraph.text() = spans.joinToString("") { it.text }
 
