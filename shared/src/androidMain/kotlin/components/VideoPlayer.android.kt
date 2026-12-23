@@ -41,6 +41,9 @@ actual fun VideoPlayer(videoId: String, onOpenLink: (String) -> Unit, modifier: 
         factory = { context ->
             PausingWebView(context).apply {
                 setBackgroundColor(Color.Black.toArgb())
+                // Removing a view with focus makes Android look for another one while Compose is still changing the screen,
+                // which crashes.
+                isFocusable = false
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 // The tap on the preview picture was the wish to play.
