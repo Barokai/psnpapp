@@ -86,7 +86,7 @@ fun PageErrorMessage(error: PageError, onRetry: () -> Unit) {
     }
 }
 
-private fun PageError.userMessage() = when (this) {
+internal fun PageError.userMessage() = when (this) {
     is PageError.Offline -> "Could not reach PSNProfiles. Check your connection."
 
     is PageError.SignedOut -> "Your PSNProfiles session has expired."
