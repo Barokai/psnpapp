@@ -22,11 +22,19 @@ data class ProfileOverview(
     val avatarUrl: String?
 )
 
+/** The user named in the site menu; [profileUrl] is site-relative. */
+data class SignedInUser(val username: String, val profileUrl: String, val avatarUrl: String?)
+
 class ProfileRepository {
     suspend fun fetchProfileOverview(): ProfileOverview {
         // Fetch front page to grab dynamic username profile link
-        val initialResp = NetworkClient.client.get("https://psnprofiles.com/")
-        val doc1: Document = Ksoup.parse(initialResp.bodyAsText())
+        val user = parseSignedInUser(NetworkClient.client.get("https://psnprofiles.com/").bodyAsText())
+        val profileHtml = NetworkClient.client.get("https://psnprofiles.com${user.profileUrl}").bodyAsText()
+        return parseProfile(profileHtml, user)
+    }
+
+    fun parseSignedInUser(frontPageHtml: String): SignedInUser {
+        val doc1: Document = Ksoup.parse(frontPageHtml)
         val userMenuNode = doc1.selectFirst("a.dropdown-toggle")
         if (userMenuNode == null) {
             // If the user menu is missing, we might have been logged out or the parsing failed
@@ -39,11 +47,12 @@ class ProfileRepository {
         val username = userMenuNode?.text()?.trim() ?: "Unknown User"
         var avatarUrl = userMenuNode?.selectFirst("img")?.attr("src")
         if (avatarUrl?.startsWith("/") == true) avatarUrl = "https://psnprofiles.com$avatarUrl"
-        
-        // Fetch actual profile
-        val profileResp = NetworkClient.client.get("https://psnprofiles.com$profileUrl")
-        val doc2: Document = Ksoup.parse(profileResp.bodyAsText())
-        
+        return SignedInUser(username, profileUrl, avatarUrl)
+    }
+
+    fun parseProfile(profileHtml: String, user: SignedInUser): ProfileOverview {
+        val doc2: Document = Ksoup.parse(profileHtml)
+
         val barStatsNodes = doc2.select("ul.profile-bar li")
         val parsedStats = mutableListOf<String>()
         for (stat in barStatsNodes) {
@@ -100,12 +109,12 @@ class ProfileRepository {
         }
         
         return ProfileOverview(
-            psnId = username,
+            psnId = user.username,
             level = "1",
             gamesPlayed = games.size.toString(),
             gamesList = games,
             barStats = parsedStats,
-            avatarUrl = avatarUrl
+            avatarUrl = user.avatarUrl
         )
     }
 }
