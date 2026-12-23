@@ -1,9 +1,9 @@
 import components.columnWidths
 import components.readableColumnWidths
-import repository.GuideNode.Table
-import repository.GuideNode.TableCell
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import repository.GuideNode.Table
+import repository.GuideNode.TableCell
 
 class ColumnWidthsTest {
     private fun cell(percent: Int? = null, span: Int = 1) = TableCell(emptyList(), percent, colSpan = span)
@@ -29,7 +29,18 @@ class ColumnWidthsTest {
     @Test
     fun givesNarrowColumnsTheSpaceTheirContentNeeds() {
         val narrow = cell(1)
-        assertEquals(listOf(60f, 120f, 120f), widths(listOf(narrow, cell(40), cell(40))) { if (it === narrow) 60f else 10f })
+        assertEquals(
+            listOf(60f, 120f, 120f),
+            widths(listOf(narrow, cell(40), cell(40))) {
+                if (it ===
+                    narrow
+                ) {
+                    60f
+                } else {
+                    10f
+                }
+            }
+        )
     }
 
     @Test
@@ -45,7 +56,12 @@ class ColumnWidthsTest {
     @Test
     fun squeezesColumnsThatAlmostFitInsteadOfScrolling() {
         val table = Table(listOf(listOf(cell(), cell(), cell())), isInvisible = false)
-        assertEquals(listOf(100f, 100f, 100f), readableColumnWidths(table, 300f, minWidth = { 80f }, readableWidth = { 120f }))
+        assertEquals(
+            listOf(100f, 100f, 100f),
+            readableColumnWidths(table, 300f, minWidth = {
+                80f
+            }, readableWidth = { 120f })
+        )
     }
 
     @Test

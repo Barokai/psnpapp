@@ -1,11 +1,11 @@
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import repository.GuideNode
 import repository.GuideNode.GenericBox
 import repository.GuideNode.GuideInfoBox
 import repository.GuideNode.SectionHeader
 import repository.GuideNode.TrophyGroup
 import repository.anchorIndexes
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class GuideAnchorsTest {
     private fun trophy(anchor: String, vararg details: GuideNode) =
@@ -14,7 +14,8 @@ class GuideAnchorsTest {
     @Test
     fun countsTitleDescriptionAndEveryDetailOfATrophy() {
         val text = GuideNode.Paragraph(emptyList())
-        val nodes = listOf(SectionHeader("Tips", "tips"), trophy("a"), trophy("b", text, text), SectionHeader("End", "end"))
+        val nodes =
+            listOf(SectionHeader("Tips", "tips"), trophy("a"), trophy("b", text, text), SectionHeader("End", "end"))
         assertEquals(mapOf("tips" to 0, "a" to 1, "b" to 3, "end" to 7), nodes.anchorIndexes())
     }
 

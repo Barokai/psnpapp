@@ -1,9 +1,9 @@
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.viewinterop.AndroidView
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.annotation.SuppressLint
 import android.webkit.CookieManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.viewinterop.AndroidView
 
 class WebAppInterface(private val onFinished: () -> Unit) {
     @android.webkit.JavascriptInterface
@@ -19,12 +19,15 @@ actual fun UpdateProfileWebView(onFinished: () -> Unit) {
         WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            
+
             // Register bridge to receive AJAX update success messages
-            addJavascriptInterface(WebAppInterface {
-                post { onFinished() }
-            }, "AndroidBridge")
-            
+            addJavascriptInterface(
+                WebAppInterface {
+                    post { onFinished() }
+                },
+                "AndroidBridge"
+            )
+
             // Sync current in-memory Ktor cookies to CookieManager, though usually they already exist from LoginWebView
             AppSettings.sessionCookies?.let {
                 val cookieManager = CookieManager.getInstance()
@@ -36,7 +39,7 @@ actual fun UpdateProfileWebView(onFinished: () -> Unit) {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
-                    
+
                     val js = """
                         (function() {
                             var viewport = document.querySelector('meta[name=viewport]');
@@ -78,10 +81,13 @@ actual fun UpdateProfileWebView(onFinished: () -> Unit) {
                             }
                         })();
                     """.trimIndent()
-                    
+
                     view.evaluateJavascript(js, null)
-                    
-                    if (!url.contains("update") && !url.contains("recaptcha") && url.length > 25 && !url.endsWith("/")) {
+
+                    if (!url.contains(
+                            "update"
+                        ) && !url.contains("recaptcha") && url.length > 25 && !url.endsWith("/")
+                    ) {
                         // Very likely that we bounced back to user profile successfully via non-AJAX redirect
                         onFinished()
                     }

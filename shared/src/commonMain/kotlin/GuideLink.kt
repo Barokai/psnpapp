@@ -3,6 +3,7 @@ package repository
 /** Where a tap on a guide link leads. */
 sealed class GuideLink {
     data class Section(val anchor: String) : GuideLink()
+
     /** Another guide, maybe with the anchor of a section. */
     data class Guide(val url: String) : GuideLink()
     data class Page(val url: String) : GuideLink()

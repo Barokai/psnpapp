@@ -38,11 +38,13 @@ fun LoadingLogo(modifier: Modifier = Modifier) {
     val drawn by rememberInfiniteTransition().animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(keyframes {
-            durationMillis = 1800
-            0f at 200
-            1f at 900
-        })
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 1800
+                0f at 200
+                1f at 900
+            }
+        )
     )
     Canvas(modifier.aspectRatio(1f).background(purple, RoundedCornerShape(24))) {
         scale(size.width / CANVAS_SIZE, pivot = Offset.Zero) {

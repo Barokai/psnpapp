@@ -11,12 +11,16 @@ fun List<GuideNode>.anchorIndexes(): Map<String, Int> {
     }
     fun addAll(node: GuideNode, index: Int): Unit = when (node) {
         is GuideNode.SectionHeader -> add(node.anchorId, index)
+
         is GuideNode.GuideInfoBox -> add(node.anchorId, index)
+
         is GuideNode.GenericBox -> node.details.forEach { addAll(it, index) }
+
         is GuideNode.TrophyGroup -> {
             add(node.anchorId, index)
             node.details.forEachIndexed { i, detail -> addAll(detail, index + 2 + i) }
         }
+
         else -> Unit
     }
     var index = 0

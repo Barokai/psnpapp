@@ -1,5 +1,5 @@
-import androidx.compose.runtime.Composable
 import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
 
 @Composable
 actual fun UpdateProfileWebView(onFinished: () -> Unit) {

@@ -1,9 +1,9 @@
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import repository.GameDetails
 import repository.GameRepository.parseGame
 import repository.GuideRef
 import repository.TrophyRow
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** All HTML here is made up: it copies the site's structure, not its content. */
 class GameParserTest {
@@ -26,7 +26,7 @@ class GameParserTest {
         assertEquals(
             listOf(
                 TrophyRow("Seeds", "Buy a seed", true, "1 Jan 2026", "https://psnprofiles.com/t/1.png", "Silver"),
-                TrophyRow("Rain", "Get wet", false, null, "https://cdn.example/2.png", "Unknown"),
+                TrophyRow("Rain", "Get wet", false, null, "https://cdn.example/2.png", "Unknown")
             ),
             page.trophies
         )
@@ -40,11 +40,14 @@ class GameParserTest {
         assertEquals(
             listOf(
                 GuideRef("Moon Farm Trophy Guide", "https://psnprofiles.com/guide/1-moon-farm"),
-                GuideRef("Night Harvest", "https://psnprofiles.com/guide/2-night-harvest"),
+                GuideRef("Night Harvest", "https://psnprofiles.com/guide/2-night-harvest")
             ),
             parseGame(
                 """<ul class="navigation"><li><a href="/trophies/1">Trophies</a></li><li><a href="/guide/1-moon-farm">Trophy Guide</a></li></ul>
-                ${box("https://psnprofiles.com/guide/1-moon-farm", "Moon Farm Trophy Guide")}${box("/guide/2-night-harvest", "Night Harvest")}
+                ${box(
+                    "https://psnprofiles.com/guide/1-moon-farm",
+                    "Moon Farm Trophy Guide"
+                )}${box("/guide/2-night-harvest", "Night Harvest")}
                 <a href="/guides/new">Write a guide</a>"""
             ).guides
         )

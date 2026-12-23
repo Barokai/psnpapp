@@ -42,14 +42,16 @@ internal fun Table.withoutSpacers(): Table {
         val covered = column until column + cell.colSpan
         if (!cell.isEmpty() && covered.none { it in used }) used.add(column)
     }
-    return copy(rows = rows.filterNot { row -> row.all { it.isEmpty() } }.map { row ->
-        var column = 0
-        row.mapNotNull { cell ->
-            val span = (column until column + cell.colSpan).count { it in used }
-            column += cell.colSpan
-            if (span == 0) null else cell.copy(colSpan = span)
+    return copy(
+        rows = rows.filterNot { row -> row.all { it.isEmpty() } }.map { row ->
+            var column = 0
+            row.mapNotNull { cell ->
+                val span = (column until column + cell.colSpan).count { it in used }
+                column += cell.colSpan
+                if (span == 0) null else cell.copy(colSpan = span)
+            }
         }
-    })
+    )
 }
 
 /** Calls [action] with every cell and its first column. */

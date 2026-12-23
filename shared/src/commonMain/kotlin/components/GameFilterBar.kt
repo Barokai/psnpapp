@@ -53,12 +53,18 @@ fun GameFilterBar(filter: GameFilter, onChange: (GameFilter) -> Unit) {
     val scrollState = rememberScrollState()
     Box {
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState).padding(horizontal = 16.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(
+                scrollState
+            ).padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterMenu("Platform", PlatformFilter.entries, filter.platform) { onChange(filter.copy(platform = it)) }
-            FilterMenu("Completion", CompletionFilter.entries, filter.completion) { onChange(filter.copy(completion = it)) }
-            FilterMenu(GameOrder.LAST_PLAYED.label, GameOrder.entries, filter.order) { onChange(filter.copy(order = it)) }
+            FilterMenu("Completion", CompletionFilter.entries, filter.completion) {
+                onChange(filter.copy(completion = it))
+            }
+            FilterMenu(GameOrder.LAST_PLAYED.label, GameOrder.entries, filter.order) {
+                onChange(filter.copy(order = it))
+            }
         }
         if (scrollState.canScrollForward) EdgeShadow(toRight = true)
         if (scrollState.canScrollBackward) EdgeShadow(toRight = false)

@@ -1,7 +1,6 @@
 package screens
 
 import AppSettings
-import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +36,7 @@ import components.TrophiesPlaceholder
 import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.launch
 import repository.GameRepository
 import repository.GuideRef
 
@@ -56,12 +56,12 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         val coroutineScope = rememberCoroutineScope()
 
         SystemAppearance(MaterialTheme.colors.primary)
-        
+
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
             onRefresh = page::reload
         )
-        
+
         val filteredTrophies = if (localHideEarned) trophies?.filter { !it.earned } else trophies
 
         Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
@@ -74,9 +74,9 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                         }
                     }
                 )
-                
+
                 HideEarnedSwitch(localHideEarned) { localHideEarned = it }
-                
+
                 page.error?.let { PageErrorMessage(it, page::reload) }
 
                 if (filteredTrophies != null) {
@@ -90,198 +90,290 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     }
 
                     LazyColumn(modifier = Modifier.weight(1f), state = listState) {
-                    items(guides.drop(1)) { guide ->
-                        OutlinedButton(
-                            onClick = { openGuide(guide) },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                        ) {
-                            GuideTitle(guide)
-                        }
-                    }
-                    item {
-                        page.content?.details?.let { info ->
-                            // Cover Image and Stats
-                            Card(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                                elevation = 2.dp,
-                                backgroundColor = Color.White
+                        items(guides.drop(1)) { guide ->
+                            OutlinedButton(
+                                onClick = { openGuide(guide) },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                             ) {
-                                Column {
-                                    if (info.coverImageUrl != null) {
-                                        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
-                                            KamelImage(
-                                                resource = asyncPainterResource(data = info.coverImageUrl),
-                                                contentDescription = "Game Cover",
-                                                modifier = Modifier.fillMaxWidth(),
-                                                contentScale = ContentScale.FillWidth
-                                            )
-                                        }
-                                    }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        // Left Side: Platforms
-                                        Row {
-                                            info.platforms.forEach { platform ->
-                                                Box(
-                                                    modifier = Modifier.background(Color.White, RoundedCornerShape(4.dp))
-                                                        .border(1.dp, Color.Gray, RoundedCornerShape(4.dp))
-                                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                                ) {
-                                                    Text(platform, style = MaterialTheme.typography.caption, color = Color.DarkGray)
-                                                }
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                            }
-                                        }
-                                        // Right Side: Trophies
-                                        Column(horizontalAlignment = Alignment.End) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                if (info.platCount > 0) {
-                                                    Box(modifier = Modifier.size(10.dp).background(Color(0xFFB0BEC5), CircleShape))
-                                                    Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("${info.platCount}", style = MaterialTheme.typography.subtitle2, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                                    Spacer(modifier = Modifier.width(8.dp))
-                                                }
-                                                Box(modifier = Modifier.size(10.dp).background(Color(0xFFFFD700), CircleShape))
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("${info.goldCount}", style = MaterialTheme.typography.subtitle2, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Box(modifier = Modifier.size(10.dp).background(Color(0xFFC0C0C0), CircleShape))
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("${info.silverCount}", style = MaterialTheme.typography.subtitle2, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Box(modifier = Modifier.size(10.dp).background(Color(0xFFCD7F32), CircleShape))
-                                                Spacer(modifier = Modifier.width(4.dp))
-                                                Text("${info.bronzeCount}", style = MaterialTheme.typography.subtitle2, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                            }
-                                            Text("${info.totalTrophies} Trophies • ${info.totalPoints} Points", style = MaterialTheme.typography.caption, color = Color.Gray)
-                                        }
-                                    }
-                                }
+                                GuideTitle(guide)
                             }
-
-                            // Progress Bar
-                            if (info.username != null) {
+                        }
+                        item {
+                            page.content?.details?.let { info ->
+                                // Cover Image and Stats
                                 Card(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                                     elevation = 2.dp,
-                                    backgroundColor = Color(0xFFE8F0FE) // Light blueish background similar to screenshot
+                                    backgroundColor = Color.White
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    Column {
+                                        if (info.coverImageUrl != null) {
+                                            Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+                                                KamelImage(
+                                                    resource = asyncPainterResource(data = info.coverImageUrl),
+                                                    contentDescription = "Game Cover",
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    contentScale = ContentScale.FillWidth
+                                                )
+                                            }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            // Left Side: Platforms
+                                            Row {
+                                                info.platforms.forEach { platform ->
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .background(Color.White, RoundedCornerShape(4.dp))
+                                                            .border(1.dp, Color.Gray, RoundedCornerShape(4.dp))
+                                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                    ) {
+                                                        Text(
+                                                            platform,
+                                                            style = MaterialTheme.typography.caption,
+                                                            color = Color.DarkGray
+                                                        )
+                                                    }
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                }
+                                            }
+                                            // Right Side: Trophies
+                                            Column(horizontalAlignment = Alignment.End) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    if (info.platCount > 0) {
+                                                        Box(
+                                                            modifier = Modifier.size(
+                                                                10.dp
+                                                            ).background(Color(0xFFB0BEC5), CircleShape)
+                                                        )
+                                                        Spacer(modifier = Modifier.width(4.dp))
+                                                        Text(
+                                                            "${info.platCount}",
+                                                            style = MaterialTheme.typography.subtitle2,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = Color.Gray
+                                                        )
+                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                    }
+                                                    Box(
+                                                        modifier = Modifier.size(
+                                                            10.dp
+                                                        ).background(Color(0xFFFFD700), CircleShape)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        "${info.goldCount}",
+                                                        style = MaterialTheme.typography.subtitle2,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Gray
+                                                    )
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    Box(
+                                                        modifier = Modifier.size(
+                                                            10.dp
+                                                        ).background(Color(0xFFC0C0C0), CircleShape)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        "${info.silverCount}",
+                                                        style = MaterialTheme.typography.subtitle2,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Gray
+                                                    )
+                                                    Spacer(modifier = Modifier.width(8.dp))
+                                                    Box(
+                                                        modifier = Modifier.size(
+                                                            10.dp
+                                                        ).background(Color(0xFFCD7F32), CircleShape)
+                                                    )
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        "${info.bronzeCount}",
+                                                        style = MaterialTheme.typography.subtitle2,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Gray
+                                                    )
+                                                }
+                                                Text(
+                                                    "${info.totalTrophies} Trophies • ${info.totalPoints} Points",
+                                                    style = MaterialTheme.typography.caption,
+                                                    color = Color.Gray
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Progress Bar
+                                if (info.username != null) {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                        elevation = 2.dp,
+                                        backgroundColor = Color(0xFFE8F0FE)
                                     ) {
-                                        if (info.avatarUrl != null) {
-                                            KamelImage(
-                                                resource = asyncPainterResource(data = info.avatarUrl),
-                                                contentDescription = "Avatar",
-                                                modifier = Modifier.size(50.dp).clip(CircleShape)
-                                            )
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                        }
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(info.username ?: "", style = MaterialTheme.typography.subtitle1, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
-                                            Text("${info.earnedCount} of ${info.totalCount} Trophies", style = MaterialTheme.typography.caption, color = Color.Gray)
-                                        }
-                                        if (info.rank != null) {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(end = 16.dp)) {
-                                                Text(info.rank, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold, color = Color.Gray)
-                                                Text("RANK", style = MaterialTheme.typography.overline, color = Color.Gray)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (info.avatarUrl != null) {
+                                                KamelImage(
+                                                    resource = asyncPainterResource(data = info.avatarUrl),
+                                                    contentDescription = "Avatar",
+                                                    modifier = Modifier.size(50.dp).clip(CircleShape)
+                                                )
+                                                Spacer(modifier = Modifier.width(12.dp))
                                             }
-                                        }
-                                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(100.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text("🏆", style = MaterialTheme.typography.caption)
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    info.username,
+                                                    style = MaterialTheme.typography.subtitle1,
+                                                    color = Color(0xFF1976D2),
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                                Text(
+                                                    "${info.earnedCount} of ${info.totalCount} Trophies",
+                                                    style = MaterialTheme.typography.caption,
+                                                    color = Color.Gray
+                                                )
                                             }
-                                            Box(
-                                                modifier = Modifier.fillMaxWidth().height(14.dp).background(Color(0xFFBBDEFB)),
-                                                contentAlignment = Alignment.CenterStart
+                                            if (info.rank != null) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    modifier = Modifier.padding(end = 16.dp)
+                                                ) {
+                                                    Text(
+                                                        info.rank,
+                                                        style = MaterialTheme.typography.h6,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Gray
+                                                    )
+                                                    Text(
+                                                        "RANK",
+                                                        style = MaterialTheme.typography.overline,
+                                                        color = Color.Gray
+                                                    )
+                                                }
+                                            }
+                                            Column(
+                                                horizontalAlignment = Alignment.End,
+                                                modifier = Modifier.width(100.dp)
                                             ) {
-                                                Box(modifier = Modifier.fillMaxWidth(info.progressPercent / 100f).fillMaxHeight().background(Color(0xFF1976D2)))
-                                                Text("${info.progressPercent}%", style = MaterialTheme.typography.overline, color = Color.White, modifier = Modifier.padding(start = 4.dp))
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("🏆", style = MaterialTheme.typography.caption)
+                                                }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .height(14.dp)
+                                                        .background(Color(0xFFBBDEFB)),
+                                                    contentAlignment = Alignment.CenterStart
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth(info.progressPercent / 100f)
+                                                            .fillMaxHeight()
+                                                            .background(Color(0xFF1976D2))
+                                                    )
+                                                    Text(
+                                                        "${info.progressPercent}%",
+                                                        style = MaterialTheme.typography.overline,
+                                                        color = Color.White,
+                                                        modifier = Modifier.padding(start = 4.dp)
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    items(filteredTrophies) { trophy ->
-                        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (trophy.imageUrl != null && trophy.imageUrl.startsWith("http")) {
-                                KamelImage(
-                                    resource = asyncPainterResource(data = trophy.imageUrl),
-                                    contentDescription = "Trophy Image",
-                                    modifier = Modifier.size(50.dp).padding(end = 12.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(trophy.name, style = MaterialTheme.typography.subtitle1, color = if (trophy.earned) MaterialTheme.colors.primary else MaterialTheme.colors.onSurface)
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                                    val rColor = when (trophy.rarity) {
-                                        "Bronze" -> Color(0xFFCD7F32)
-                                        "Silver" -> Color(0xFFC0C0C0)
-                                        "Gold" -> Color(0xFFFFD700)
-                                        "Platinum" -> Color(0xFFE5E4E2)
-                                        else -> Color.Transparent
-                                    }
-                                    if (rColor != Color.Transparent) {
-                                        Box(modifier = Modifier.size(10.dp).background(rColor, shape = CircleShape))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                    }
-                                    Text(trophy.description, style = MaterialTheme.typography.caption)
-                                }
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = if (trophy.earned) "EARNED" else "Lock",
-                                    color = if (trophy.earned) Color(0xFF4CAF50) else Color.Gray,
-                                    style = MaterialTheme.typography.overline
-                                )
-                                if (trophy.timestamp != null) {
-                                    Text(
-                                        text = trophy.timestamp, 
-                                        style = MaterialTheme.typography.caption,
-                                        color = Color.Gray
+                        items(filteredTrophies) { trophy ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (trophy.imageUrl != null && trophy.imageUrl.startsWith("http")) {
+                                    KamelImage(
+                                        resource = asyncPainterResource(data = trophy.imageUrl),
+                                        contentDescription = "Trophy Image",
+                                        modifier = Modifier.size(50.dp).padding(end = 12.dp)
                                     )
                                 }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        trophy.name,
+                                        style = MaterialTheme.typography.subtitle1,
+                                        color = with(MaterialTheme.colors) { if (trophy.earned) primary else onSurface }
+                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(top = 2.dp)
+                                    ) {
+                                        val rColor = when (trophy.rarity) {
+                                            "Bronze" -> Color(0xFFCD7F32)
+                                            "Silver" -> Color(0xFFC0C0C0)
+                                            "Gold" -> Color(0xFFFFD700)
+                                            "Platinum" -> Color(0xFFE5E4E2)
+                                            else -> Color.Transparent
+                                        }
+                                        if (rColor != Color.Transparent) {
+                                            Box(modifier = Modifier.size(10.dp).background(rColor, shape = CircleShape))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                        }
+                                        Text(trophy.description, style = MaterialTheme.typography.caption)
+                                    }
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = if (trophy.earned) "EARNED" else "Lock",
+                                        color = if (trophy.earned) Color(0xFF4CAF50) else Color.Gray,
+                                        style = MaterialTheme.typography.overline
+                                    )
+                                    if (trophy.timestamp != null) {
+                                        Text(
+                                            text = trophy.timestamp,
+                                            style = MaterialTheme.typography.caption,
+                                            color = Color.Gray
+                                        )
+                                    }
+                                }
                             }
+                            Divider(startIndent = 16.dp)
                         }
-                        Divider(startIndent = 16.dp)
+                    }
+                } else if (page.error == null) {
+                    TrophiesPlaceholder()
+                }
+            }
+
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = listState.firstVisibleItemIndex > 2,
+                    enter = fadeIn() + slideInVertically(initialOffsetY = { 50 }),
+                    exit = fadeOut() + slideOutVertically(targetOffsetY = { 50 }),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    FloatingActionButton(
+                        onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
+                        backgroundColor = MaterialTheme.colors.primary,
+                        contentColor = Color.White
+                    ) {
+                        Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
                     }
                 }
-            } else if (page.error == null) {
-                TrophiesPlaceholder()
             }
-        }
 
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = listState.firstVisibleItemIndex > 2,
-                enter = fadeIn() + slideInVertically(initialOffsetY = { 50 }),
-                exit = fadeOut() + slideOutVertically(targetOffsetY = { 50 }),
-                modifier = Modifier.padding(16.dp)
-            ) {
-                FloatingActionButton(
-                    onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
-                    backgroundColor = MaterialTheme.colors.primary,
-                    contentColor = Color.White
-                ) {
-                    Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
-                }
-            }
+            PullRefreshIndicator(
+                refreshing = page.isReloading,
+                state = pullRefreshState,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
         }
-
-        PullRefreshIndicator(
-            refreshing = page.isReloading,
-            state = pullRefreshState,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
     }
-}
 }
 
 @Composable

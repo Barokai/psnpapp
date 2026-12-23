@@ -5,7 +5,14 @@ import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import io.ktor.client.HttpClient
 
-data class TrophyRow(val name: String, val description: String, val earned: Boolean, val timestamp: String?, val imageUrl: String?, val rarity: String)
+data class TrophyRow(
+    val name: String,
+    val description: String,
+    val earned: Boolean,
+    val timestamp: String?,
+    val imageUrl: String?,
+    val rarity: String
+)
 
 data class GameDetails(
     val avatarUrl: String?,
@@ -54,7 +61,9 @@ object GameRepository {
                 var imageUrl = row.selectFirst("picture.trophy img, img.trophy")?.attr("src") ?: ""
                 if (imageUrl.startsWith("/")) imageUrl = "https://psnprofiles.com$imageUrl"
 
-                val rarityNode = row.selectFirst("img[title=Bronze], img[title=Silver], img[title=Gold], img[title=Platinum]")
+                val rarityNode = row.selectFirst(
+                    "img[title=Bronze], img[title=Silver], img[title=Gold], img[title=Platinum]"
+                )
                 val rarityStr = rarityNode?.attr("title") ?: "Unknown"
 
                 tempTrophies.add(TrophyRow(name, desc, definitelyEarned, timestamp, imageUrl, rarityStr))
@@ -111,16 +120,30 @@ object GameRepository {
                 }
             }
         }
-        val details = GameDetails(progAvatarUrl, progUsername, progEarnedCount, progTotalCount, progRank, progPercent, coverImgUrl, plats, pCount, gCount, sCount, bCount, tTrophies, tPoints)
+        val details = GameDetails(
+            progAvatarUrl,
+            progUsername,
+            progEarnedCount,
+            progTotalCount,
+            progRank,
+            progPercent,
+            coverImgUrl,
+            plats,
+            pCount,
+            gCount,
+            sCount,
+            bCount,
+            tTrophies,
+            tPoints
+        )
         return GamePage(tempTrophies, details, parseGuideRefs(doc))
     }
 
     /** The page links the main guide first. A guide can be linked twice: as a tab and as a box with its title. */
-    private fun parseGuideRefs(doc: Document): List<GuideRef> =
-        doc.select("a[href*=/guide/]")
-            .groupBy { "https://psnprofiles.com" + it.attr("href").removePrefix("https://psnprofiles.com") }
-            .map { (url, links) ->
-                val title = links.firstNotNullOfOrNull { it.selectFirst("h3") } ?: links.first()
-                GuideRef(title.text().trim(), url)
-            }
+    private fun parseGuideRefs(doc: Document): List<GuideRef> = doc.select("a[href*=/guide/]")
+        .groupBy { "https://psnprofiles.com" + it.attr("href").removePrefix("https://psnprofiles.com") }
+        .map { (url, links) ->
+            val title = links.firstNotNullOfOrNull { it.selectFirst("h3") } ?: links.first()
+            GuideRef(title.text().trim(), url)
+        }
 }

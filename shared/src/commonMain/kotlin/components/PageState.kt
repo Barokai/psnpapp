@@ -88,8 +88,11 @@ fun PageErrorMessage(error: PageError, onRetry: () -> Unit) {
 
 private fun PageError.userMessage() = when (this) {
     is PageError.Offline -> "Could not reach PSNProfiles. Check your connection."
+
     is PageError.SignedOut -> "Your PSNProfiles session has expired."
+
     is PageError.Unreadable -> "PSNProfiles sent a page this app cannot read."
+
     is PageError.HttpStatus -> when (code) {
         403, 429 -> "PSNProfiles blocked the request (error $code). Wait a moment before trying again."
         404 -> "PSNProfiles does not have this page."

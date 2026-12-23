@@ -1,11 +1,11 @@
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.viewinterop.AndroidView
+import android.annotation.SuppressLint
+import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.CookieManager
-import android.annotation.SuppressLint
-import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -18,7 +18,7 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 AppSettings.userAgent = settings.userAgentString
-                
+
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                         super.onPageStarted(view, url, favicon)
@@ -27,17 +27,18 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                             view.visibility = android.view.View.INVISIBLE
                         }
                     }
-                
+
                     override fun onPageCommitVisible(view: WebView, url: String) {
                         super.onPageCommitVisible(view, url)
                         // Pages without a background of their own (Cloudflare's check) expect white, like in a browser.
                         view.setBackgroundColor(android.graphics.Color.WHITE)
                     }
 
-                override fun onPageFinished(view: WebView, url: String) {
-                    super.onPageFinished(view, url)
-                    
-                    view.evaluateJavascript("""
+                    override fun onPageFinished(view: WebView, url: String) {
+                        super.onPageFinished(view, url)
+
+                        view.evaluateJavascript(
+                            """
                         (function() {
                             var buttons = document.querySelectorAll('button, a, input[type="submit"], input[type="button"], div.button');
                             var targetBtn = null;
@@ -70,18 +71,21 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                                 updateText();
                             }
                         })();
-                    """.trimIndent(), null)
+                            """.trimIndent(),
+                            null
+                        )
 
-                    val cookies = CookieManager.getInstance().getCookie(url)
-                    // A cookie on /login itself proves nothing: it can be left over from an expired session,
-                    // and Cloudflare shows its check there. A successful login leads to another page.
-                    val hasLeftLogin = !url.startsWith("https://psnprofiles.com/login")
-                    if (hasLeftLogin && cookies != null && cookies.contains("psnprofiles_session")) {
-                        onCookiesReceived(cookies)
+                        val cookies = CookieManager.getInstance().getCookie(url)
+                        // A cookie on /login itself proves nothing: it can be left over from an expired session,
+                        // and Cloudflare shows its check there. A successful login leads to another page.
+                        val hasLeftLogin = !url.startsWith("https://psnprofiles.com/login")
+                        if (hasLeftLogin && cookies != null && cookies.contains("psnprofiles_session")) {
+                            onCookiesReceived(cookies)
+                        }
                     }
                 }
+                loadUrl("https://psnprofiles.com/login")
             }
-            loadUrl("https://psnprofiles.com/login")
         }
-    })
+    )
 }

@@ -1,3 +1,7 @@
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import repository.GuideNode
 import repository.GuideNode.GenericBox
 import repository.GuideNode.GuideInfoBox
@@ -17,10 +21,6 @@ import repository.GuideNode.TrophyGroup
 import repository.GuideNode.YouTubeNode
 import repository.GuideRepository.parseGuide
 import repository.TextSpan
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** All HTML here is made up: it copies the site's structure, not its content. */
 class GuideParserTest {
@@ -77,7 +77,7 @@ class GuideParserTest {
                 TocItem("All Done", "3-all-done", "Platinum", true, "#B0BEC5"),
                 TocItem("Big Harvest", "4-big-harvest", "Gold", false, "#FFD700"),
                 TocItem("Seeds", "5-seeds", "Silver", false, "#C0C0C0"),
-                TocItem("Overview", "", "Bronze", false, "#CD7F32"),
+                TocItem("Overview", "", "Bronze", false, "#CD7F32")
             ),
             nodes.filterIsInstance<TableOfContents>().single().items
         )
@@ -96,7 +96,8 @@ class GuideParserTest {
                     </tr></table>
                     <p>Plant early.</p>
                 </div>""",
-                anchor = "4-big-harvest", title = "Big Harvest"
+                anchor = "4-big-harvest",
+                title = "Big Harvest"
             )
         )
 
@@ -169,7 +170,7 @@ class GuideParserTest {
             RoadmapGrid(
                 listOf(
                     RoadmapTrophy("Seeds", "Buy a seed", "Silver", "5-seeds", true),
-                    RoadmapTrophy("Rain", "", "Bronze", "", false),
+                    RoadmapTrophy("Rain", "", "Bronze", "", false)
                 )
             ),
             nodes[2]
@@ -207,7 +208,9 @@ class GuideParserTest {
 
     @Test
     fun keepsBoldItalicAndLinksInText() {
-        val paragraph = parseBox("""<p>Go <b>left</b> or <i>right</i>, see <a href="/guide/1-moon#5-seeds">Seeds</a></p>""")
+        val paragraph = parseBox(
+            """<p>Go <b>left</b> or <i>right</i>, see <a href="/guide/1-moon#5-seeds">Seeds</a></p>"""
+        )
             .single() as Paragraph
 
         assertEquals(
@@ -217,7 +220,7 @@ class GuideParserTest {
                 TextSpan(" or "),
                 TextSpan("right", isItalic = true),
                 TextSpan(", see "),
-                TextSpan("Seeds", link = "https://psnprofiles.com/guide/1-moon#5-seeds"),
+                TextSpan("Seeds", link = "https://psnprofiles.com/guide/1-moon#5-seeds")
             ),
             paragraph.spans
         )
@@ -235,7 +238,7 @@ class GuideParserTest {
                 TextSpan(" "),
                 TextSpan("Map", isBold = true, link = "https://cdn.example/map"),
                 TextSpan(" "),
-                TextSpan("Tips", link = "#2-tips"),
+                TextSpan("Tips", link = "#2-tips")
             ),
             paragraph.spans
         )
@@ -272,14 +275,17 @@ class GuideParserTest {
 
     @Test
     fun keepsTheContentBelowAHeadingInTheSameTableCell() {
-        val nodes = parseBox("<table><tr><td></td><td><h2>Strategy</h2><p>Buy low.</p><img src=\"/a.png\"></td></tr></table>")
+        val nodes =
+            parseBox("<table><tr><td></td><td><h2>Strategy</h2><p>Buy low.</p><img src=\"/a.png\"></td></tr></table>")
         assertEquals(listOf("Strategy", "Buy low."), nodes.filterIsInstance<Paragraph>().map { it.text() })
         assertEquals(ImageNode("https://psnprofiles.com/a.png"), nodes.last())
     }
 
     @Test
     fun showsControllerButtonsAsText() {
-        val paragraph = parseBox("""<p>Press <img class="input" alt="R1" src="/r1.png"> now</p>""").single() as Paragraph
+        val paragraph = parseBox(
+            """<p>Press <img class="input" alt="R1" src="/r1.png"> now</p>"""
+        ).single() as Paragraph
         assertEquals("Press [R1] now", paragraph.text())
     }
 
@@ -290,7 +296,7 @@ class GuideParserTest {
                 ImageNode("https://psnprofiles.com/shots/farm.png"),
                 YouTubeNode("abc123"),
                 YouTubeNode("def456"),
-                TagNode("Missable", "#445566"),
+                TagNode("Missable", "#445566")
             ),
             parseBox(
                 """<img src="/shots/farm.png">

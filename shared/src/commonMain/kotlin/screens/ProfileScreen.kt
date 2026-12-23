@@ -5,18 +5,6 @@ import GameList
 import GamesPage
 import ProfileOverview
 import ProfileRepository
-import components.EdgeShadow
-import components.GameFilterBar
-import components.GameSearchField
-import components.GamesPlaceholder
-import components.LoadPage
-import components.OnBack
-import components.PageErrorMessage
-import components.PageState
-import components.SystemAppearance
-import matching
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,8 +35,20 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.EdgeShadow
+import components.GameFilterBar
+import components.GameSearchField
+import components.GamesPlaceholder
+import components.LoadPage
+import components.OnBack
+import components.PageErrorMessage
+import components.PageState
+import components.SystemAppearance
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import matching
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
 private class ProfileModel : ScreenModel {
@@ -116,16 +116,19 @@ class ProfileScreen : Screen {
             TopAppBar(
                 title = {
                     val searchText = model.searchText
-                    if (searchText != null) GameSearchField(searchText) { show(model.filter, it) }
-                    else Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (profile?.avatarUrl != null) {
-                            KamelImage(
-                                resource = asyncPainterResource(data = profile.avatarUrl),
-                                contentDescription = "Avatar",
-                                modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
-                            )
+                    if (searchText != null) {
+                        GameSearchField(searchText) { show(model.filter, it) }
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (profile?.avatarUrl != null) {
+                                KamelImage(
+                                    resource = asyncPainterResource(data = profile.avatarUrl),
+                                    contentDescription = "Avatar",
+                                    modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
+                                )
+                            }
+                            Text(profile?.psnId ?: "PSNProfiles")
                         }
-                        Text(profile?.psnId ?: "PSNProfiles") 
                     }
                 },
                 actions = {
@@ -185,9 +188,15 @@ class ProfileScreen : Screen {
                                             Spacer(modifier = Modifier.width(6.dp))
                                         }
                                         Text(
-                                            text = stat, 
+                                            text = stat,
                                             style = MaterialTheme.typography.subtitle2,
-                                            color = if (color != Color.Transparent) Color.DarkGray else MaterialTheme.colors.primary
+                                            color = if (color !=
+                                                Color.Transparent
+                                            ) {
+                                                Color.DarkGray
+                                            } else {
+                                                MaterialTheme.colors.primary
+                                            }
                                         )
                                     }
                                 }
@@ -205,35 +214,36 @@ class ProfileScreen : Screen {
                             contentPadding = PaddingValues(bottom = 88.dp) // room for the scroll-to-top button
                         ) {
                             items(shownGames) { game ->
-                        Row(modifier = Modifier.fillMaxWidth().clickable { 
-                            navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
-                        }.padding(16.dp)) {
-                            
-                            // Safe Image Load preventing Ktor Malformed Exceptions
-                            if (game.imageUrl.startsWith("http")) {
-                                KamelImage(
-                                    resource = asyncPainterResource(data = game.imageUrl),
-                                    contentDescription = "Game Image",
-                                    modifier = Modifier.size(60.dp).padding(end = 16.dp)
-                                )
-                            }
-                            
-                            Column(Modifier.weight(1f)) {
-                                Text(game.title, style = MaterialTheme.typography.subtitle1)
-                                Text(game.platform, style = MaterialTheme.typography.caption)
-                                if (game.earnedTrophies.isNotEmpty() && game.totalTrophies.isNotEmpty()) {
-                                    Text(
-                                        "${game.earnedTrophies} of ${game.totalTrophies} Trophies", 
-                                        style = MaterialTheme.typography.caption,
-                                        modifier = Modifier.padding(top = 4.dp)
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.width(16.dp))
-                            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                                Text(game.progress, color = MaterialTheme.colors.primary)
-                                Text(game.lastPlayed, style = MaterialTheme.typography.caption)
-                            }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
+                                    }.padding(16.dp)
+                                ) {
+                                    // Safe Image Load preventing Ktor Malformed Exceptions
+                                    if (game.imageUrl.startsWith("http")) {
+                                        KamelImage(
+                                            resource = asyncPainterResource(data = game.imageUrl),
+                                            contentDescription = "Game Image",
+                                            modifier = Modifier.size(60.dp).padding(end = 16.dp)
+                                        )
+                                    }
+
+                                    Column(Modifier.weight(1f)) {
+                                        Text(game.title, style = MaterialTheme.typography.subtitle1)
+                                        Text(game.platform, style = MaterialTheme.typography.caption)
+                                        if (game.earnedTrophies.isNotEmpty() && game.totalTrophies.isNotEmpty()) {
+                                            Text(
+                                                "${game.earnedTrophies} of ${game.totalTrophies} Trophies",
+                                                style = MaterialTheme.typography.caption,
+                                                modifier = Modifier.padding(top = 4.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(Modifier.width(16.dp))
+                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                                        Text(game.progress, color = MaterialTheme.colors.primary)
+                                        Text(game.lastPlayed, style = MaterialTheme.typography.caption)
+                                    }
                                 }
                                 Divider(startIndent = 16.dp)
                             }

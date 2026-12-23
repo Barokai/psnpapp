@@ -1,49 +1,53 @@
 package components
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.*
+import androidx.compose.material.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.gestures.animateScrollBy
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.IconButton
 import repository.GuideNode
 
-fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (String) -> Unit, onImageClick: (String) -> Unit) {
+fun LazyListScope.renderGuideNodes(
+    nodes: List<GuideNode>,
+    onAnchorClick: (String) -> Unit,
+    onImageClick: (String) -> Unit
+) {
     nodes.forEachIndexed { index, node ->
         when (node) {
             is GuideNode.SectionHeader -> {
@@ -66,11 +70,13 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                     }
                 }
             }
+
             is GuideNode.Paragraph -> {
                 item {
                     StaticGuideNode(node, onAnchorClick, onImageClick)
                 }
             }
+
             is GuideNode.TrophyGroup -> {
                 stickyHeader { TrophyTitle(node, onImageClick) }
                 // One item per part: touch stops working in the lower part of very tall items.
@@ -90,11 +96,13 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                     }
                 }
             }
+
             is GuideNode.Table -> {
                 item {
                     RenderTable(node, nodes.isJoinedToNext(index), onAnchorClick, onImageClick)
                 }
             }
+
             is GuideNode.GenericBox -> {
                 item {
                     androidx.compose.material.Card(
@@ -110,6 +118,7 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                     }
                 }
             }
+
             is GuideNode.GuideInfoBox -> {
                 item {
                     androidx.compose.material.Card(
@@ -127,19 +136,41 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                                         modifier = Modifier.weight(1f).background(parsedColor).padding(vertical = 8.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
-                                        Text(stat.top, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.h6)
-                                        Text(stat.bottom.uppercase(), color = Color.White, style = MaterialTheme.typography.overline)
+                                        Text(
+                                            stat.top,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.h6
+                                        )
+                                        Text(
+                                            stat.bottom.uppercase(),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.overline
+                                        )
                                     }
                                 }
                             }
                             Spacer(Modifier.height(16.dp))
-                            
+
                             // Categories
                             node.categories.forEach { cat ->
-                                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
                                     val parsedCatColor = hexColor(cat.colorHex, fallback = Color.DarkGray)
-                                    Box(modifier = Modifier.background(parsedCatColor, shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                        Text(cat.name.uppercase(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.caption)
+                                    Box(
+                                        modifier = Modifier.background(
+                                            parsedCatColor,
+                                            shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+                                        ).padding(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            cat.name.uppercase(),
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.caption
+                                        )
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     @OptIn(ExperimentalLayoutApi::class)
@@ -158,12 +189,21 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                                             val txtColor = if (trophy.isEarned) Color(0xFF4CAF50) else Color.DarkGray
                                             val txtStyle = if (trophy.isEarned) TextDecoration.LineThrough else null
                                             Row(
-                                                modifier = Modifier.clickable(enabled = trophy.anchor.isNotEmpty()) { onAnchorClick(trophy.anchor) }.padding(2.dp),
+                                                modifier = Modifier.clickable(enabled = trophy.anchor.isNotEmpty()) {
+                                                    onAnchorClick(trophy.anchor)
+                                                }.padding(2.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Box(modifier = Modifier.size(8.dp).background(rarityColor, CircleShape))
                                                 Spacer(Modifier.width(4.dp))
-                                                Text(text = trophy.name, style = MaterialTheme.typography.body2.copy(textDecoration = txtStyle), color = txtColor, fontWeight = FontWeight.Medium)
+                                                Text(
+                                                    text = trophy.name,
+                                                    style = MaterialTheme.typography.body2.copy(
+                                                        textDecoration = txtStyle
+                                                    ),
+                                                    color = txtColor,
+                                                    fontWeight = FontWeight.Medium
+                                                )
                                             }
                                         }
                                     }
@@ -173,6 +213,7 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                     }
                 }
             }
+
             else -> {
                 item {
                     StaticGuideNode(node, onAnchorClick, onImageClick)
@@ -183,7 +224,10 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
 }
 
 private val GuideNode.TrophyGroup.background get() = if (isEarned) Color(0xFFE8F5E9) else Color.White
-private val GuideNode.TrophyGroup.border get() = BorderStroke(1.dp, if (isEarned) Color(0xFFC8E6C9) else Color(0xFFEEEEEE))
+private val GuideNode.TrophyGroup.border get() = BorderStroke(
+    1.dp,
+    if (isEarned) Color(0xFFC8E6C9) else Color(0xFFEEEEEE)
+)
 
 /** Stays pinned while the trophy's text scrolls, so it only holds what is needed to recognize the trophy. */
 @Composable
@@ -204,14 +248,29 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
             Text(
                 text = node.name,
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-                style = MaterialTheme.typography.h6.copy(textDecoration = if (node.isEarned) TextDecoration.LineThrough else null),
+                style = MaterialTheme.typography.h6.copy(
+                    textDecoration = if (node.isEarned) TextDecoration.LineThrough else null
+                ),
                 color = if (node.isEarned) Color(0xFF2E7D32) else MaterialTheme.colors.primary,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Column(horizontalAlignment = Alignment.End) {
-                if (node.completionRate.isNotEmpty()) Text(text = node.completionRate, style = MaterialTheme.typography.body2, fontWeight = FontWeight.Bold, color = Color.DarkGray)
-                if (node.rarityText.isNotEmpty()) Text(text = node.rarityText.uppercase(), style = MaterialTheme.typography.overline, color = Color.Gray)
+                if (node.completionRate.isNotEmpty()) {
+                    Text(
+                        text = node.completionRate,
+                        style = MaterialTheme.typography.body2,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.DarkGray
+                    )
+                }
+                if (node.rarityText.isNotEmpty()) {
+                    Text(
+                        text = node.rarityText.uppercase(),
+                        style = MaterialTheme.typography.overline,
+                        color = Color.Gray
+                    )
+                }
             }
             val rarityColor = when (node.rarity) {
                 "Platinum" -> Color(0xFF546E7A)
@@ -261,7 +320,12 @@ fun StaticGuideNodes(nodes: List<GuideNode>, onAnchorClick: (String) -> Unit, on
 }
 
 @Composable
-fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageClick: (String) -> Unit, joinsNext: Boolean = false) {
+fun StaticGuideNode(
+    node: GuideNode,
+    onAnchorClick: (String) -> Unit,
+    onImageClick: (String) -> Unit,
+    joinsNext: Boolean = false
+) {
     when (node) {
         is GuideNode.Paragraph -> {
             if (node.spans.isNotEmpty()) {
@@ -283,7 +347,13 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 }
                 ClickableText(
                     text = annotatedString,
-                    style = if (node.isHeader) MaterialTheme.typography.h6 else MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onSurface),
+                    style = if (node.isHeader) {
+                        MaterialTheme.typography.h6
+                    } else {
+                        MaterialTheme.typography.body1.copy(
+                            color = MaterialTheme.colors.onSurface
+                        )
+                    },
                     modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth(),
                     onClick = { offset ->
                         annotatedString.getStringAnnotations("URL", offset, offset).firstOrNull()?.let { annotation ->
@@ -295,6 +365,7 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 )
             }
         }
+
         is GuideNode.ImageNode -> {
             KamelImage(
                 resource = asyncPainterResource(data = node.url),
@@ -303,9 +374,12 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 onFailure = { Text("Failed to load image") }
             )
         }
+
         is GuideNode.YouTubeNode -> {
             Box(
-                modifier = Modifier.fillMaxWidth().aspectRatio(16/9f).padding(vertical = 8.dp).clickable { onAnchorClick("https://www.youtube.com/watch?v=${node.videoId}") },
+                modifier = Modifier.fillMaxWidth().aspectRatio(16 / 9f).padding(vertical = 8.dp).clickable {
+                    onAnchorClick("https://www.youtube.com/watch?v=${node.videoId}")
+                },
                 contentAlignment = Alignment.Center
             ) {
                 KamelImage(
@@ -329,6 +403,7 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 }
             }
         }
+
         is GuideNode.TagNode -> {
             Box(
                 modifier = Modifier
@@ -339,6 +414,7 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 Text(text = node.text, color = Color.White, style = MaterialTheme.typography.button)
             }
         }
+
         is GuideNode.RoadmapGrid -> {
             val chunks = node.trophies.chunked(2)
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
@@ -362,8 +438,19 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                                     Box(modifier = Modifier.size(12.dp).background(rColor, shape = CircleShape))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Column {
-                                        Text(t.name, style = MaterialTheme.typography.caption, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                                        Text(t.desc, style = MaterialTheme.typography.overline, color = Color.Gray, maxLines = 1)
+                                        Text(
+                                            t.name,
+                                            style = MaterialTheme.typography.caption,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            t.desc,
+                                            style = MaterialTheme.typography.overline,
+                                            color = Color.Gray,
+                                            maxLines = 1
+                                        )
                                     }
                                 }
                             }
@@ -373,10 +460,13 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
                 }
             }
         }
+
         is GuideNode.Table -> {
             RenderTable(node, joinsNext, onAnchorClick, onImageClick)
         }
+
         is GuideNode.LinkedGuide -> LinkedGuideCard(node, onClick = { onAnchorClick(node.url) })
+
         else -> {}
     }
 }
@@ -389,7 +479,12 @@ private fun List<GuideNode>.isJoinedToNext(index: Int): Boolean =
     this[index] is GuideNode.Table && (getOrNull(index + 1) as? GuideNode.Table)?.joinsPrevious == true
 
 @Composable
-private fun RenderTable(node: GuideNode.Table, joinsNext: Boolean, onAnchorClick: (String) -> Unit, onImageClick: (String) -> Unit) {
+private fun RenderTable(
+    node: GuideNode.Table,
+    joinsNext: Boolean,
+    onAnchorClick: (String) -> Unit,
+    onImageClick: (String) -> Unit
+) {
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val cellWidth = rememberCellWidth()
@@ -401,7 +496,13 @@ private fun RenderTable(node: GuideNode.Table, joinsNext: Boolean, onAnchorClick
         modifier = Modifier.fillMaxWidth().padding(top = margin * top, bottom = margin * bottom),
         elevation = 0.dp,
         backgroundColor = if (node.isInvisible) Color.Transparent else Color(0xFFF9F9F9),
-        shape = RoundedCornerShape(topStart = 4.dp * top, topEnd = 4.dp * top, bottomStart = 4.dp * bottom, bottomEnd = 4.dp * bottom),
+        shape = RoundedCornerShape(
+            topStart = 4.dp * top,
+            topEnd = 4.dp * top,
+            bottomStart = 4.dp * bottom,
+            bottomEnd =
+                4.dp * bottom
+        ),
         border = if (node.isInvisible) null else BorderStroke(1.dp, tableLine)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -519,15 +620,17 @@ private fun rememberCellWidth(): (cell: GuideNode.TableCell, readable: Boolean) 
             return maxOf(word, room)
         }
 
-        fun cellWidth(cell: GuideNode.TableCell, readable: Boolean): Float = 2 * cellPadding.value + (cell.content.maxOfOrNull { node ->
-            when (node) {
-                is GuideNode.Paragraph -> paragraphWidth(node, readable)
-                is GuideNode.Table -> minColumnWidths(node) { cellWidth(it, readable) }.sum()
-                is GuideNode.ImageNode -> 40f
-                is GuideNode.YouTubeNode, is GuideNode.LinkedGuide -> 120f
-                else -> 0f
-            }
-        } ?: 0f)
+        fun cellWidth(cell: GuideNode.TableCell, readable: Boolean): Float = 2 * cellPadding.value + (
+            cell.content.maxOfOrNull { node ->
+                when (node) {
+                    is GuideNode.Paragraph -> paragraphWidth(node, readable)
+                    is GuideNode.Table -> minColumnWidths(node) { cellWidth(it, readable) }.sum()
+                    is GuideNode.ImageNode -> 40f
+                    is GuideNode.YouTubeNode, is GuideNode.LinkedGuide -> 120f
+                    else -> 0f
+                }
+            } ?: 0f
+            )
         ::cellWidth
     }
 }
@@ -547,7 +650,11 @@ private fun LinkedGuideCard(node: GuideNode.LinkedGuide, onClick: () -> Unit) {
                     Text(node.description, style = MaterialTheme.typography.body2, color = Color.DarkGray)
                 }
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colors.primary)
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colors.primary
+            )
         }
     }
 }
