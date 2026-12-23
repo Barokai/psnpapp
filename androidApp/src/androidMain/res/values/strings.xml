@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">PSNProfiles</string>
+    <string name="widget_games">Last played games</string>
+    <string name="widget_games_description">Your last played games and their progress</string>
+    <string name="widget_trophies">Trophy counts</string>
+    <string name="widget_trophies_description">All your trophies, counted by type</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_refreshing">Refreshing</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_failed">Refresh failed · from %1$s</string>
+    <string name="widget_signed_out">Sign in again · from %1$s</string>
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_empty">Nothing loaded yet</string>
+    <string name="widget_empty_failed">Could not load. Try again later.</string>
+    <string name="widget_empty_signed_out">Tap to sign in</string>
+    <string name="widget_game_details">%1$s of %2$s · %3$s</string>
+    <string name="widget_percent">%1$d%%</string>
+    <string name="trophies_total">Total</string>
+    <string name="trophies_platinum">Platinum</string>
+    <string name="trophies_gold">Gold</string>
+    <string name="trophies_silver">Silver</string>
+    <string name="trophies_bronze">Bronze</string>
 </resources>

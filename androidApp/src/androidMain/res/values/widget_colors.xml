@@ -1,0 +1,11 @@
+<resources>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_text">#DE000000</color>
+    <color name="widget_text_secondary">#99000000</color>
+    <color name="widget_accent">#6200EE</color>
+    <color name="widget_track">#1F000000</color>
+    <color name="trophy_platinum">#90A4AE</color>
+    <color name="trophy_gold">#FFC107</color>
+    <color name="trophy_silver">#BDBDBD</color>
+    <color name="trophy_bronze">#CD7F32</color>
+</resources>

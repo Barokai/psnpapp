@@ -71,4 +71,5 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.coroutines.core)
 }

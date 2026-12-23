@@ -14,6 +14,7 @@ object Session {
     /** Also clears the browser cookies, so another account can sign in. */
     fun signOut() {
         forget()
+        lastProfile.clear()
         clearWebCookies()
     }
 }
