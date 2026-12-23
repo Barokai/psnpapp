@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
@@ -53,61 +55,63 @@ class SettingsScreen : Screen {
                 }
             )
 
-            Spacer(Modifier.height(16.dp))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Spacer(Modifier.height(16.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-                Text("Hide earned trophies", modifier = Modifier.weight(1f))
-                Switch(
-                    checked = hideEarnedTrophies,
-                    onCheckedChange = { newState ->
-                        hideEarnedTrophies = newState
-                        AppSettings.hideEarnedTrophies = newState
-                    }
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    Text("Keep guides for offline reading")
-                    Text(
-                        "The text of the last ${SavedGuides.MAX_GUIDES} guides you opened, and guides you keep with pictures",
-                        style = MaterialTheme.typography.caption,
-                        color = MaterialTheme.colors.secondaryText
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+                    Text("Hide earned trophies", modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = hideEarnedTrophies,
+                        onCheckedChange = { newState ->
+                            hideEarnedTrophies = newState
+                            AppSettings.hideEarnedTrophies = newState
+                        }
                     )
                 }
-                Switch(
-                    checked = saveGuides,
-                    onCheckedChange = { newState ->
-                        saveGuides = newState
-                        savedGuides.isEnabled = newState
-                    }
-                )
-            }
 
-            Text("Theme", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.subtitle2)
-            Column(Modifier.padding(bottom = 16.dp).selectableGroup()) {
-                ThemeChoice.entries.forEach { choice ->
-                    val isSelected = choice == AppSettings.theme
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .selectable(isSelected, role = Role.RadioButton) { AppSettings.theme = choice }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(isSelected, onClick = null)
-                        Text(choice.label, Modifier.padding(start = 16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Keep guides for offline reading")
+                        Text(
+                            "The text of the last ${SavedGuides.MAX_GUIDES} guides you opened, and guides you keep with pictures",
+                            style = MaterialTheme.typography.caption,
+                            color = MaterialTheme.colors.secondaryText
+                        )
+                    }
+                    Switch(
+                        checked = saveGuides,
+                        onCheckedChange = { newState ->
+                            saveGuides = newState
+                            savedGuides.isEnabled = newState
+                        }
+                    )
+                }
+
+                Text("Theme", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.subtitle2)
+                Column(Modifier.padding(bottom = 16.dp).selectableGroup()) {
+                    ThemeChoice.entries.forEach { choice ->
+                        val isSelected = choice == AppSettings.theme
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .selectable(isSelected, role = Role.RadioButton) { AppSettings.theme = choice }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(isSelected, onClick = null)
+                            Text(choice.label, Modifier.padding(start = 16.dp))
+                        }
                     }
                 }
-            }
 
-            OutlinedButton(
-                onClick = {
-                    Session.signOut()
-                    navigator?.replaceAll(LoginScreen())
-                },
-                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-            ) {
-                Text("Log out")
+                OutlinedButton(
+                    onClick = {
+                        Session.signOut()
+                        navigator?.replaceAll(LoginScreen())
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                ) {
+                    Text("Log out")
+                }
             }
         }
     }
