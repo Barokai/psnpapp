@@ -33,6 +33,7 @@ import components.hexColor
 import components.rememberKeptGuide
 import components.rememberPage
 import components.renderGuideNodes
+import components.secondaryText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -46,15 +47,17 @@ import repository.markEarned
 import repository.placeAt
 import repository.resolveGuideLink
 import repository.savedGuides
+import repository.trophyIndex
 import repository.withoutEarned
 
-/** [guideUrl] may end with the anchor of a section, which is shown first. */
-class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : Screen {
+/** [guideUrl] may end with the anchor of a section, which is shown first. So is the trophy [trophyName], if given. */
+class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>, val trophyName: String? = null) : Screen {
     /** A guide can be opened from another guide: without its own key it would show the state of that one. */
     override val key = "guide $guideUrl"
 
     /** List index and offset of the linked section, or else of the place where reading stopped last time. */
-    private fun startPlace(anchorIndexes: Map<String, Int>): Pair<Int, Int>? {
+    private fun startPlace(nodes: List<GuideNode>, anchorIndexes: Map<String, Int>): Pair<Int, Int>? {
+        trophyName?.let(nodes::trophyIndex)?.let { return it to 0 }
         anchorIndexes[guideUrl.substringAfter("#", "")]?.let { return it to 0 }
         return guidePlaces[guideUrl]?.let { anchorIndexes.indexOf(it) to it.offset }
     }
@@ -66,7 +69,9 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val page = rememberPage { savedGuides.open(guideUrl, earnedTrophyNames) }
         val guideNodes = page.content?.nodes
         val keptGuide = rememberKeptGuide(guideUrl, page.content)
-        var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
+        var localHideEarned by remember {
+            mutableStateOf(AppSettings.hideEarnedTrophies && trophyName !in earnedTrophyNames)
+        }
         var showTocMenu by remember { mutableStateOf(false) }
         val coroutineScope = rememberCoroutineScope()
         var openedPictures by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
@@ -90,7 +95,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
 
         // Only the first list with content knows where to start; its state then survives like any other.
         val listState = key(filteredNodes != null) {
-            val start = remember { startPlace(anchorIndexMap) }
+            val start = remember { startPlace(filteredNodes.orEmpty(), anchorIndexMap) }
             rememberLazyListState(start?.first ?: 0, start?.second ?: 0)
         }
         // Whenever the list rests, because nothing tells the app before it is removed from memory.
@@ -176,6 +181,14 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                 page.error?.let { PageErrorMessage(it, page::reload) }
                 page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
                 KeepGuideNotice(keptGuide)
+                if (trophyName != null && guideNodes != null && guideNodes.trophyIndex(trophyName) == null) {
+                    Text(
+                        "This guide has no section for “$trophyName”.",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.body2,
+                        color = MaterialTheme.colors.secondaryText
+                    )
+                }
 
                 if (filteredNodes != null) {
                     Box(modifier = Modifier.fillMaxSize()) {
