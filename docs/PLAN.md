@@ -5,7 +5,10 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-Nothing is decided at the moment.
+1. **Trophy lists without a connection:** keep the trophies of the games opened last.
+2. **Filters without a connection:** apply platform and completion to the saved game list.
+3. **Small pictures in guides:** show icons that authors uploaded themselves inside the sentence. First find out whether
+   that works without the text jumping while they load.
 
 ## Help wanted
 
