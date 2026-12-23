@@ -35,7 +35,6 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import components.AppBarStatusBar
 import components.EdgeShadow
 import components.GameFilterBar
 import components.GameSearchField
@@ -105,8 +104,6 @@ class ProfileScreen : Screen {
             Unit
         }
         OnBack(enabled = model.searchText != null) { show(model.filter, null) }
-
-        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,

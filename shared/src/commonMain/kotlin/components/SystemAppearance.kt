@@ -1,7 +1,7 @@
 package components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
+/** Lets the app draw behind the system bars, whose icons then fit the app's colours. */
 @Composable
-expect fun SystemAppearance(statusBarColor: Color)
+expect fun SystemAppearance(isDark: Boolean)

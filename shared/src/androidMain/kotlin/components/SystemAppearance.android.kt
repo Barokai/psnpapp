@@ -1,21 +1,28 @@
 package components
 
-import android.app.Activity
+import android.graphics.Color
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import androidx.compose.runtime.LaunchedEffect
+
+/** Behind light navigation icons on Android 7, which has no dark ones. */
+private val scrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 @Composable
-actual fun SystemAppearance(statusBarColor: Color) {
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = statusBarColor.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-        }
+actual fun SystemAppearance(isDark: Boolean) {
+    val activity = LocalActivity.current as? ComponentActivity
+    LaunchedEffect(activity, isDark) {
+        activity?.enableEdgeToEdge(
+            // The app bar behind it is dark in both themes.
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = if (isDark) {
+                SystemBarStyle.dark(Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(Color.TRANSPARENT, scrim)
+            }
+        )
     }
 }

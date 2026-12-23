@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import components.AppBarStatusBar
 import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.TrophiesPlaceholder
@@ -61,8 +60,6 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
-
-        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,

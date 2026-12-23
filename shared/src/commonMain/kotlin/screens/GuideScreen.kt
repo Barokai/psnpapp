@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import components.AppBarStatusBar
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
@@ -60,8 +59,6 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
-
-        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
