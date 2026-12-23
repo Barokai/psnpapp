@@ -484,8 +484,9 @@ private fun ScrollArrow(icon: ImageVector, description: String, enabled: Boolean
     }
 }
 
+/** Shows at the edge of a scrollable row or table that there is more on that side. */
 @Composable
-private fun BoxScope.EdgeShadow(toRight: Boolean) {
+internal fun BoxScope.EdgeShadow(toRight: Boolean) {
     val colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f))
     Box(Modifier.matchParentSize(), contentAlignment = if (toRight) Alignment.CenterEnd else Alignment.CenterStart) {
         Box(
