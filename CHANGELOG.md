@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/Barokai/psnprofiles-app/compare/v1.3.0...v1.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* update the profile without the web page ([#64](https://github.com/Barokai/psnprofiles-app/issues/64)) ([bbd76f1](https://github.com/Barokai/psnprofiles-app/commit/bbd76f1fdb5de40a0e1148bbd9aa0c34499e99ea))
+
 ## [1.3.0](https://github.com/Barokai/psnprofiles-app/compare/v1.2.0...v1.3.0) (2026-12-23)
 
 
