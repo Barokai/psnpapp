@@ -9,7 +9,8 @@ A high-performance, native [Compose Multiplatform](https://github.com/JetBrains/
 ## 🌟 Key Features
 
 - **Consolidated Trophy Guides**: Fragmented guide boxes are merged into single, cohesive trophy cards for a cleaner layout.
-- **Native Table Rendering**: Advanced HTML-to-Compose table engine with "Weight-First" layout to ensure images and text are perfectly balanced.
+- **Native Table Rendering**: Tables follow the column widths of the guide without breaking words apart; tables that are too wide scroll sideways ([details](docs/features/guide-layout/README.md)).
+- **Pinned Trophy Titles**: The title of a trophy stays visible, in green if earned, while you scroll through its text.
 - **Fullscreen Image Lightbox**: Dynamic tap-to-fullscreen support with landscape orientation for high-detail screenshots.
 - **High-Fidelity UI**: Modern, dark-mode-first aesthetic with Inter typography and vibrant accent colors.
 - **Fast Navigation**: Optimized Table of Contents and Roadmap deep-linking with recursive anchor mapping.

@@ -30,6 +30,7 @@ import io.kamel.image.asyncPainterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.launch
+import repository.anchorIndexes
 import repository.GuideLink
 import repository.GuideNode
 import repository.GuideRepository
@@ -67,44 +68,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val appBarTitle = docTitleNode?.title ?: "Native Trophy Guide"
         val tocNode = filteredNodes?.firstOrNull { it is GuideNode.TableOfContents } as? GuideNode.TableOfContents
 
-        // Extract the anchor that BELONGS to this node (not links inside it).
-        // RoadmapGrid/GuideInfoBox contain links to OTHER nodes — don't steal those.
-        fun extractAnchors(node: GuideNode): List<String> {
-            val anchors = mutableListOf<String>()
-            when (node) {
-                is GuideNode.TrophyGroup -> {
-                    if (node.anchorId.isNotEmpty()) anchors.add(node.anchorId)
-                    // details are genuine children of this card, recurse
-                    node.details.forEach { anchors.addAll(extractAnchors(it)) }
-                }
-                is GuideNode.SectionHeader -> {
-                    if (node.anchorId.isNotEmpty()) anchors.add(node.anchorId)
-                }
-                is GuideNode.GuideInfoBox -> {
-                    if (node.anchorId.isNotEmpty()) anchors.add(node.anchorId)
-                    // Do NOT recurse into categories.trophies — those are links to other nodes
-                }
-                is GuideNode.GenericBox -> {
-                    // GenericBox has no own anchor; recurse into children
-                    node.details.forEach { anchors.addAll(extractAnchors(it)) }
-                }
-                // RoadmapGrid, Table, etc. — do NOT register their internal links as own anchors
-                else -> {}
-            }
-            return anchors
-        }
-
-        // Build a map: anchor -> lazy list index so roadmap cards can scroll to trophy sections
-        val anchorIndexMap = remember(filteredNodes) {
-            val map = mutableMapOf<String, Int>()
-            filteredNodes?.forEachIndexed { idx, node ->
-                val nodeAnchors = extractAnchors(node)
-                nodeAnchors.forEach { anchor ->
-                    if (!map.containsKey(anchor)) map[anchor] = idx
-                }
-            }
-            map
-        }
+        val anchorIndexMap = remember(filteredNodes) { filteredNodes.orEmpty().anchorIndexes() }
 
         val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
         val followLink: (String) -> Unit = { link ->
@@ -181,8 +145,8 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        contentPadding = PaddingValues(vertical = 12.dp)
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
+                        contentPadding = PaddingValues(bottom = 12.dp)
                     ) {
                         renderGuideNodes(
                             nodes = filteredNodes, 

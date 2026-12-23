@@ -28,6 +28,11 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.
 
+## Screenshots
+Visible changes get screenshots in the PR and in `docs/features/<feature>/` with a short `README.md` (user's point of view, relative image links):
+- Made-up guide content only: no PSNProfiles content, no real profile. Before/after for fixes, 540 px wide, lowercase names with hyphens.
+- Embed them in the PR by commit SHA (`https://github.com/Barokai/psnprofiles-app/blob/<sha>/docs/.../image.png?raw=true`); branch links break when the branch is deleted.
+
 ## Git
 Branch per change, PR to `main`, squash-merge.
 
