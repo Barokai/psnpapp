@@ -70,3 +70,21 @@ jobs:
           name: psnprofiles-app-debug
           path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14
+
+  # GitHub does not count runs started by hand or by release.yml for a pull request, so the result is reported to the
+  # commit under the name that main requires.
+  report:
+    name: Report Result
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Set the Status "Build APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ needs.build.result == 'success' && 'success' || 'failure' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$STATE" -f context="Build APK" -f target_url="$RUN_URL"
