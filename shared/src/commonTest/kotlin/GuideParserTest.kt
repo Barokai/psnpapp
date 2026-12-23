@@ -421,4 +421,39 @@ class GuideParserTest {
         val details = nodes.filterIsInstance<GenericBox>().single().details
         assertEquals("Once", (details.single() as Paragraph).text())
     }
+
+    @Test
+    fun putsSmallPicturesIntoTheText() {
+        fun picture(name: String, mark: String) =
+            """<img alt="1f0f63.png" src="https://i.psnprofiles.com/$name.png" class="fr-fic $mark">"""
+
+        val seed = TextSpan("Picture", iconUrl = "https://i.psnprofiles.com/seed.png")
+        val map = GuideNode.ImageNode("https://i.psnprofiles.com/map.png")
+        val field = GuideNode.ImageNode("https://i.psnprofiles.com/field.png")
+
+        assertEquals(
+            listOf(GuideNode.Paragraph(listOf(TextSpan("Costs 12 ("), seed, TextSpan(")")))),
+            parseBox("<ul><li>Costs 12 (${picture("seed", "fr-dii")})</li></ul>")
+        )
+        assertEquals(
+            listOf(GuideNode.Paragraph(listOf(seed, TextSpan("Moon seed", isBold = true)))),
+            parseBox("<p>${picture("seed", "fr-dii")}<b>Moon seed</b></p>"),
+            "the text can follow"
+        )
+        assertEquals(
+            listOf(map, field),
+            parseBox("<p>${picture("map", "fr-dii")} &nbsp;${picture("field", "fr-dii")}</p>"),
+            "without text in their line they can be large"
+        )
+        assertEquals(
+            listOf(GuideNode.Paragraph(listOf(TextSpan("Look:"))), map),
+            parseBox("<p>Look:<br>${picture("map", "fr-dii")}</p>"),
+            "text in another line does not count"
+        )
+        assertEquals(
+            listOf(GuideNode.Paragraph(listOf(TextSpan("Look:"))), map),
+            parseBox("<p>Look:${picture("map", "fr-dib")}</p>"),
+            "the author put it on its own"
+        )
+    }
 }

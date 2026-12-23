@@ -15,6 +15,9 @@ private class GuideContentParser {
     private val nodes = mutableListOf<GuideNode>()
     private val spans = mutableListOf<TextSpan>()
 
+    /** Those of [spans] that are only small pictures if there is text next to them. */
+    private val pictures = mutableMapOf<TextSpan, GuideNode.ImageNode>()
+
     fun parse(parent: Element): List<GuideNode> {
         parent.childNodes().filterNot { it is Element && it.isEmptyHeading() }.forEach { read(it, TextContext()) }
         endParagraph()
@@ -24,8 +27,28 @@ private class GuideContentParser {
     private fun Element.isEmptyHeading() = (hasClass("title") || tagName() in listOf("h3", "h4")) && text().isEmpty()
 
     private fun endParagraph(isHeader: Boolean = false) {
-        if (spans.any { it.text.isNotBlank() }) nodes.add(GuideNode.Paragraph(spans.toList(), isHeader))
+        if (pictures.isEmpty() || spans.any { it.iconUrl == null && it.text.isNotBlank() }) {
+            addParagraph(spans.toList(), isHeader)
+        } else {
+            addWithLargePictures(isHeader)
+        }
         spans.clear()
+        pictures.clear()
+    }
+
+    private fun addParagraph(spans: List<TextSpan>, isHeader: Boolean) {
+        if (spans.any { it.text.isNotBlank() }) nodes.add(GuideNode.Paragraph(spans, isHeader))
+    }
+
+    private fun addWithLargePictures(isHeader: Boolean) {
+        var start = 0
+        spans.forEachIndexed { index, span ->
+            val picture = pictures[span] ?: return@forEachIndexed
+            addParagraph(spans.subList(start, index).toList(), isHeader)
+            nodes.add(picture)
+            start = index + 1
+        }
+        addParagraph(spans.drop(start), isHeader)
     }
 
     private fun addBlock(node: GuideNode?) {
@@ -47,6 +70,18 @@ private class GuideContentParser {
         val type = listOf("Platinum", "Gold", "Silver", "Bronze").find { url.endsWith("/${it.lowercase()}.png") }
         val name = type ?: image.attr("alt").ifBlank { "Icon" }
         spans.add(TextSpan(name, link = context.link, iconUrl = url))
+    }
+
+    /**
+     * The editor of the site marks pictures that belong into the text. Authors leave the mark on large ones too, but
+     * those have a line of their own, so [endParagraph] decides.
+     */
+    private fun addPicture(image: Element, context: TextContext) {
+        val node = parseImage(image)
+        if (node !is GuideNode.ImageNode || !image.hasClass("fr-dii")) return addBlock(node)
+        val span = TextSpan("Picture", link = context.link, iconUrl = node.url)
+        spans.add(span)
+        pictures[span] = node
     }
 
     private fun readChildren(element: Element, context: TextContext) =
@@ -103,7 +138,7 @@ private class GuideContentParser {
                 element.hasClass("icon-sprite") ->
                     element.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
 
-                else -> addBlock(parseImage(element))
+                else -> addPicture(element, context)
             }
 
             "iframe" -> addBlock(parseVideoFrame(element))
