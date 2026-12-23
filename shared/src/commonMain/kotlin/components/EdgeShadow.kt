@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 /** Shows at the edge of a scrollable row or table that there is more on that side. */
 @Composable
 internal fun BoxScope.EdgeShadow(toRight: Boolean) {
-    val colors = listOf(Color.Transparent, MaterialTheme.colors.shadow)
+    val colors = listOf(Color.Transparent, MaterialTheme.colors.scrollEdge)
     Box(Modifier.matchParentSize(), contentAlignment = if (toRight) Alignment.CenterEnd else Alignment.CenterStart) {
         Box(
             Modifier.fillMaxHeight().width(16.dp)

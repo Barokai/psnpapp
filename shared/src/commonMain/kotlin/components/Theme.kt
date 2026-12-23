@@ -66,7 +66,9 @@ val Colors.secondaryText get() = pick(0xFF444444, 0xFFCCCCCC)
 /** For labels and details. */
 val Colors.mutedText get() = pick(0xFF888888, 0xFFA0A0A0)
 val Colors.outline get() = pick(0xFFCCCCCC, 0xFF5A5A5A)
-val Colors.shadow get() = Color.Black.copy(alpha = if (isLight) 0.18f else 0.6f)
+
+/** At the edge of what scrolls sideways. A black shadow would not show on a dark background. */
+val Colors.scrollEdge get() = if (isLight) Color.Black.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.3f)
 
 val Colors.card get() = pick(0xFFFFFFFF, 0xFF242424)
 val Colors.cardBorder get() = pick(0xFFEEEEEE, 0xFF3C3C3C)
