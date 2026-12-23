@@ -19,6 +19,7 @@ The app keeps the text of the last 5 guides you opened, so you can go on reading
 | The question on mobile data | An interrupted download waits |
 |---|---|
 | ![Question whether to load 28 pictures](mobile-data.png) | ![Line saying that 28 pictures are missing, with a button to load them](waiting.png) |
+
 | The guides on the device |
 |---|
 | ![List of three guides, one kept with pictures](guide-list.png) |
