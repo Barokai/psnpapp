@@ -40,60 +40,14 @@ actual fun UpdateProfileWebView(onFinished: () -> Unit) {
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
 
-                    val js = """
-                        (function() {
-                            var viewport = document.querySelector('meta[name=viewport]');
-                            if(!viewport) {
-                                viewport = document.createElement('meta');
-                                viewport.name = 'viewport';
-                                document.head.appendChild(viewport);
-                            }
-                            viewport.content = 'width=device-width, initial-scale=1.0';
+                    view.evaluateJavascript(UPDATE_SCRIPT, null)
 
-                            // The update happens via AJAX, observe the screen for the success growl notification
-                            setInterval(function() {
-                                if (document.body.innerText.indexOf('has been updated') !== -1 || document.body.innerText.indexOf('Updated') !== -1) {
-                                    window.AndroidBridge && window.AndroidBridge.success();
-                                }
-                            }, 500);
-
-                            // Auto-center the dropdown if it is present
-                            var dropdown = document.querySelector('.dropdown-menu');
-                            if (dropdown) {
-                                dropdown.style.display = 'block';
-                                dropdown.style.position = 'fixed';
-                                dropdown.style.top = '20%';
-                                dropdown.style.left = '50%';
-                                dropdown.style.transform = 'translate(-50%, 0)';
-                                dropdown.style.zIndex = '9999';
-                                dropdown.style.background = '#1a1a1a';
-                                dropdown.style.padding = '16px';
-                                dropdown.style.borderRadius = '8px';
-                            }
-                            
-                            var growls = document.getElementById('growls');
-                            if (growls) {
-                                growls.style.position = 'fixed';
-                                growls.style.top = '30%';
-                                growls.style.left = '50%';
-                                growls.style.transform = 'translate(-50%, 0)';
-                                growls.style.zIndex = '99999';
-                            }
-                        })();
-                    """.trimIndent()
-
-                    view.evaluateJavascript(js, null)
-
-                    if (!url.contains(
-                            "update"
-                        ) && !url.contains("recaptcha") && url.length > 25 && !url.endsWith("/")
-                    ) {
-                        // Very likely that we bounced back to user profile successfully via non-AJAX redirect
+                    if (hasLeftUpdate(url)) {
                         onFinished()
                     }
                 }
             }
-            loadUrl("https://psnprofiles.com/?update")
+            loadUrl(UPDATE_URL)
         }
     })
 }

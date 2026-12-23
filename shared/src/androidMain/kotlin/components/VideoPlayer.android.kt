@@ -2,7 +2,6 @@ package components
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.net.Uri
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -27,9 +26,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-
-/** YouTube refuses to play without the address of the page or app around the player. */
-private const val APP_ADDRESS = "https://com.psnp.app"
 
 actual val canPlayVideos = true
 
@@ -92,14 +88,6 @@ private fun FullscreenVideo(fullscreen: Fullscreen) {
             modifier = Modifier.fillMaxSize().background(Color.Black)
         )
     }
-}
-
-private fun playerPage(videoId: String): String {
-    val url = "https://www.youtube-nocookie.com/embed/${Uri.encode(videoId)}?autoplay=1&playsinline=1"
-    return """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head>
-        <body style="margin:0;background:#000"><iframe src="$url" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"
-        style="position:fixed;width:100%;height:100%;border:0"></iframe></body></html>"""
 }
 
 /** Stops the sound when the app is left. */
