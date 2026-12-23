@@ -33,15 +33,24 @@ import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.delay
 import repository.GuideNode
 import repository.TextSpan
+import repository.pictureGroups
 import repository.videoPreviewUrl
 
-/** Adds a guide to a list. `anchorIndexes` relies on how many items each node takes. */
+/**
+ * Adds a guide to a list. `anchorIndexes` relies on how many items each node takes.
+ * [onOpenPictures] gets the pictures that belong together and the place of the tapped one.
+ */
 fun LazyListScope.renderGuideNodes(
     nodes: List<GuideNode>,
     onAnchorClick: (String) -> Unit,
-    onImageClick: (String) -> Unit
+    onOpenPictures: (urls: List<String>, index: Int) -> Unit
 ) {
+    val pictureGroups = nodes.pictureGroups()
     nodes.forEachIndexed { index, node ->
+        val onImageClick = { url: String ->
+            val place = pictureGroups[index].indexOf(url)
+            if (place >= 0) onOpenPictures(pictureGroups[index], place) else onOpenPictures(listOf(url), 0)
+        }
         when (node) {
             is GuideNode.SectionHeader -> stickyHeader { GuideSectionTitle(node.title) }
 

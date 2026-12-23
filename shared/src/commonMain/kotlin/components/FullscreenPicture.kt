@@ -1,18 +1,32 @@
 package components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.Icon
+import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,7 +37,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +49,7 @@ import androidx.compose.ui.unit.toSize
 import io.kamel.core.getOrNull
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
+import kotlinx.coroutines.launch
 
 private const val LARGEST_SCALE = 5f
 private const val DOUBLE_TAP_SCALE = 2.5f
@@ -56,25 +74,91 @@ internal data class PictureZoom(val scale: Float = 1f, val offset: Offset = Offs
 /** The size of a picture that is as large as possible on the [screen]. */
 internal fun Size.fittedInto(screen: Size): Size = this * minOf(screen.width / width, screen.height / height)
 
-/** Shows a picture on the whole screen: pinch or double-tap to zoom, tap or go back to close. */
+/**
+ * Shows one of the pictures at [urls] on the whole screen: swipe or use the arrows for the others, pinch or double-tap to
+ * zoom, tap or go back to close.
+ */
 @Composable
-fun FullscreenPicture(url: String, onClose: () -> Unit) {
+fun FullscreenPictures(urls: List<String>, startIndex: Int, onClose: () -> Unit) {
     OnBack(enabled = true, onClose)
+    val pager = rememberPagerState(startIndex) { urls.size }
+    val scope = rememberCoroutineScope()
+    var zoom by remember { mutableStateOf(PictureZoom()) }
+    LaunchedEffect(pager.currentPage) { zoom = PictureZoom() }
+
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.95f))) {
+        // A zoomed picture is dragged instead.
+        HorizontalPager(pager, beyondViewportPageCount = 1, userScrollEnabled = zoom.scale == 1f) { page ->
+            val isCurrent = page == pager.currentPage
+            ZoomablePicture(
+                url = urls[page],
+                zoom = if (isCurrent) zoom else PictureZoom(),
+                onZoom = { if (isCurrent) zoom = it },
+                onClose = onClose
+            )
+        }
+        if (urls.size > 1) {
+            Text(
+                text = "${pager.currentPage + 1} of ${urls.size}",
+                color = Color.White,
+                style = MaterialTheme.typography.body2,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 16.dp)
+                    .background(arrowBackground, CircleShape).padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+            fun show(page: Int) = scope.launch { pager.animateScrollToPage(page) }
+            if (pager.currentPage > 0) {
+                PictureArrow(
+                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    "Previous picture",
+                    Modifier.align(Alignment.CenterStart)
+                ) { show(pager.currentPage - 1) }
+            }
+            if (pager.currentPage < urls.lastIndex) {
+                PictureArrow(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    "Next picture",
+                    Modifier.align(Alignment.CenterEnd)
+                ) { show(pager.currentPage + 1) }
+            }
+        }
+        if (zoom.scale == 1f) {
+            Text(
+                text = "Pinch or double-tap to zoom, tap to close",
+                color = Color.White.copy(alpha = 0.7f),
+                style = MaterialTheme.typography.caption,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
+            )
+        }
+    }
+}
+
+/** Dark enough for the white signs on it to be seen on any picture. */
+private val arrowBackground = Color.Black.copy(alpha = 0.5f)
+
+@Composable
+private fun PictureArrow(icon: ImageVector, description: String, modifier: Modifier, onClick: () -> Unit) {
+    IconButton(onClick, modifier.padding(8.dp).background(arrowBackground, CircleShape)) {
+        Icon(icon, description, tint = Color.White)
+    }
+}
+
+@Composable
+private fun ZoomablePicture(url: String, zoom: PictureZoom, onZoom: (PictureZoom) -> Unit, onClose: () -> Unit) {
     val resource = asyncPainterResource(data = url)
     val pictureSize by rememberUpdatedState(resource.getOrNull()?.intrinsicSize)
+    val currentZoom by rememberUpdatedState(zoom)
+    val changeZoom by rememberUpdatedState(onZoom)
     val close by rememberUpdatedState(onClose)
-    var zoom by remember(url) { mutableStateOf(PictureZoom()) }
 
     fun update(screen: Size, change: PictureZoom.(picture: Size) -> PictureZoom) {
         val size = pictureSize?.takeIf { it.isSpecified && it.minDimension > 0f } ?: return
-        zoom = zoom.change(size.fittedInto(screen))
+        changeZoom(currentZoom.change(size.fittedInto(screen)))
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clipToBounds()
-            .background(Color.Black.copy(alpha = 0.95f))
             .semantics {
                 onClick("Close") {
                     close()
@@ -91,7 +175,7 @@ fun FullscreenPicture(url: String, onClose: () -> Unit) {
                 )
             }
             .pointerInput(url) {
-                detectTransformGestures { center, pan, factor, _ ->
+                detectZoomGestures(isZoomed = { currentZoom.scale > 1f }) { center, pan, factor ->
                     val screen = size.toSize()
                     update(screen) {
                         changedBy(factor, center - Offset(screen.width / 2, screen.height / 2), pan, it, screen)
@@ -113,14 +197,29 @@ fun FullscreenPicture(url: String, onClose: () -> Unit) {
             onFailure = { Text("Failed to load full image", color = Color.White) },
             onLoading = { CircularProgressIndicator(color = Color.White) }
         )
-
-        if (zoom.scale == 1f) {
-            Text(
-                text = "Pinch or double-tap to zoom, tap to close",
-                color = Color.White.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.caption,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
-            )
-        }
     }
+}
+
+/** Two fingers always zoom. One finger only moves a zoomed picture; otherwise its swipes are left to the pager. */
+private suspend fun PointerInputScope.detectZoomGestures(
+    isZoomed: () -> Boolean,
+    onChange: (center: Offset, pan: Offset, factor: Float) -> Unit
+) = awaitEachGesture {
+    awaitFirstDown(requireUnconsumed = false)
+    var moved = Offset.Zero
+    var isStarted = false
+    do {
+        val event = awaitPointerEvent()
+        val hasTwoFingers = event.changes.count { it.pressed } > 1
+        if (hasTwoFingers || isZoomed()) {
+            moved += event.calculatePan()
+            // A tap moves a little too.
+            isStarted = isStarted || hasTwoFingers || moved.getDistance() > viewConfiguration.touchSlop
+            if (isStarted) {
+                val center = event.calculateCentroid(useCurrent = false)
+                if (center.isSpecified) onChange(center, event.calculatePan(), event.calculateZoom())
+                event.changes.forEach { if (it.positionChanged()) it.consume() }
+            }
+        }
+    } while (event.changes.any { it.pressed })
 }
