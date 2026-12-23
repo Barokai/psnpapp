@@ -132,7 +132,7 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                             // Top Stats
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                 node.stats.forEach { stat ->
-                                    val parsedColor = try { Color(stat.colorHex.removePrefix("#").toLong(16) or 0xFF000000) } catch (e: Exception) { Color.Gray }
+                                    val parsedColor = hexColor(stat.colorHex)
                                     Column(
                                         modifier = Modifier.weight(1f).background(parsedColor).padding(vertical = 8.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
@@ -147,7 +147,7 @@ fun LazyListScope.renderGuideNodes(nodes: List<GuideNode>, onAnchorClick: (Strin
                             // Categories
                             node.categories.forEach { cat ->
                                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-                                    val parsedCatColor = try { Color(cat.colorHex.removePrefix("#").toLong(16) or 0xFF000000) } catch (e: Exception) { Color.DarkGray }
+                                    val parsedCatColor = hexColor(cat.colorHex, fallback = Color.DarkGray)
                                     Box(modifier = Modifier.background(parsedCatColor, shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
                                         Text(cat.name.uppercase(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.caption)
                                     }
@@ -208,13 +208,13 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
             if (node.spans.isNotEmpty()) {
                 val annotatedString = buildAnnotatedString {
                     for (span in node.spans) {
-                        pushStringAnnotation(tag = "URL", annotation = span.linkAnchor ?: "")
+                        pushStringAnnotation(tag = "URL", annotation = span.link ?: "")
                         withStyle(
                             style = SpanStyle(
                                 fontWeight = if (span.isBold) FontWeight.Bold else null,
                                 fontStyle = if (span.isItalic) FontStyle.Italic else null,
-                                color = if (span.linkAnchor != null) MaterialTheme.colors.primary else Color.Unspecified,
-                                textDecoration = if (span.linkAnchor != null) TextDecoration.Underline else null
+                                color = if (span.link != null) MaterialTheme.colors.primary else Color.Unspecified,
+                                textDecoration = if (span.link != null) TextDecoration.Underline else null
                             )
                         ) {
                             append(span.text)
@@ -274,7 +274,7 @@ fun StaticGuideNode(node: GuideNode, onAnchorClick: (String) -> Unit, onImageCli
             Box(
                 modifier = Modifier
                     .padding(bottom = 8.dp)
-                    .background(Color(node.colorHex.removePrefix("#").toLong(16) or 0xFF000000), shape = RoundedCornerShape(4.dp))
+                    .background(hexColor(node.colorHex), shape = RoundedCornerShape(4.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Text(text = node.text, color = Color.White, style = MaterialTheme.typography.button)
