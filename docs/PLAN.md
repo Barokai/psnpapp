@@ -5,7 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **iOS:** sign in and play videos in the app.
+1. **iOS:** try the app on a real iPhone: signing in, updating the profile and videos are built, but have not been used there yet.
 
 ## Ideas
 

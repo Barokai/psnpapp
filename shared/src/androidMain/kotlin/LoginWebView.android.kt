@@ -37,54 +37,15 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                     override fun onPageFinished(view: WebView, url: String) {
                         super.onPageFinished(view, url)
 
-                        view.evaluateJavascript(
-                            """
-                        (function() {
-                            var buttons = document.querySelectorAll('button, a, input[type="submit"], input[type="button"], div.button');
-                            var targetBtn = null;
-                            for (var i = 0; i < buttons.length; i++) {
-                                var text = (buttons[i].innerText || buttons[i].value || '').trim();
-                                if (text.toLowerCase().includes('continue as ')) {
-                                    targetBtn = buttons[i];
-                                    break;
-                                }
-                            }
-                            
-                            if (targetBtn) {
-                                targetBtn.style.transition = "all 0.3s ease";
-                                targetBtn.style.backgroundColor = "#ff9800"; // Visual indicator
-                                var countdown = 3;
-                                function updateText() {
-                                    if (countdown > 0) {
-                                        var newStr = "Auto Login in " + countdown + "...";
-                                        if (targetBtn.tagName.toLowerCase() === 'input') {
-                                            targetBtn.value = newStr;
-                                        } else {
-                                            targetBtn.innerText = newStr;
-                                        }
-                                        countdown--;
-                                        setTimeout(updateText, 1000);
-                                    } else {
-                                        targetBtn.click();
-                                    }
-                                }
-                                updateText();
-                            }
-                        })();
-                            """.trimIndent(),
-                            null
-                        )
+                        view.evaluateJavascript(CONTINUE_LOGIN_SCRIPT, null)
 
                         val cookies = CookieManager.getInstance().getCookie(url)
-                        // A cookie on /login itself proves nothing: it can be left over from an expired session,
-                        // and Cloudflare shows its check there. A successful login leads to another page.
-                        val hasLeftLogin = !url.startsWith("https://psnprofiles.com/login")
-                        if (hasLeftLogin && cookies != null && cookies.contains("psnprofiles_session")) {
+                        if (cookies != null && hasSignedIn(url, cookies)) {
                             onCookiesReceived(cookies)
                         }
                     }
                 }
-                loadUrl("https://psnprofiles.com/login")
+                loadUrl(LOGIN_URL)
             }
         }
     )
