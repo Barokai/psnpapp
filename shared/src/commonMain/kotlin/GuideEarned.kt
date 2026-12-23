@@ -25,17 +25,17 @@ fun List<GuideNode>.markEarned(earnedNames: Collection<String>): List<GuideNode>
 }
 
 /** Removes trophies marked as earned, and lists that become empty by that. */
-fun List<GuideNode>.withoutEarned(): List<GuideNode> = mapNotNull { node ->
-    when (node) {
-        is GuideNode.TrophyGroup -> if (node.isEarned) null else node.copy(details = node.details.withoutEarned())
-        is GuideNode.TableOfContents ->
-            node.items.filterNot { it.isEarned }.ifEmpty { null }?.let { node.copy(items = it) }
-        is GuideNode.RoadmapGrid ->
-            node.trophies.filterNot { it.isEarned }.ifEmpty { null }?.let { node.copy(trophies = it) }
-        is GuideNode.GuideInfoBox -> node.copy(categories = node.categories.mapNotNull { category ->
-            category.trophies.filterNot { it.isEarned }.ifEmpty { null }?.let { category.copy(trophies = it) }
-        })
-        is GuideNode.GenericBox -> node.details.withoutEarned().ifEmpty { null }?.let { node.copy(details = it) }
-        else -> node
-    }
+fun List<GuideNode>.withoutEarned(): List<GuideNode> = mapNotNull(::unearnedPart)
+
+private fun unearnedPart(node: GuideNode): GuideNode? = when (node) {
+    is GuideNode.TrophyGroup -> if (node.isEarned) null else node.copy(details = node.details.withoutEarned())
+    is GuideNode.TableOfContents ->
+        node.items.filterNot { it.isEarned }.ifEmpty { null }?.let { node.copy(items = it) }
+    is GuideNode.RoadmapGrid ->
+        node.trophies.filterNot { it.isEarned }.ifEmpty { null }?.let { node.copy(trophies = it) }
+    is GuideNode.GuideInfoBox -> node.copy(categories = node.categories.mapNotNull { category ->
+        category.trophies.filterNot { it.isEarned }.ifEmpty { null }?.let { category.copy(trophies = it) }
+    })
+    is GuideNode.GenericBox -> node.details.withoutEarned().ifEmpty { null }?.let { node.copy(details = it) }
+    else -> node
 }

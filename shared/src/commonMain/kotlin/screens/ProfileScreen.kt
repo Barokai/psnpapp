@@ -1,6 +1,7 @@
 package screens
 
 import ProfileRepository
+import components.EdgeShadow
 import components.PageErrorMessage
 import components.SystemAppearance
 import components.rememberPage
@@ -82,31 +83,38 @@ class ProfileScreen : Screen {
                 Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         // Synthesize the extracted ul.profile-bar explicitly over the Game List
-                        LazyRow(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            items(profile.barStats) { stat ->
-                                val color = when {
-                                    stat.startsWith("Plat:") -> Color(0xFFB0BEC5)
-                                    stat.startsWith("Gold:") -> Color(0xFFFFD700)
-                                    stat.startsWith("Silver:") -> Color(0xFFC0C0C0)
-                                    stat.startsWith("Bronze:") -> Color(0xFFCD7F32)
-                                    else -> Color.Transparent
-                                }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    if (color != Color.Transparent) {
-                                        Box(modifier = Modifier.size(10.dp).background(color, CircleShape))
-                                        Spacer(modifier = Modifier.width(6.dp))
+                        val barState = rememberLazyListState()
+                        Box {
+                            LazyRow(
+                                state = barState,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                items(profile.barStats) { stat ->
+                                    val color = when {
+                                        stat.startsWith("Plat:") -> Color(0xFFB0BEC5)
+                                        stat.startsWith("Gold:") -> Color(0xFFFFD700)
+                                        stat.startsWith("Silver:") -> Color(0xFFC0C0C0)
+                                        stat.startsWith("Bronze:") -> Color(0xFFCD7F32)
+                                        else -> Color.Transparent
                                     }
-                                    Text(
-                                        text = stat, 
-                                        style = MaterialTheme.typography.subtitle2,
-                                        color = if (color != Color.Transparent) Color.DarkGray else MaterialTheme.colors.primary
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (color != Color.Transparent) {
+                                            Box(modifier = Modifier.size(10.dp).background(color, CircleShape))
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                        }
+                                        Text(
+                                            text = stat, 
+                                            style = MaterialTheme.typography.subtitle2,
+                                            color = if (color != Color.Transparent) Color.DarkGray else MaterialTheme.colors.primary
+                                        )
+                                    }
                                 }
                             }
+                            if (barState.canScrollForward) EdgeShadow(toRight = true)
+                            if (barState.canScrollBackward) EdgeShadow(toRight = false)
                         }
                         Divider()
 

@@ -48,7 +48,7 @@ sealed class GuideNode {
         val isIconOnly: Boolean = false,
         val colSpan: Int = 1
     )
-    data class Table(val rows: List<List<TableCell>>, val isInvisible: Boolean) : GuideNode()
+    data class Table(val rows: List<List<TableCell>>, val isInvisible: Boolean, val joinsPrevious: Boolean = false) : GuideNode()
     data class GuideTitle(val title: String) : GuideNode()
 }
 
@@ -285,33 +285,16 @@ object GuideRepository {
         return mergeAdjacentTables(extractedNodes)
     }
 
+    /** True if nothing, not even an empty line, separates this table from the one before it. */
+    private fun Element.followsTable(): Boolean {
+        var previous = previousSibling()
+        while (previous is TextNode && previous.isBlank()) previous = previous.previousSibling()
+        return previous is Element && previous.tagName() == "table"
+    }
+
     private fun mergeAdjacentTables(nodes: List<GuideNode>): List<GuideNode> {
-        if (nodes.size < 2) return nodes
         val result = mutableListOf<GuideNode>()
         var pendingTable: GuideNode.Table? = null
-
-        fun stripEmptyColumns(table: GuideNode.Table): GuideNode.Table {
-            val rows = table.rows
-            if (rows.isEmpty()) return table
-            val colCount = rows.maxOf { it.size }
-            val emptyColIndices = mutableListOf<Int>()
-            
-            for (j in 0 until colCount) {
-                val isColEffectivelyEmpty = rows.all { row ->
-                    val cell = row.getOrNull(j)
-                    cell == null || isCellEffectivelyEmpty(cell)
-                }
-                if (isColEffectivelyEmpty) emptyColIndices.add(j)
-            }
-            
-            if (emptyColIndices.isEmpty()) return table
-            
-            val newRows = rows.map { row ->
-                row.filterIndexed { index, _ -> index !in emptyColIndices }
-            }.filter { it.isNotEmpty() }
-            
-            return table.copy(rows = newRows)
-        }
 
         for (node in nodes) {
             if (node is GuideNode.Table) {
@@ -320,34 +303,23 @@ object GuideRepository {
                 } else {
                     val pendingCols = pendingTable.rows.firstOrNull()?.size ?: 0
                     val currentCols = node.rows.firstOrNull()?.size ?: 0
-                    if (pendingCols == currentCols && pendingCols > 0) {
+                    if (node.joinsPrevious && pendingCols == currentCols && pendingCols > 0) {
                         pendingTable = pendingTable.copy(rows = pendingTable.rows + node.rows)
                     } else {
-                        result.add(stripEmptyColumns(pendingTable))
+                        result.add(pendingTable.withoutSpacers())
                         pendingTable = node
                     }
                 }
             } else {
                 if (pendingTable != null) {
-                    result.add(stripEmptyColumns(pendingTable))
+                    result.add(pendingTable.withoutSpacers())
                     pendingTable = null
                 }
                 result.add(node)
             }
         }
-        if (pendingTable != null) result.add(stripEmptyColumns(pendingTable))
+        if (pendingTable != null) result.add(pendingTable.withoutSpacers())
         return result
-    }
-
-    private fun isCellEffectivelyEmpty(cell: GuideNode.TableCell): Boolean {
-        if (cell.content.isEmpty()) return true
-        return cell.content.all { node ->
-            when (node) {
-                is GuideNode.Paragraph -> node.spans.isEmpty() || node.spans.all { it.text.isBlank() }
-                is GuideNode.Table -> node.rows.all { r -> r.all { isCellEffectivelyEmpty(it) } }
-                else -> false
-            }
-        }
     }
 
     private fun resolveUrl(url: String): String {
@@ -432,7 +404,7 @@ object GuideRepository {
                     "hr" -> flushSpans()
                     "table" -> {
                         flushSpans()
-                        val rows = mutableListOf<List<GuideNode.TableCell>>()
+                        val htmlRows = mutableListOf<List<HtmlCell>>()
                         val isInvisible = node.hasClass("invisible")
                         
                         val trElements = mutableListOf<Element>()
@@ -446,7 +418,7 @@ object GuideRepository {
                         }
                         
                         trElements.forEach { tr ->
-                            val cells = mutableListOf<GuideNode.TableCell>()
+                            val cells = mutableListOf<HtmlCell>()
                             tr.children().filter { it.tagName() in listOf("th", "td") }.forEach { cell ->
                                 val cellDetails = mutableListOf<GuideNode>()
                                 parseNestedParagraphs(cell, cellDetails, "")
@@ -454,31 +426,33 @@ object GuideRepository {
                                 val style = cell.attr("style")
                                 val widthMatch = Regex("width:\\s*([0-9.]+)?%").find(style)
                                 val widthPercent = widthMatch?.groupValues?.get(1)?.toDoubleOrNull()?.toInt()
-                                val colSpan = cell.attr("colspan").toIntOrNull() ?: 1
+                                val colSpan = (cell.attr("colspan").toIntOrNull() ?: 1).coerceIn(1, 100)
+                                val rowSpan = (cell.attr("rowspan").toIntOrNull() ?: 1).coerceIn(1, 1000)
                                 
                                 val isIconOnly = cellDetails.size == 1 && cellDetails.first() is GuideNode.ImageNode
-                                cells.add(GuideNode.TableCell(cellDetails, widthPercent, isIconOnly, colSpan))
+                                cells.add(HtmlCell(GuideNode.TableCell(cellDetails, widthPercent, isIconOnly, colSpan), rowSpan))
                             }
                             
                             // Colspan Header Extraction: If 1 cell spans multiple cols and contains a header
-                            if (cells.size == 1 && cells[0].colSpan > 1) {
-                                val hasHeader = cells[0].content.any { it is GuideNode.Paragraph && it.isHeader }
+                            if (cells.size == 1 && cells[0].cell.colSpan > 1) {
+                                val hasHeader = cells[0].cell.content.any { it is GuideNode.Paragraph && it.isHeader }
                                 if (hasHeader) {
-                                    list.addAll(cells[0].content)
+                                    list.addAll(cells[0].cell.content)
                                     return@forEach // Skip this row in the Table node
                                 }
                             }
                             
-                            if (cells.isNotEmpty()) rows.add(cells)
+                            if (cells.isNotEmpty()) htmlRows.add(cells)
                         }
+                        val rows = alignRowspans(htmlRows)
 
                         if (rows.isNotEmpty()) {
-                            val nonSpacerRows = rows.filter { r -> r.any { !isCellEffectivelyEmpty(it) } }
+                            val nonSpacerRows = rows.filter { r -> r.any { !it.isEmpty() } }
                             
                             // Advanced Header Detection: If 1 active row & only 1 active cell which is a header
                             if (nonSpacerRows.size == 1) {
                                 val activeRow = nonSpacerRows[0]
-                                val activeCells = activeRow.filter { !isCellEffectivelyEmpty(it) }
+                                val activeCells = activeRow.filter { !it.isEmpty() }
                                 
                                 if (activeCells.size == 1) {
                                     val firstContent = activeCells[0].content.firstOrNull()
@@ -492,7 +466,7 @@ object GuideRepository {
                             // If table is entirely empty/spacers, skip it
                             if (nonSpacerRows.isEmpty()) return
 
-                            list.add(GuideNode.Table(rows, isInvisible))
+                            list.add(GuideNode.Table(rows, isInvisible, joinsPrevious = node.followsTable()))
                         }
                         return
                     }

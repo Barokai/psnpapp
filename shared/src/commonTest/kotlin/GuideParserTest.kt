@@ -316,6 +316,47 @@ class GuideParserTest {
     }
 
     @Test
+    fun knowsWhichTablesBelongTogether() {
+        val nodes = parseBox(
+            """<table><tr><td>Crow</td></tr></table>
+            <table><tr><td>Day</td><td>Night</td></tr></table>
+            <div><br></div>
+            <table><tr><td>Mole</td></tr></table>
+            <hr><table><tr><td>Slug</td></tr></table>"""
+        )
+        assertEquals(listOf(false, true, false, false), nodes.map { (it as Table).joinsPrevious })
+    }
+
+    @Test
+    fun cellsNextToARowspanKeepTheirColumn() {
+        val table = parseBox(
+            """<table>
+                <tr><td rowspan="2">Day 1</td><td></td><td>Crow</td><td></td><td>Mole</td></tr>
+                <tr><td></td><td>Snail</td><td></td><td>Slug</td></tr>
+            </table>"""
+        ).single() as Table
+
+        // The spacer columns are gone, and the second row starts with a gap below "Day 1".
+        assertEquals(
+            listOf(listOf("Day 1", "Crow", "Mole"), listOf("", "Snail", "Slug")),
+            table.rows.map { row -> row.map { cell -> cell.content.joinToString("") { (it as Paragraph).text() } } }
+        )
+    }
+
+    @Test
+    fun spanningCellsShrinkWithTheSpacerColumnsTheyCover() {
+        val table = parseBox(
+            """<table>
+                <tr><td colspan="3">Animals</td></tr>
+                <tr><td>Crow</td><td></td><td>Mole</td></tr>
+                <tr><td> </td><td></td><td></td></tr>
+            </table>"""
+        ).single() as Table
+
+        assertEquals(listOf(listOf(2), listOf(1, 1)), table.rows.map { row -> row.map { it.colSpan } })
+    }
+
+    @Test
     fun skipsTablesWithoutContent() {
         val nodes = parseBox("<table><tr><td> </td><td></td></tr></table><p>After</p>")
         assertEquals("After", (nodes.single() as Paragraph).text())

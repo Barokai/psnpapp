@@ -43,7 +43,7 @@ Out of scope:
 
 1. **Branch off `main`** — use a descriptive branch name, e.g. `fix/table-rendering` or `feat/lightbox-zoom`.
 2. **Keep PRs focused** — one concern per PR.
-3. **Test on a real device or emulator** before submitting — attach a screenshot or screen recording for UI changes.
+3. **Test on a real device or emulator** before submitting — add screenshots for UI changes under `docs/features/<feature>/` and to the PR description (made-up content only, before/after for fixes, 540 px wide).
 4. **Test parser changes** in `shared/src/commonTest` with made-up HTML (never copied PSNProfiles content) and run `./gradlew :shared:testAndroidHostTest`.
 5. **Follow the existing code style** — Kotlin official style, Compose best practices.
 6. Fill in the **PR template** when opening the PR.
