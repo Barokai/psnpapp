@@ -254,7 +254,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                 }
             } else if (page.error == null) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Loading interactive interface...")
+                    Text("Loading trophies…")
                 }
             }
         }

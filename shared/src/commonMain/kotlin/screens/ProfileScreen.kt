@@ -124,7 +124,7 @@ class ProfileScreen : Screen {
                                 modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
                             )
                         }
-                        Text(profile?.psnId ?: if (page.error == null) "Loading..." else "PSNProfiles") 
+                        Text(profile?.psnId ?: "PSNProfiles") 
                     }
                 },
                 actions = {
@@ -271,7 +271,7 @@ class ProfileScreen : Screen {
                 }
             } else if (page.error == null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text("Loading native ecosystem data...")
+                    Text("Loading your games…")
                 }
             }
         }
