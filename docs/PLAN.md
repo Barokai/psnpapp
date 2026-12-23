@@ -5,7 +5,11 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **iOS:** try the app on a real iPhone: signing in, updating the profile and videos are built, but have not been used there yet.
+Nothing is decided yet; the ideas below are candidates.
+
+## Help wanted
+
+- **iOS:** try the app on a real iPhone. Signing in, updating the profile and videos are built, but the maintainer has no iPhone to test them.
 
 ## Ideas
 
