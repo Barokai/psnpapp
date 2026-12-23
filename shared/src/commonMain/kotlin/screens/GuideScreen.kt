@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.renderGuideNodes
+import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.SystemAppearance
@@ -173,9 +174,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                     }
                 }
             } else if (page.error == null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Loading guide…")
-                }
+                GuidePlaceholder()
             }
         }
         PullRefreshIndicator(

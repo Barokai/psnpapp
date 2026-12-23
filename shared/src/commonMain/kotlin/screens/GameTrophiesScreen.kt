@@ -33,6 +33,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.SystemAppearance
+import components.TrophiesPlaceholder
 import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
@@ -253,9 +254,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     }
                 }
             } else if (page.error == null) {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Loading trophies…")
-                }
+                TrophiesPlaceholder()
             }
         }
 

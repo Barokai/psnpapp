@@ -8,6 +8,7 @@ import ProfileRepository
 import components.EdgeShadow
 import components.GameFilterBar
 import components.GameSearchField
+import components.GamesPlaceholder
 import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
@@ -236,7 +237,9 @@ class ProfileScreen : Screen {
                                 }
                                 Divider(startIndent = 16.dp)
                             }
-                            if (games.hasMore) {
+                            if (games.canLoadMore && games.games.isEmpty()) {
+                                item { GamesPlaceholder("Loading games…") }
+                            } else if (games.hasMore) {
                                 item { MoreGamesFooter(games) }
                             } else if (shownGames.isEmpty()) {
                                 item {
@@ -270,9 +273,7 @@ class ProfileScreen : Screen {
                     )
                 }
             } else if (page.error == null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text("Loading your games…")
-                }
+                GamesPlaceholder()
             }
         }
     }
