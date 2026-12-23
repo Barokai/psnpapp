@@ -81,7 +81,7 @@ private fun FullscreenVideo(fullscreen: Fullscreen) {
 private fun playerPage(videoId: String): String {
     val url = "https://www.youtube-nocookie.com/embed/${Uri.encode(videoId)}?autoplay=1&playsinline=1"
     return """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head>
-        <body style="margin:0;background:#000"><iframe src="$url" allow="autoplay; encrypted-media"
+        <body style="margin:0;background:#000"><iframe src="$url" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"
         style="position:fixed;width:100%;height:100%;border:0"></iframe></body></html>"""
 }
