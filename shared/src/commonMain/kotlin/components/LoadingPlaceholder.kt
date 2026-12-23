@@ -57,7 +57,7 @@ fun GuidePlaceholder() = LoadingPlaceholder("Loading guide…") {
     }
 }
 
-/** Says what is loading above grey, pulsing [shapes] that stand where the content will be. */
+/** The logo and what is loading, above grey, pulsing [shapes] that stand where the content will be. */
 @Composable
 private fun LoadingPlaceholder(text: String, shapes: @Composable ColumnScope.() -> Unit) {
     val alpha by rememberInfiniteTransition().animateFloat(
@@ -66,7 +66,14 @@ private fun LoadingPlaceholder(text: String, shapes: @Composable ColumnScope.() 
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse)
     )
     Column(Modifier.fillMaxWidth()) {
-        Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.subtitle2)
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LoadingLogo(Modifier.size(44.dp))
+            Text(text, style = MaterialTheme.typography.subtitle1)
+        }
         Column(
             modifier = Modifier.graphicsLayer { this.alpha = alpha }
                 .clipToBounds().wrapContentHeight(Alignment.Top, unbounded = true),

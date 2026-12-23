@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same shapes are in AppLogo.kt, where they are animated. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="55"
+        android:scaleX="0.82"
+        android:scaleY="0.82"
+        android:translateY="-1">
+        <path
+            android:pathData="M35,34H26V40C26,49 31,54 39,55M73,34H82V40C82,49 77,54 69,55"
+            android:strokeColor="#FFC83D"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="5" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34,26H74V46C74,60 66,68 54,68C42,68 34,60 34,46Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,66H58V77H65.5A3.5,3.5 0 0 1 65.5,84H42.5A3.5,3.5 0 0 1 42.5,77H50Z" />
+        <path
+            android:pathData="M44,46L52,54L65,38"
+            android:strokeColor="@color/ic_launcher_background"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="6" />
+    </group>
+</vector>
