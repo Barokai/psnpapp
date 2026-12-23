@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.*
 import androidx.compose.material.IconButton
 import androidx.compose.material.icons.Icons
@@ -30,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -245,7 +245,7 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
     ) {
         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             KamelImage(
-                resource = asyncPainterResource(data = node.img),
+                resource = { asyncPainterResource(data = node.img) },
                 contentDescription = "Trophy Image",
                 modifier = Modifier.size(40.dp).clickable { onImageClick(node.img) }
             )
@@ -335,7 +335,8 @@ fun StaticGuideNode(
             if (node.spans.isNotEmpty()) {
                 val annotatedString = buildAnnotatedString {
                     for (span in node.spans) {
-                        pushStringAnnotation(tag = "URL", annotation = span.link ?: "")
+                        val link = span.link?.takeIf { it.isNotEmpty() }
+                        if (link != null) pushLink(LinkAnnotation.Clickable(link) { onAnchorClick(link) })
                         withStyle(
                             style = SpanStyle(
                                 fontWeight = if (span.isBold) FontWeight.Bold else null,
@@ -346,28 +347,21 @@ fun StaticGuideNode(
                         ) {
                             append(span.text)
                         }
-                        pop()
+                        if (link != null) pop()
                     }
                 }
-                ClickableText(
+                Text(
                     text = annotatedString,
                     style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
                         .copy(color = MaterialTheme.colors.onSurface),
-                    modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth(),
-                    onClick = { offset ->
-                        annotatedString.getStringAnnotations("URL", offset, offset).firstOrNull()?.let { annotation ->
-                            if (annotation.item.isNotEmpty()) {
-                                onAnchorClick(annotation.item)
-                            }
-                        }
-                    }
+                    modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth()
                 )
             }
         }
 
         is GuideNode.ImageNode -> {
             KamelImage(
-                resource = asyncPainterResource(data = node.url),
+                resource = { asyncPainterResource(data = node.url) },
                 contentDescription = "Guide Image",
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable { onImageClick(node.url) },
                 onFailure = { Text("Failed to load image") }
@@ -382,7 +376,7 @@ fun StaticGuideNode(
                 contentAlignment = Alignment.Center
             ) {
                 KamelImage(
-                    resource = asyncPainterResource(data = "https://img.youtube.com/vi/${node.videoId}/0.jpg"),
+                    resource = { asyncPainterResource(data = "https://img.youtube.com/vi/${node.videoId}/0.jpg") },
                     contentDescription = "YouTube Thumbnail",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop

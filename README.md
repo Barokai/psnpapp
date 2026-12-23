@@ -51,7 +51,7 @@ To run the parser tests (no device needed):
 > This keeps machine-specific paths out of version control and prevents CI failures.
 
 ### CI/CD Pipeline
-- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the parser tests, compile the iOS code and build a debug APK. Compiler warnings fail the build, except for deprecated calls.
+- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the parser tests, compile the iOS code and build a debug APK. Compiler warnings fail the build.
 - **APK Check**: The build fails if the APK asks for a new permission or is not signed with the shared debug key.
 - **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
 - **GitHub Artifacts**: Download the latest build from the "Actions" tab. They are kept for 14 days.
