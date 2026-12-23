@@ -48,6 +48,7 @@ import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import lastProfile
 import matching
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
@@ -71,7 +72,7 @@ private class ProfileModel : ScreenModel {
 
     suspend fun fetch(): Content {
         val repository = ProfileRepository()
-        val profile = repository.fetchProfileOverview()
+        val profile = repository.fetchProfileOverview().also(lastProfile::store)
         return Content(profile) { filter, number -> repository.fetchGames(profile.profileUrl, filter, number) }
     }
 }

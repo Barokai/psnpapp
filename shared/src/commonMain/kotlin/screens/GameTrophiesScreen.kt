@@ -47,6 +47,8 @@ import repository.GameRepository
 import repository.GuideRef
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
+    override val key = "game $gameHref"
+
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
     override fun Content() {
