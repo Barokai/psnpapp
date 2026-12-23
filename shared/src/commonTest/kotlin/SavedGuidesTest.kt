@@ -11,6 +11,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -104,12 +106,12 @@ class SavedGuidesTest {
 
     private val pictures = listOf("https://a.example/one.png", "https://b.example/two.png?size=a b")
     private val nodes = pictures.map { GuideNode.ImageNode(it) }
-    private val requested = mutableListOf<String>()
+    private val requested = MutableStateFlow(emptyList<String>()) // Pictures are loaded in parallel.
     private var broken = ""
     private val pictureSite = HttpClient(
         MockEngine { request ->
             val name = request.url.encodedPath.substringAfterLast("/")
-            requested += name
+            requested.update { it + name }
             respond("bytes of $name", if (name == broken) HttpStatusCode.NotFound else HttpStatusCode.OK)
         }
     )
@@ -135,9 +137,9 @@ class SavedGuidesTest {
         assertEquals(1, saved.keepPictures(farm, nodes, pictureSite) { _, _ -> })
         assertNull(picture(pictures[0]))
         broken = ""
-        requested.clear()
+        requested.value = emptyList()
         assertEquals(0, saved.keepPictures(farm, nodes, pictureSite) { _, _ -> })
-        assertEquals(listOf("one.png"), requested)
+        assertEquals(listOf("one.png"), requested.value)
     }
 
     @Test

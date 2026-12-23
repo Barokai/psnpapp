@@ -11,6 +11,6 @@ What the app can do, with screenshots of made-up games and guides. What comes ne
 | [Videos](videos/README.md) | Play inside the guide, small or on the whole screen |
 | [Pictures](pictures/README.md) | On the whole screen, with zoom and swiping |
 | [Loading screens](loading/README.md) | Says what is coming and shows where it will be |
-| [Home screen widgets](widgets/README.md) | Last played games and trophy counts, with a refresh button (Android) |
+| [Home screen widgets](widgets/README.md) | Last played games and trophy counts, updated every few hours (Android) |
 | [Dark mode](dark-mode/README.md) | Follows the phone, or is always light or dark |
 | [System bars and keyboard](system-bars/README.md) | Fills the screen without hiding anything behind bars or keyboard |

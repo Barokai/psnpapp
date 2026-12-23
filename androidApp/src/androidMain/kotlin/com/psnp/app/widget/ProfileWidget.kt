@@ -42,26 +42,27 @@ abstract class ProfileWidget(private val layout: Int) : AppWidgetProvider() {
         if (intent.action == ACTION_REFRESH) refresh(context) else super.onReceive(context, intent)
     }
 
+    /** Android calls this when a widget is added, and after a restart of the phone or an update of the app. */
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { show(context, manager, it) }
-        if (lastProfile.snapshot == null && Session.isStored) refresh(context)
+        RefreshJob.schedule(context)
+        if (lastProfile.isOld && Session.isStored) refresh(context, isAutomatic = true)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         show(context, manager, id)
 
+    override fun onDisabled(context: Context) {
+        if (!hasWidgets(context)) RefreshJob.cancel(context)
+    }
+
     /** Android keeps the app alive until the result is finished. */
-    private fun refresh(context: Context) {
-        if (!isRefreshing.compareAndSet(false, true)) return
+    private fun refresh(context: Context, isAutomatic: Boolean = false) {
         val result = goAsync()
         scope.launch {
             try {
-                showAll(context)
-                lastProfile.refresh()
-                withTimeoutOrNull(IMAGES_TIMEOUT) { GameImages.load(context, lastProfile.snapshot) }
+                refreshAll(context, isAutomatic)
             } finally {
-                isRefreshing.set(false)
-                showAll(context)
                 result.finish()
             }
         }
@@ -122,6 +123,23 @@ abstract class ProfileWidget(private val layout: Int) : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        private fun hasWidgets(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context)
+            return widgets.any { manager.getAppWidgetIds(ComponentName(context, it.javaClass)).isNotEmpty() }
+        }
+
+        internal suspend fun refreshAll(context: Context, isAutomatic: Boolean) {
+            if (!isRefreshing.compareAndSet(false, true)) return
+            try {
+                showAll(context)
+                lastProfile.refresh(isAutomatic = isAutomatic)
+                withTimeoutOrNull(IMAGES_TIMEOUT) { GameImages.load(context, lastProfile.snapshot) }
+            } finally {
+                isRefreshing.set(false)
+                showAll(context)
+            }
+        }
+
         private fun showAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             for (widget in widgets) {
@@ -132,8 +150,7 @@ abstract class ProfileWidget(private val layout: Int) : AppWidgetProvider() {
 
         /** Shows what the app has just loaded. */
         fun onProfileChanged(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            if (widgets.all { manager.getAppWidgetIds(ComponentName(context, it.javaClass)).isEmpty() }) return
+            if (!hasWidgets(context)) return
             scope.launch {
                 showAll(context)
                 withTimeoutOrNull(IMAGES_TIMEOUT) { GameImages.load(context, lastProfile.snapshot) }
