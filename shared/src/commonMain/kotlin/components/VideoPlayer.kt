@@ -15,7 +15,9 @@ expect fun VideoPlayer(videoId: String, onOpenLink: (String) -> Unit, modifier: 
 internal const val APP_ADDRESS = "https://com.psnp.app"
 
 internal fun playerPage(videoId: String): String {
-    val url = "https://www.youtube-nocookie.com/embed/${videoId.encodeURLParameter()}?autoplay=1&playsinline=1"
+    // rel=0: suggestions only from the same channel, YouTube cannot turn them off. iv_load_policy=3: no annotations.
+    val options = "autoplay=1&playsinline=1&rel=0&iv_load_policy=3"
+    val url = "https://www.youtube-nocookie.com/embed/${videoId.encodeURLParameter()}?$options"
     return """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width"></head>
         <body style="margin:0;background:#000"><iframe src="$url" allow="autoplay; encrypted-media; fullscreen" allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"
