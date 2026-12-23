@@ -5,22 +5,21 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Status bar and window insets** on Android 15 and newer.
-2. **Releases** with [release-please](https://github.com/googleapis/release-please):
+1. **Releases** with [release-please](https://github.com/googleapis/release-please):
    - A release pull request keeps the next version and `CHANGELOG.md` up to date from the Conventional Commits. Merging
      it creates the tag and the GitHub release, and a job attaches the APK (still the debug build).
    - `versionName` comes from release-please and `versionCode` rises with every release. Today every build has
      `versionCode` 1, so Android cannot tell a newer build from an older one.
    - A manual run attaches the APK to an existing release again if that job failed.
    - The setting "Allow GitHub Actions to create and approve pull requests" is already on.
-3. **Home screen widgets** (Android):
+2. **Home screen widgets** (Android):
    - The last played game, or the last few, with progress; tapping one opens it in the app.
    - Trophy counts: total, platinum, gold, silver and bronze.
    - Every widget has a refresh button and shows when it was last updated. It keeps the last data if a refresh fails, for
      example because PSNProfiles blocks the request or the session has expired.
    - To test: whether occasional updates in the background work reliably enough to offer them.
-4. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
-5. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls, then let
+3. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
+4. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls, then let
    deprecated calls fail the build too.
 
 ## Ideas
