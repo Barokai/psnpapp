@@ -46,7 +46,7 @@ object GameRepository {
             val titleNode = row.selectFirst("a.title")
             if (titleNode != null) {
                 val name = titleNode.text()
-                val desc = row.selectFirst("td")?.text()?.substringAfter(name)?.trim() ?: ""
+                val desc = titleNode.parent()?.text()?.substringAfter(name)?.trim() ?: ""
                 val definitelyEarned = row.hasClass("completed")
                 val timestamp = if (definitelyEarned) row.selectFirst(".typo-top-date nobr")?.text()?.trim() else null
 

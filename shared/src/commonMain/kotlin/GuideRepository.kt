@@ -8,7 +8,8 @@ import com.fleeksoft.ksoup.nodes.TextNode
 import io.ktor.client.HttpClient
 import NetworkClient
 
-data class TextSpan(val text: String, val isBold: Boolean = false, val isItalic: Boolean = false, val linkAnchor: String? = null)
+/** [link] is a full URL, or "#anchor" for the same page. */
+data class TextSpan(val text: String, val isBold: Boolean = false, val isItalic: Boolean = false, val link: String? = null)
 
 sealed class GuideNode {
     data class Paragraph(val spans: List<TextSpan>, val isHeader: Boolean = false) : GuideNode()
@@ -352,29 +353,38 @@ object GuideRepository {
     private fun resolveUrl(url: String): String {
         if (url.isEmpty()) return ""
         if (url.startsWith("http")) return url
+        if (url.startsWith("//")) return "https:$url"
         if (url.startsWith("/")) return "https://psnprofiles.com$url"
         // Handle saved pages or relative links (e.g. ./brotato_files/...)
         if (url.contains("_files/")) return "https://psnprofiles.com/guide/18933-brotato-trophy-guide/$url" 
         return "https://psnprofiles.com/$url"
     }
 
+    private fun resolveLink(href: String): String? = when {
+        href.isEmpty() -> null
+        href.startsWith("#") -> href
+        href.startsWith("http") -> href
+        Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(href) -> null // javascript:, mailto:
+        else -> resolveUrl(href)
+    }
+
     private fun parseNestedParagraphs(parent: Element, list: MutableList<GuideNode>, titleStrToSkip: String = "") {
         val currentSpans = mutableListOf<TextSpan>()
 
-        fun flushSpans() {
+        fun flushSpans(isHeader: Boolean = false) {
             if (currentSpans.isNotEmpty()) {
                 val fullTxt = currentSpans.joinToString("") { it.text }
                 if (fullTxt.isNotBlank()) {
-                    list.add(GuideNode.Paragraph(currentSpans.toList()))
+                    list.add(GuideNode.Paragraph(currentSpans.toList(), isHeader))
                 }
                 currentSpans.clear()
             }
         }
 
-        fun traverse(node: Node, isBoldCtx: Boolean = false, isItalicCtx: Boolean = false, linkAnchor: String? = null) {
+        fun traverse(node: Node, isBoldCtx: Boolean = false, isItalicCtx: Boolean = false, link: String? = null) {
             if (node is TextNode) {
                 val txt = node.text()
-                if (txt.isNotEmpty()) currentSpans.add(TextSpan(txt, isBoldCtx, isItalicCtx, linkAnchor))
+                if (txt.isNotEmpty()) currentSpans.add(TextSpan(txt, isBoldCtx, isItalicCtx, link))
             } else if (node is Element) {
                 val tag = node.tagName().lowercase()
 
@@ -416,9 +426,10 @@ object GuideRepository {
                         flushSpans()
                         val bold = isBoldCtx || tag == "b" || tag == "strong" || tag.startsWith("h")
                         val italic = isItalicCtx || tag == "i" || tag == "em"
-                        node.childNodes().forEach { traverse(it, bold, italic, linkAnchor) }
-                        flushSpans()
+                        node.childNodes().forEach { traverse(it, bold, italic, link) }
+                        flushSpans(isHeader = tag.startsWith("h"))
                     }
+                    "hr" -> flushSpans()
                     "table" -> {
                         flushSpans()
                         val rows = mutableListOf<List<GuideNode.TableCell>>()
@@ -472,7 +483,7 @@ object GuideRepository {
                                 if (activeCells.size == 1) {
                                     val firstContent = activeCells[0].content.firstOrNull()
                                     if (firstContent is GuideNode.Paragraph && firstContent.isHeader) {
-                                        list.add(firstContent)
+                                        list.addAll(activeCells[0].content)
                                         return
                                     }
                                 }
@@ -502,14 +513,14 @@ object GuideRepository {
                         } else {
                             val bold = isBoldCtx || node.hasClass("bold")
                             val italic = isItalicCtx || node.hasClass("italic")
-                            node.childNodes().forEach { traverse(it, bold, italic, linkAnchor) }
+                            node.childNodes().forEach { traverse(it, bold, italic, link) }
                         }
                     }
                     "img" -> {
                         if (node.hasClass("input") || node.hasClass("icon-sprite")) {
                             val altText = node.attr("alt")
                             if (altText.isNotEmpty()) {
-                                currentSpans.add(TextSpan("[$altText]", isBoldCtx, isItalicCtx, linkAnchor))
+                                currentSpans.add(TextSpan("[$altText]", isBoldCtx, isItalicCtx, link))
                             }
                             } else {
                                 flushSpans()
@@ -531,15 +542,15 @@ object GuideRepository {
                     }
                     "a" -> {
                         val href = node.attr("href")
-                        val aAnchor = if (href.contains("#")) href.substringAfterLast("#") else linkAnchor
+                        val target = resolveLink(href) ?: link
                         val bold = isBoldCtx || node.hasClass("bold")
                         val italic = isItalicCtx || node.hasClass("italic")
-                        node.childNodes().forEach { traverse(it, bold, italic, aAnchor) }
+                        node.childNodes().forEach { traverse(it, bold, italic, target) }
                     }
                     else -> {
                         val bold = isBoldCtx || tag == "b" || tag == "strong"
                         val italic = isItalicCtx || tag == "i" || tag == "em"
-                        node.childNodes().forEach { traverse(it, bold, italic) }
+                        node.childNodes().forEach { traverse(it, bold, italic, link) }
                     }
                 }
             }

@@ -189,7 +189,7 @@ class GuideParserTest {
     }
 
     @Test
-    fun keepsBoldItalicAndAnchorLinksInText() {
+    fun keepsBoldItalicAndLinksInText() {
         val paragraph = parseBox("""<p>Go <b>left</b> or <i>right</i>, see <a href="/guide/1-moon#5-seeds">Seeds</a></p>""")
             .single() as Paragraph
 
@@ -200,10 +200,64 @@ class GuideParserTest {
                 TextSpan(" or "),
                 TextSpan("right", isItalic = true),
                 TextSpan(", see "),
-                TextSpan("Seeds", linkAnchor = "5-seeds"),
+                TextSpan("Seeds", link = "https://psnprofiles.com/guide/1-moon#5-seeds"),
             ),
             paragraph.spans
         )
+    }
+
+    @Test
+    fun keepsLinksToOtherPagesAndLinksAroundStyledText() {
+        val paragraph = parseBox(
+            """<p><a href="https://video.example/@farmer">Channel</a> <a href="//cdn.example/map"><strong>Map</strong></a> <a href="#2-tips"><u>Tips</u></a></p>"""
+        ).single() as Paragraph
+
+        assertEquals(
+            listOf(
+                TextSpan("Channel", link = "https://video.example/@farmer"),
+                TextSpan(" "),
+                TextSpan("Map", isBold = true, link = "https://cdn.example/map"),
+                TextSpan(" "),
+                TextSpan("Tips", link = "#2-tips"),
+            ),
+            paragraph.spans
+        )
+    }
+
+    @Test
+    fun aHorizontalLineEndsTheParagraph() {
+        val nodes = parseBox("More enemies.<hr><strong>Elite</strong>")
+        assertEquals(listOf("More enemies.", "Elite"), nodes.map { (it as Paragraph).text() })
+    }
+
+    @Test
+    fun marksHeadings() {
+        val nodes = parseBox("<h2><span>Easy <b>mode</b></span></h2><p>Text</p>")
+        assertEquals(
+            listOf("Easy mode" to true, "Text" to false),
+            nodes.map { (it as Paragraph).text() to it.isHeader }
+        )
+    }
+
+    @Test
+    fun turnsATableUsedOnlyAsAHeadingIntoAHeading() {
+        val nodes = parseBox(
+            """<table class="invisible"><tr>
+                <td><table class="invisible"><tr><td><br></td></tr></table></td>
+                <td><h2>Strategy</h2></td>
+                <td><table class="invisible"><tr><td><br></td></tr></table></td>
+            </tr></table>"""
+        )
+        val heading = nodes.single() as Paragraph
+        assertEquals("Strategy", heading.text())
+        assertTrue(heading.isHeader)
+    }
+
+    @Test
+    fun keepsTheContentBelowAHeadingInTheSameTableCell() {
+        val nodes = parseBox("<table><tr><td></td><td><h2>Strategy</h2><p>Buy low.</p><img src=\"/a.png\"></td></tr></table>")
+        assertEquals(listOf("Strategy", "Buy low."), nodes.filterIsInstance<Paragraph>().map { it.text() })
+        assertEquals(ImageNode("https://psnprofiles.com/a.png"), nodes.last())
     }
 
     @Test

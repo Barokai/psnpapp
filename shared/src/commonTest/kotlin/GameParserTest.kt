@@ -24,11 +24,10 @@ class GameParserTest {
 
         assertEquals(
             listOf(
-                TrophyRow("Seeds", "", true, "1 Jan 2026", "https://psnprofiles.com/t/1.png", "Silver"),
-                TrophyRow("Rain", "", false, null, "https://cdn.example/2.png", "Unknown"),
+                TrophyRow("Seeds", "Buy a seed", true, "1 Jan 2026", "https://psnprofiles.com/t/1.png", "Silver"),
+                TrophyRow("Rain", "Get wet", false, null, "https://cdn.example/2.png", "Unknown"),
             ),
-            // Descriptions are left out: the parser reads them from the image cell and always gets "" (known bug).
-            page.trophies.map { it.copy(description = "") }
+            page.trophies
         )
     }
 

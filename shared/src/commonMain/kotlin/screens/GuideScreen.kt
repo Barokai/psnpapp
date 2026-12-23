@@ -23,14 +23,19 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import components.renderGuideNodes
 import components.PageErrorMessage
 import components.SystemAppearance
+import components.hexColor
 import components.rememberPage
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.launch
+import repository.GuideLink
 import repository.GuideNode
 import repository.GuideRepository
+import repository.markEarned
+import repository.resolveGuideLink
+import repository.withoutEarned
 
 class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : Screen {
     @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
@@ -54,56 +59,8 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
 
         // Native offline-ready data filtering mapped precisely to the local toggle
         val filteredNodes = remember(guideNodes, localHideEarned) {
-            fun filterNodes(nodes: List<GuideNode>): List<GuideNode> {
-                return nodes.mapNotNull { node ->
-                    when (node) {
-                        is GuideNode.TrophyGroup -> {
-                            val cleanName = node.name.split("-")[0].trim()
-                            val isEarned = earnedTrophyNames.any { cleanName.contains(it) || it.contains(cleanName) } || node.isEarned
-                            if (isEarned) null else node.copy(details = filterNodes(node.details))
-                        }
-                        is GuideNode.TableOfContents -> {
-                            val filteredItems = node.items.filter { item ->
-                                val cleanName = item.name.split("-")[0].trim()
-                                val isEarned = earnedTrophyNames.any { cleanName.contains(it) || it.contains(cleanName) } || item.isEarned
-                                !isEarned
-                            }
-                            if (filteredItems.isNotEmpty()) GuideNode.TableOfContents(filteredItems) else null
-                        }
-                        is GuideNode.RoadmapGrid -> {
-                            val filteredTrophies = node.trophies.filter { item ->
-                                val cleanName = item.name.split("-")[0].trim()
-                                val isEarned = earnedTrophyNames.any { cleanName.contains(it) || it.contains(cleanName) } || item.isEarned
-                                !isEarned
-                            }
-                            if (filteredTrophies.isNotEmpty()) GuideNode.RoadmapGrid(filteredTrophies) else null
-                        }
-                        is GuideNode.GuideInfoBox -> {
-                            val filteredCategories = node.categories.mapNotNull { cat ->
-                                val filteredTrophies = cat.trophies.filter { item ->
-                                    val cleanName = item.name.split("-")[0].trim()
-                                    val isEarned = earnedTrophyNames.any { cleanName.contains(it) || it.contains(cleanName) } || item.isEarned
-                                    !isEarned
-                                }
-                                if (filteredTrophies.isNotEmpty()) cat.copy(trophies = filteredTrophies) else null
-                            }
-                            node.copy(categories = filteredCategories)
-                        }
-                        is GuideNode.GenericBox -> {
-                            val filteredDetails = filterNodes(node.details)
-                            if (filteredDetails.isNotEmpty()) GuideNode.GenericBox(filteredDetails) else null
-                        }
-                        else -> node
-                    }
-                }
-            }
-
-            val currentNodes = guideNodes
-            if (localHideEarned && currentNodes != null) {
-                filterNodes(currentNodes)
-            } else {
-                currentNodes
-            }
+            val markedNodes = guideNodes?.markEarned(earnedTrophyNames)
+            if (localHideEarned) markedNodes?.withoutEarned() else markedNodes
         }
 
         val docTitleNode = guideNodes?.firstOrNull { it is GuideNode.GuideTitle } as? GuideNode.GuideTitle
@@ -150,13 +107,11 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         }
 
         val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-        val performScroll: (String) -> Unit = { anchor ->
-            if (anchor.startsWith("http")) {
-                uriHandler.openUri(anchor)
-            } else {
-                val targetIdx = anchorIndexMap[anchor]
-                if (targetIdx != null) {
-                    coroutineScope.launch { listState.animateScrollToItem(targetIdx) }
+        val followLink: (String) -> Unit = { link ->
+            when (val target = resolveGuideLink(link, guideUrl)) {
+                is GuideLink.Page -> uriHandler.openUri(target.url)
+                is GuideLink.Section -> anchorIndexMap[target.anchor]?.let { index ->
+                    coroutineScope.launch { listState.animateScrollToItem(index) }
                 }
             }
         }
@@ -186,12 +141,12 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                             tocNode.items.forEach { tocItem ->
                                 // Optional filter inside dropdown if we wanted to mirror the main list, 
                                 // but we already filtered `tocNode` locally so this represents the user's choice.
-                                val rColor = try { Color(tocItem.colorHex.removePrefix("#").toLong(16) or 0xFF000000) } catch(e:Exception) { Color.Gray }
+                                val rColor = hexColor(tocItem.colorHex)
                                 val txtColor = if (tocItem.isEarned) Color(0xFF4CAF50) else MaterialTheme.colors.onSurface
                                 val txtStyle = if (tocItem.isEarned) androidx.compose.ui.text.style.TextDecoration.LineThrough else androidx.compose.ui.text.style.TextDecoration.None
                                 DropdownMenuItem(onClick = { 
                                     showTocMenu = false
-                                    performScroll(tocItem.anchor)
+                                    followLink(tocItem.anchor)
                                 }) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Box(modifier = Modifier.size(8.dp).background(rColor, androidx.compose.foundation.shape.CircleShape))
@@ -231,7 +186,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                     ) {
                         renderGuideNodes(
                             nodes = filteredNodes, 
-                            onAnchorClick = { anchor -> performScroll(anchor) },
+                            onAnchorClick = followLink,
                             onImageClick = { url -> fullscreenImageUrl = url }
                         )
                     }
