@@ -21,6 +21,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Hide Earned Trophies**: Show only what is left, in the trophy list and in guides.
 - **Home Screen Widgets** (Android): Last played games with progress, and trophy counts, with a refresh button ([details](docs/features/widgets/README.md)).
 - **Dark Mode**: Follows the phone, or is always light or dark ([details](docs/features/dark-mode/README.md)).
+- **Icons in the Text**: Trophies and controller buttons show as small pictures, as on the website ([details](docs/features/guide-layout/README.md)).
 - **Fullscreen Images**: Tap an image in a guide to see it on the whole screen.
 - **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
 
