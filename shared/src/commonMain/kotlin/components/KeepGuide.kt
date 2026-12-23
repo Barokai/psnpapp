@@ -3,12 +3,14 @@ package components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.AlertDialog
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,8 +23,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import repository.GuideNode
 import repository.OpenedGuide
+import repository.pictureUrls
 import repository.savedGuides
+
+private const val MANY_PICTURES = 20
+
+/** A picture has about 200 KB, so a few are not worth a question. */
+internal fun asksBeforeLoading(pictures: Int, isMetered: Boolean) = isMetered && pictures >= MANY_PICTURES
 
 /** Whether the user keeps a guide on the device with its pictures, and how far loading them is. */
 class KeptGuide(private val url: String) {
@@ -62,13 +71,19 @@ fun rememberKeptGuide(url: String, guide: OpenedGuide?): KeptGuide {
 }
 
 @Composable
-fun KeepGuideButton(guide: KeptGuide) {
+fun KeepGuideButton(guide: KeptGuide, nodes: List<GuideNode>) {
     var showMenu by remember { mutableStateOf(false) }
+    var showQuestion by remember { mutableStateOf(false) }
+    val isMetered = rememberIsMetered()
+    val pictures = remember(nodes) { nodes.pictureUrls().size }
+    if (showQuestion) LargeDownloadQuestion(pictures, onDismiss = { showQuestion = false }, onConfirm = guide::keep)
     Box {
         if (guide.isKept) {
             IconButton(onClick = { showMenu = true }) { Icon(keptIcon, "Kept on this device") }
         } else {
-            IconButton(onClick = guide::keep) { Icon(keepIcon, "Keep on this device with pictures") }
+            IconButton(onClick = {
+                if (asksBeforeLoading(pictures, isMetered())) showQuestion = true else guide.keep()
+            }) { Icon(keepIcon, "Keep on this device with pictures") }
         }
         DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
             DropdownMenuItem(onClick = {
@@ -77,6 +92,22 @@ fun KeepGuideButton(guide: KeptGuide) {
             }) { Text("Remove from this device") }
         }
     }
+}
+
+@Composable
+private fun LargeDownloadQuestion(pictures: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Load $pictures pictures?") },
+        text = { Text("You seem to be on mobile data. Keeping this guide with its pictures can use a lot of it.") },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                onConfirm()
+            }) { Text("Load now") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
 }
 
 @Composable
