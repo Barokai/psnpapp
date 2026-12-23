@@ -20,8 +20,14 @@ urgent comes up. Finished items are removed; they are described in the [README](
      `versionCode` 1, so Android cannot tell a newer build from an older one.
    - A manual run attaches the APK to an existing release again if that job failed.
    - The setting "Allow GitHub Actions to create and approve pull requests" is already on.
-5. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
-6. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls.
+5. **Home screen widgets** (Android):
+   - The last played game, or the last few, with progress; tapping one opens it in the app.
+   - Trophy counts: total, platinum, gold, silver and bronze.
+   - Every widget has a refresh button and shows when it was last updated. It keeps the last data if a refresh fails, for
+     example because PSNProfiles blocks the request or the session has expired.
+   - To test: whether occasional updates in the background work reliably enough to offer them.
+6. **Project setup:** an overview page for `docs/features` and a checklist in the pull request template.
+7. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls.
 
 ## Ideas
 
