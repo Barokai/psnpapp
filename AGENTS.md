@@ -28,7 +28,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Don't store or redistribute PSNProfiles content in the repo. The locally saved pages (`guide.html`, `game.html`, `brotato.html` and their `*_files/`) are gitignored test fixtures: keep them out of commits.
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/scripts/check_apk.sh` lists the permissions the APK may ask for; `pr_title.yml` checks the PR title. Actions are pinned to commit SHAs.
-- CI: `.github/workflows/android_build.yml` builds on push/PR to `main`. `release.yml` runs release-please; merging its release PR publishes a release, so only do that when the maintainer asks.
+- CI: `.github/workflows/android_build.yml` builds on push/PR to `main`. Started by hand or by `release.yml`, it reports its result as the commit status `Build APK`, because GitHub does not count such runs for a pull request. `release.yml` runs release-please; merging its release PR publishes a release, so only do that when the maintainer asks.
 - Never edit the version in `gradle.properties` or `CHANGELOG.md` by hand: release-please does. `feat` raises the minor version, `fix` the patch version.
 - Colours that differ between light and dark mode are in `components/Theme.kt`; use those or `MaterialTheme.colors`, and check visible changes in both modes.
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.

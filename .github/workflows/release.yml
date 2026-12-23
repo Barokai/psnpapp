@@ -42,7 +42,7 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-      # GitHub starts no workflows for pull requests made by a workflow, but main requires this check.
+      # Checks of pull requests made by a workflow wait for an approval, but main requires this one. The build reports it.
       - name: Build the Release Pull Request
         if: steps.release.outputs.pr != ''
         env:

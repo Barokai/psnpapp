@@ -59,7 +59,7 @@ To run the parser tests (no device needed):
 - **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
 - **GitHub Artifacts**: Download the latest build from the "Actions" tab. They are kept for 14 days.
 - **Releases** with [release-please](https://github.com/googleapis/release-please): every push to `main` updates a release pull request with the next version and `CHANGELOG.md`, taken from the commit titles.
-  1. Merge that pull request to release: this creates the tag and the GitHub release, and attaches the debug APK.
+  1. Wait until its **Build APK** check is green, then merge that pull request to release: this creates the tag and the GitHub release, and attaches the debug APK.
   2. If attaching the APK failed, run the workflow **Release** in the **Actions** tab with the tag (e.g., `v1.1.0`).
 
 > **Note on committed debug keystore**: `androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are **intentionally committed**. This ensures that a locally ADB-sideloaded build and a downloaded GitHub artifact share the same signing certificate, so Android treats them as the same app and allows seamless updates between the two — no reinstall required. The credentials are the standard Android debug defaults (`android` / `androiddebugkey`) and are not production secrets.

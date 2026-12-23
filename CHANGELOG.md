@@ -1,0 +1,25 @@
+# Changelog
+
+## [1.1.0](https://github.com/Barokai/psnprofiles-app/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+
+### Features
+
+* dark mode ([#46](https://github.com/Barokai/psnprofiles-app/issues/46)) ([fabdcaa](https://github.com/Barokai/psnprofiles-app/commit/fabdcaa5840e43a1a4a8baf50c6f1b4dd2b0c49d))
+* **game:** offer all guides and open linked ones in the app ([#40](https://github.com/Barokai/psnprofiles-app/issues/40)) ([a3c653f](https://github.com/Barokai/psnprofiles-app/commit/a3c653fce49a4016da7fba38afa53eb55b0e1827))
+* **guide:** readable tables and pinned trophy titles ([#37](https://github.com/Barokai/psnprofiles-app/issues/37)) ([ed962ef](https://github.com/Barokai/psnprofiles-app/commit/ed962ef6c2db237c13da55a1f831449d9051caaf))
+* home screen widgets for games and trophy counts ([#52](https://github.com/Barokai/psnprofiles-app/issues/52)) ([3568a94](https://github.com/Barokai/psnprofiles-app/commit/3568a942dcf44c603f11dce998bbc7df7e1be742))
+* own app icon, animated on the loading screens ([#43](https://github.com/Barokai/psnprofiles-app/issues/43)) ([20e1076](https://github.com/Barokai/psnprofiles-app/commit/20e107650a4af670ce94da9670dec1907cf672d1))
+* play videos inside the guide ([#55](https://github.com/Barokai/psnprofiles-app/issues/55)) ([2b4aa53](https://github.com/Barokai/psnprofiles-app/commit/2b4aa5318c3af8b762ab6e4d0d0ee452c123c98d))
+* **profile:** load more games while scrolling ([#39](https://github.com/Barokai/psnprofiles-app/issues/39)) ([223c128](https://github.com/Barokai/psnprofiles-app/commit/223c12882112a4271657de0197474ad168b205d3))
+* search and filter games, show placeholders while loading ([#42](https://github.com/Barokai/psnprofiles-app/issues/42)) ([63cea21](https://github.com/Barokai/psnprofiles-app/commit/63cea21e0a7817d6b4093c0ab5c3d812c2a97111))
+* show trophy and button icons inside guide text ([#54](https://github.com/Barokai/psnprofiles-app/issues/54)) ([1eaf3e1](https://github.com/Barokai/psnprofiles-app/commit/1eaf3e116a66fca21c1aab12171c9b55dd99d5c5))
+
+
+### Bug Fixes
+
+* **deps:** update dependency androidx.appcompat:appcompat to v1.7.1 ([#12](https://github.com/Barokai/psnprofiles-app/issues/12)) ([bf064bf](https://github.com/Barokai/psnprofiles-app/commit/bf064bf55b1010d5351a6974e975b851c00e3937))
+* **deps:** update dependency media.kamel:kamel-image to v0.9.5 ([#17](https://github.com/Barokai/psnprofiles-app/issues/17)) ([ebfaeb0](https://github.com/Barokai/psnprofiles-app/commit/ebfaeb01d621cac2228cfd8c136805a46dafbe48))
+* handle failed page loads, expired sessions and logout ([#35](https://github.com/Barokai/psnprofiles-app/issues/35)) ([0ec645d](https://github.com/Barokai/psnprofiles-app/commit/0ec645d0bbf0b160a90ac779b9eb54da9428614c))
+* keep clear of the system bars on Android 15 and newer ([#47](https://github.com/Barokai/psnprofiles-app/issues/47)) ([e014218](https://github.com/Barokai/psnprofiles-app/commit/e0142184365b530cd82a6454d4bff6023d80a9d9))
+* **parser:** keep links, headings and trophy descriptions ([#36](https://github.com/Barokai/psnprofiles-app/issues/36)) ([8b65c6c](https://github.com/Barokai/psnprofiles-app/commit/8b65c6ceb334bff96ff9817d2f87ae306787b803))
