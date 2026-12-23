@@ -33,6 +33,7 @@ import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.delay
 import repository.GuideNode
 import repository.TextSpan
+import repository.videoPreviewUrl
 
 /** Adds a guide to a list. `anchorIndexes` relies on how many items each node takes. */
 fun LazyListScope.renderGuideNodes(
@@ -219,7 +220,7 @@ private fun GuideVideo(videoId: String, onOpenLink: (String) -> Unit) {
 private fun VideoThumbnail(videoId: String, modifier: Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
         KamelImage(
-            resource = { asyncPainterResource(data = "https://img.youtube.com/vi/$videoId/0.jpg") },
+            resource = { asyncPainterResource(data = videoPreviewUrl(videoId)) },
             contentDescription = "YouTube Thumbnail",
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop

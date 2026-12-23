@@ -3,6 +3,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -99,5 +100,80 @@ class SavedGuidesTest {
         assertEquals("Start", guides.open(farm, emptyList(), site).header())
         assertTrue(guides.guides.isEmpty())
         SystemFileSystem.delete(blocked)
+    }
+
+    private val pictures = listOf("https://a.example/one.png", "https://b.example/two.png?size=a b")
+    private val nodes = pictures.map { GuideNode.ImageNode(it) }
+    private val requested = mutableListOf<String>()
+    private var broken = ""
+    private val pictureSite = HttpClient(
+        MockEngine { request ->
+            val name = request.url.encodedPath.substringAfterLast("/")
+            requested += name
+            respond("bytes of $name", if (name == broken) HttpStatusCode.NotFound else HttpStatusCode.OK)
+        }
+    )
+
+    private fun picture(url: String) = saved.picture(url)?.decodeToString()
+
+    @Test
+    fun keepsThePicturesOfAGuide() = runTest {
+        saved.open(farm, emptyList(), site)
+        val progress = mutableListOf<Int>()
+        assertEquals(0, saved.keepPictures(farm, nodes, pictureSite) { done, _ -> progress += done })
+        assertEquals(listOf(0, 1, 2), progress)
+        assertEquals(listOf<String?>("bytes of one.png", "bytes of two.png"), pictures.map(::picture))
+        assertTrue(pictures.all { saved.hasPicture(Url(it).toString()) })
+        assertNull(picture("https://a.example/other.png"))
+        assertTrue(saved.isKept(farm))
+    }
+
+    @Test
+    fun loadsOnlyWhatIsMissing() = runTest {
+        saved.open(farm, emptyList(), site)
+        broken = "one.png"
+        assertEquals(1, saved.keepPictures(farm, nodes, pictureSite) { _, _ -> })
+        assertNull(picture(pictures[0]))
+        broken = ""
+        requested.clear()
+        assertEquals(0, saved.keepPictures(farm, nodes, pictureSite) { _, _ -> })
+        assertEquals(listOf("one.png"), requested)
+    }
+
+    @Test
+    fun neverDropsAKeptGuide() = runTest {
+        saved.open(farm, emptyList(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        for (name in listOf("a", "b", "c")) saved.open("https://psnprofiles.com/guide/$name", emptyList(), site)
+        assertEquals(listOf("Guide c", "Guide b", "Guide 1-moon-farm"), saved.guides.map { it.title })
+        saved.open(farm, emptyList(), site)
+        assertTrue(saved.isKept(farm))
+        assertEquals("bytes of one.png", picture(pictures[0]))
+    }
+
+    @Test
+    fun removesThePicturesOfAGuideThatIsNoLongerKept() = runTest {
+        saved.open(farm, emptyList(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.removePictures(farm)
+        assertNull(picture(pictures[0]))
+        assertEquals(listOf(false), saved.guides.map { it.hasPictures })
+    }
+
+    @Test
+    fun removesPicturesTheGuideNoLongerShows() = runTest {
+        saved.open(farm, emptyList(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.keepPictures(farm, nodes.take(1), pictureSite) { _, _ -> }
+        assertEquals(listOf<String?>("bytes of one.png", null), pictures.map(::picture))
+    }
+
+    @Test
+    fun turningItOffRemovesPicturesToo() = runTest {
+        saved.open(farm, emptyList(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.isEnabled = false
+        assertNull(picture(pictures[0]))
+        assertTrue(!SystemFileSystem.exists(Path("$directory-pictures")))
     }
 }

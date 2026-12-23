@@ -24,10 +24,13 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import components.FullscreenPicture
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
+import components.KeepGuideButton
+import components.KeepGuideNotice
 import components.PageErrorMessage
 import components.SavedCopyNotice
 import components.earnedText
 import components.hexColor
+import components.rememberKeptGuide
 import components.rememberPage
 import components.renderGuideNodes
 import kotlinx.coroutines.delay
@@ -62,6 +65,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val navigator = LocalNavigator.current
         val page = rememberPage { savedGuides.open(guideUrl, earnedTrophyNames) }
         val guideNodes = page.content?.nodes
+        val keptGuide = rememberKeptGuide(guideUrl, page.content)
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         var showTocMenu by remember { mutableStateOf(false) }
         val coroutineScope = rememberCoroutineScope()
@@ -129,6 +133,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                         }
                     },
                     actions = {
+                        if (guideNodes != null && savedGuides.isEnabled) KeepGuideButton(keptGuide)
                         if (tocNode != null && tocNode.items.isNotEmpty()) {
                             IconButton(onClick = { showTocMenu = !showTocMenu }) {
                                 Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Table of Contents")
@@ -170,6 +175,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
 
                 page.error?.let { PageErrorMessage(it, page::reload) }
                 page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
+                KeepGuideNotice(keptGuide)
 
                 if (filteredNodes != null) {
                     Box(modifier = Modifier.fillMaxSize()) {

@@ -13,5 +13,4 @@ Nothing is decided yet; the ideas below are candidates.
 
 ## Ideas
 
-- Keep the pictures of offline guides as well, and let people choose which guides to keep.
 - Let the widgets update by themselves now and then, if that works reliably in the background.
