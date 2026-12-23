@@ -226,12 +226,20 @@ fun LazyListScope.renderGuideNodes(
     }
 }
 
+<<<<<<< HEAD
 private val GuideNode.TrophyGroup.background
     @Composable get() = with(MaterialTheme.colors) { if (isEarned) earnedCard else card }
 private val GuideNode.TrophyGroup.border
     @Composable get() = with(MaterialTheme.colors) {
         BorderStroke(1.dp, if (isEarned) earnedCardBorder else cardBorder)
     }
+=======
+private val GuideNode.TrophyGroup.background get() = if (isEarned) Color(0xFFE8F5E9) else Color.White
+private val GuideNode.TrophyGroup.border get() = BorderStroke(
+    1.dp,
+    if (isEarned) Color(0xFFC8E6C9) else Color(0xFFEEEEEE)
+)
+>>>>>>> origin/main
 
 /** Stays pinned while the trophy's text scrolls, so it only holds what is needed to recognize the trophy. */
 @Composable
@@ -255,7 +263,11 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
                 style = MaterialTheme.typography.h6.copy(
                     textDecoration = if (node.isEarned) TextDecoration.LineThrough else null
                 ),
+<<<<<<< HEAD
                 color = if (node.isEarned) MaterialTheme.colors.earnedTitle else MaterialTheme.colors.primary,
+=======
+                color = if (node.isEarned) Color(0xFF2E7D32) else MaterialTheme.colors.primary,
+>>>>>>> origin/main
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
@@ -265,14 +277,22 @@ private fun TrophyTitle(node: GuideNode.TrophyGroup, onImageClick: (String) -> U
                         text = node.completionRate,
                         style = MaterialTheme.typography.body2,
                         fontWeight = FontWeight.Bold,
+<<<<<<< HEAD
                         color = MaterialTheme.colors.secondaryText
+=======
+                        color = Color.DarkGray
+>>>>>>> origin/main
                     )
                 }
                 if (node.rarityText.isNotEmpty()) {
                     Text(
                         text = node.rarityText.uppercase(),
                         style = MaterialTheme.typography.overline,
+<<<<<<< HEAD
                         color = MaterialTheme.colors.mutedText
+=======
+                        color = Color.Gray
+>>>>>>> origin/main
                     )
                 }
             }
@@ -351,8 +371,18 @@ fun StaticGuideNode(
                 }
                 ClickableText(
                     text = annotatedString,
+<<<<<<< HEAD
                     style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
                         .copy(color = MaterialTheme.colors.onSurface),
+=======
+                    style = if (node.isHeader) {
+                        MaterialTheme.typography.h6
+                    } else {
+                        MaterialTheme.typography.body1.copy(
+                            color = MaterialTheme.colors.onSurface
+                        )
+                    },
+>>>>>>> origin/main
                     modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth(),
                     onClick = { offset ->
                         annotatedString.getStringAnnotations("URL", offset, offset).firstOrNull()?.let { annotation ->
@@ -454,7 +484,11 @@ fun StaticGuideNode(
                                         Text(
                                             t.desc,
                                             style = MaterialTheme.typography.overline,
+<<<<<<< HEAD
                                             color = MaterialTheme.colors.mutedText,
+=======
+                                            color = Color.Gray,
+>>>>>>> origin/main
                                             maxLines = 1
                                         )
                                     }
@@ -500,7 +534,11 @@ private fun RenderTable(
     androidx.compose.material.Card(
         modifier = Modifier.fillMaxWidth().padding(top = margin * top, bottom = margin * bottom),
         elevation = 0.dp,
+<<<<<<< HEAD
         backgroundColor = if (node.isInvisible) Color.Transparent else MaterialTheme.colors.table,
+=======
+        backgroundColor = if (node.isInvisible) Color.Transparent else Color(0xFFF9F9F9),
+>>>>>>> origin/main
         shape = RoundedCornerShape(
             topStart = 4.dp * top,
             topEnd = 4.dp * top,
@@ -508,7 +546,11 @@ private fun RenderTable(
             bottomEnd =
                 4.dp * bottom
         ),
+<<<<<<< HEAD
         border = if (node.isInvisible) null else BorderStroke(1.dp, MaterialTheme.colors.cardBorder)
+=======
+        border = if (node.isInvisible) null else BorderStroke(1.dp, tableLine)
+>>>>>>> origin/main
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val available = maxWidth.value

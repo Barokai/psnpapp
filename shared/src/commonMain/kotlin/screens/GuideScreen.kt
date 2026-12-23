@@ -25,7 +25,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+<<<<<<< HEAD
 import components.AppBarStatusBar
+=======
+>>>>>>> origin/main
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
@@ -61,7 +64,11 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         val coroutineScope = rememberCoroutineScope()
         var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
 
+<<<<<<< HEAD
         AppBarStatusBar()
+=======
+        SystemAppearance(MaterialTheme.colors.primary)
+>>>>>>> origin/main
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
@@ -127,8 +134,18 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                             ) {
                                 tocNode.items.forEach { tocItem ->
                                     val rColor = hexColor(tocItem.colorHex)
+<<<<<<< HEAD
                                     val txtColor =
                                         with(MaterialTheme.colors) { if (tocItem.isEarned) earnedText else onSurface }
+=======
+                                    val txtColor = if (tocItem.isEarned) {
+                                        Color(
+                                            0xFF4CAF50
+                                        )
+                                    } else {
+                                        MaterialTheme.colors.onSurface
+                                    }
+>>>>>>> origin/main
                                     val txtStyle = if (tocItem.isEarned) TextDecoration.LineThrough else null
                                     DropdownMenuItem(onClick = {
                                         showTocMenu = false
@@ -183,7 +200,11 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                                 Icon(
                                     Icons.Default.KeyboardArrowUp,
                                     contentDescription = "Scroll to top",
+<<<<<<< HEAD
                                     tint = MaterialTheme.colors.onPrimary
+=======
+                                    tint = Color.White
+>>>>>>> origin/main
                                 )
                             }
                         }

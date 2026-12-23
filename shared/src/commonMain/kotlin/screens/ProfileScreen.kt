@@ -35,7 +35,10 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+<<<<<<< HEAD
 import components.AppBarStatusBar
+=======
+>>>>>>> origin/main
 import components.EdgeShadow
 import components.GameFilterBar
 import components.GameSearchField
@@ -44,7 +47,11 @@ import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
+<<<<<<< HEAD
 import components.secondaryText
+=======
+import components.SystemAppearance
+>>>>>>> origin/main
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.flow.first
@@ -194,7 +201,11 @@ class ProfileScreen : Screen {
                                             color = if (color !=
                                                 Color.Transparent
                                             ) {
+<<<<<<< HEAD
                                                 MaterialTheme.colors.secondaryText
+=======
+                                                Color.DarkGray
+>>>>>>> origin/main
                                             } else {
                                                 MaterialTheme.colors.primary
                                             }
