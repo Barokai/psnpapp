@@ -282,6 +282,26 @@ class GuideParserTest {
     }
 
     @Test
+    fun recognizesIconsOfTheSiteWithoutTheirClass() {
+        val icon = """<img alt="Silver" src="/lib/img/icons/buttons/silver.png" class="fr-fic fr-dii">"""
+        val picture = """<img alt="map.png" src="https://i.psnprofiles.com/guides/1/map.png" class="fr-fic fr-dii">"""
+        val nodes = parseBox("<p>Unlock $icon Seeds first.</p>$picture")
+        assertEquals(
+            listOf(
+                GuideNode.Paragraph(
+                    listOf(
+                        TextSpan("Unlock "),
+                        TextSpan("Silver", iconUrl = "https://psnprofiles.com/lib/img/icons/buttons/silver.png"),
+                        TextSpan(" Seeds first.")
+                    )
+                ),
+                GuideNode.ImageNode("https://i.psnprofiles.com/guides/1/map.png")
+            ),
+            nodes
+        )
+    }
+
+    @Test
     fun keepsIconsInsideOfTheText() {
         val paragraph = parseBox(
             """<p>Press <img class="input" alt="R1" src="/r1.svg"> for
