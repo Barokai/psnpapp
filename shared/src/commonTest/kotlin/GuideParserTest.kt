@@ -282,11 +282,21 @@ class GuideParserTest {
     }
 
     @Test
-    fun showsControllerButtonsAsText() {
+    fun keepsIconsInsideOfTheText() {
         val paragraph = parseBox(
-            """<p>Press <img class="input" alt="R1" src="/r1.png"> now</p>"""
+            """<p>Press <img class="input" alt="R1" src="/r1.svg"> for
+            <a href="#5-seeds"><img class="input" alt="Trophy" src="/gold.png"></a><img class="input" src="/x.svg"></p>"""
         ).single() as Paragraph
-        assertEquals("Press [R1] now", paragraph.text())
+        assertEquals(
+            listOf(
+                TextSpan("Press "),
+                TextSpan("R1", iconUrl = "https://psnprofiles.com/r1.svg"),
+                TextSpan(" for "),
+                TextSpan("Gold", link = "#5-seeds", iconUrl = "https://psnprofiles.com/gold.png"),
+                TextSpan("Icon", iconUrl = "https://psnprofiles.com/x.svg")
+            ),
+            paragraph.spans
+        )
     }
 
     @Test

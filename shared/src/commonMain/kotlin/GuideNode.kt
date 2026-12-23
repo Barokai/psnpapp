@@ -1,11 +1,15 @@
 package repository
 
-/** [link] is a full URL, or "#anchor" for the same page. */
+/**
+ * [link] is a full URL, or "#anchor" for the same page. With an [iconUrl] it is a small picture in the text, such as a
+ * button of the controller, and [text] is its name.
+ */
 data class TextSpan(
     val text: String,
     val isBold: Boolean = false,
     val isItalic: Boolean = false,
-    val link: String? = null
+    val link: String? = null,
+    val iconUrl: String? = null
 )
 
 sealed class GuideNode {
