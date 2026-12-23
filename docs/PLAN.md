@@ -5,16 +5,11 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Home screen widgets** (Android):
-   - The last played game, or the last few, with progress; tapping one opens it in the app.
-   - Trophy counts: total, platinum, gold, silver and bronze.
-   - Every widget has a refresh button and shows when it was last updated. It keeps the last data if a refresh fails, for
-     example because PSNProfiles blocks the request or the session has expired.
-   - To test: whether occasional updates in the background work reliably enough to offer them.
-2. **Clean-up:** split the guide parser and renderer into smaller files and remove dead code.
+1. **Clean-up:** split the guide parser and renderer into smaller files and remove dead code.
 
 ## Ideas
 
+- Let the widgets update by themselves now and then, if that works reliably in the background.
 - Remember the place in a guide.
 - Keep opened guides on the device for reading offline.
 - Sign in on iOS.

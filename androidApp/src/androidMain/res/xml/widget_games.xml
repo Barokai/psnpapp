@@ -2,6 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_games_description"
     android:initialLayout="@layout/widget_games"
+    android:previewImage="@drawable/widget_games_preview"
     android:minWidth="250dp"
     android:minHeight="180dp"
     android:minResizeWidth="250dp"

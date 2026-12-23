@@ -4,7 +4,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 
 ## Layout
 - `shared/`: KMP module (`commonMain`, `androidMain`, `iosMain`): parsing (`GuideRepository`), networking (Ktor), screens (Voyager) and the `NativeHtmlRenderer` HTML-to-Compose table/text engine. Most changes go here.
-- `androidApp/`: Android entry point, resources, `debug.keystore`.
+- `androidApp/`: Android entry point, home screen widgets (`widget/`, plain `RemoteViews`; their data comes from `LastProfile` in `shared/`), resources, `debug.keystore`.
 - `iosApp/`: Xcode project (only `project.pbxproj` is tracked).
 - Versions live in `gradle/libs.versions.toml` and updated by Renovate (monthly, grouped).
 

@@ -8,5 +8,6 @@ What the app can do, with screenshots of made-up games and guides. What comes ne
 | [Game page and guides](game-page/README.md) | The trophies of a game, all its guides, and guides linked inside guides |
 | [Guide layout](guide-layout/README.md) | Readable tables and pinned trophy titles on a phone |
 | [Loading screens](loading/README.md) | Says what is coming and shows where it will be |
+| [Home screen widgets](widgets/README.md) | Last played games and trophy counts, with a refresh button (Android) |
 | [Dark mode](dark-mode/README.md) | Follows the phone, or is always light or dark |
 | [System bars and keyboard](system-bars/README.md) | Fills the screen without hiding anything behind bars or keyboard |

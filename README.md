@@ -19,6 +19,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Native Table Rendering**: Tables follow the column widths of the guide without breaking words apart; tables that are too wide scroll sideways ([details](docs/features/guide-layout/README.md)).
 - **Pinned Trophy Titles**: The title of a trophy stays visible, in green if earned, while you scroll through its text.
 - **Hide Earned Trophies**: Show only what is left, in the trophy list and in guides.
+- **Home Screen Widgets** (Android): Last played games with progress, and trophy counts, with a refresh button ([details](docs/features/widgets/README.md)).
 - **Dark Mode**: Follows the phone, or is always light or dark ([details](docs/features/dark-mode/README.md)).
 - **Fullscreen Images**: Tap an image in a guide to see it on the whole screen.
 - **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
