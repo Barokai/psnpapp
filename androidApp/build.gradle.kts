@@ -8,6 +8,11 @@ plugins {
 
 val appVersionName = (findProperty("app.versionName") as? String) ?: "1.0.0"
 
+// 1.2.3 becomes 10203, so that every release is newer than the one before.
+val appVersionCode = appVersionName.split(".").map { it.toInt() }.let { (major, minor, patch) ->
+    major * 10_000 + minor * 100 + patch
+}
+
 base {
     // Results in PSNP-v<version>-debug.apk
     archivesName.set("PSNP-v$appVersionName")
@@ -25,7 +30,7 @@ android {
         applicationId = "com.psnp.app"
         minSdk = (findProperty("android.minSdk") as String).toInt()
         targetSdk = (findProperty("android.targetSdk") as String).toInt()
-        versionCode = (findProperty("app.versionCode") as? String)?.toInt() ?: 1
+        versionCode = appVersionCode
         versionName = appVersionName
     }
     signingConfigs {
