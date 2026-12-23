@@ -13,7 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
@@ -74,7 +74,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     title = { Text(gameTitle) },
                     navigationIcon = {
                         IconButton(onClick = { navigator?.pop() }) {
-                            Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
                 )
@@ -114,7 +114,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                         if (info.coverImageUrl != null) {
                                             Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
                                                 KamelImage(
-                                                    resource = asyncPainterResource(data = info.coverImageUrl),
+                                                    resource = { asyncPainterResource(data = info.coverImageUrl) },
                                                     contentDescription = "Game Cover",
                                                     modifier = Modifier.fillMaxWidth(),
                                                     contentScale = ContentScale.FillWidth
@@ -231,7 +231,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                         ) {
                                             if (info.avatarUrl != null) {
                                                 KamelImage(
-                                                    resource = asyncPainterResource(data = info.avatarUrl),
+                                                    resource = { asyncPainterResource(data = info.avatarUrl) },
                                                     contentDescription = "Avatar",
                                                     modifier = Modifier.size(50.dp).clip(CircleShape)
                                                 )
@@ -309,7 +309,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                             ) {
                                 if (trophy.imageUrl != null && trophy.imageUrl.startsWith("http")) {
                                     KamelImage(
-                                        resource = asyncPainterResource(data = trophy.imageUrl),
+                                        resource = { asyncPainterResource(data = trophy.imageUrl) },
                                         contentDescription = "Trophy Image",
                                         modifier = Modifier.size(50.dp).padding(end = 12.dp)
                                     )

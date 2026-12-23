@@ -17,7 +17,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - `./gradlew installDebug`: install on a device/emulator.
 - `./gradlew clean` / `cleanup.sh`: clean build output and IDE state (the script deletes `.idea`, `.gradle`, `build`, iOS Pods).
 - CI runs all of the tasks above except `installDebug` and `clean`; run them before pushing. There are no UI tests.
-- Compiler warnings fail the build, except deprecated calls. Lint does not cover `shared/`, so this is its static analysis.
+- Compiler warnings fail the build, deprecated calls included. Lint does not cover `shared/`, so this is its static analysis.
 - Requires JDK 17.
 
 ## Rules and gotchas

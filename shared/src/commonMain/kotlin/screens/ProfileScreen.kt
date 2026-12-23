@@ -120,7 +120,7 @@ class ProfileScreen : Screen {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (profile?.avatarUrl != null) {
                                 KamelImage(
-                                    resource = asyncPainterResource(data = profile.avatarUrl),
+                                    resource = { asyncPainterResource(data = profile.avatarUrl) },
                                     contentDescription = "Avatar",
                                     modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
                                 )
@@ -220,7 +220,7 @@ class ProfileScreen : Screen {
                                     // Safe Image Load preventing Ktor Malformed Exceptions
                                     if (game.imageUrl.startsWith("http")) {
                                         KamelImage(
-                                            resource = asyncPainterResource(data = game.imageUrl),
+                                            resource = { asyncPainterResource(data = game.imageUrl) },
                                             contentDescription = "Game Image",
                                             modifier = Modifier.size(60.dp).padding(end = 16.dp)
                                         )

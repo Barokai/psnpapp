@@ -9,9 +9,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
@@ -110,13 +110,13 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                     },
                     navigationIcon = {
                         IconButton(onClick = { navigator?.pop() }) {
-                            Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     },
                     actions = {
                         if (tocNode != null && tocNode.items.isNotEmpty()) {
                             IconButton(onClick = { showTocMenu = !showTocMenu }) {
-                                Icon(Icons.Default.List, contentDescription = "Table of Contents")
+                                Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Table of Contents")
                             }
                             DropdownMenu(
                                 expanded = showTocMenu,
@@ -196,7 +196,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
             )
 
             // Fullscreen Image Overlay (Lightbox)
-            if (fullscreenImageUrl != null) {
+            fullscreenImageUrl?.let { imageUrl ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -205,7 +205,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                     contentAlignment = Alignment.Center
                 ) {
                     KamelImage(
-                        resource = asyncPainterResource(data = fullscreenImageUrl!!),
+                        resource = { asyncPainterResource(data = imageUrl) },
                         contentDescription = "Fullscreen View",
                         modifier = Modifier.fillMaxSize().padding(16.dp),
                         contentScale = ContentScale.Fit,

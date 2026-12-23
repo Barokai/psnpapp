@@ -11,8 +11,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
    - Every widget has a refresh button and shows when it was last updated. It keeps the last data if a refresh fails, for
      example because PSNProfiles blocks the request or the session has expired.
    - To test: whether occasional updates in the background work reliably enough to offer them.
-2. **Clean-up:** split the guide parser and renderer, remove dead code and replace deprecated calls, then let
-   deprecated calls fail the build too.
+2. **Clean-up:** split the guide parser and renderer into smaller files and remove dead code.
 
 ## Ideas
 
