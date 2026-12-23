@@ -46,6 +46,7 @@ import components.OnBack
 import components.PageErrorMessage
 import components.PageState
 import components.SavedGuideList
+import components.guidesIcon
 import components.secondaryText
 import components.userMessage
 import io.kamel.image.KamelImage
@@ -55,6 +56,7 @@ import kotlinx.coroutines.launch
 import lastProfile
 import matching
 import repository.PageError
+import repository.savedGuides
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
 private class ProfileModel : ScreenModel {
@@ -168,6 +170,11 @@ class ProfileScreen : Screen {
                     if (profile != null) {
                         IconButton(onClick = { show(model.filter, "") }) {
                             Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
+                        }
+                    }
+                    if (savedGuides.isEnabled) {
+                        IconButton(onClick = { navigator?.push(SavedGuidesScreen()) }) {
+                            Icon(guidesIcon, contentDescription = "Guides on this device")
                         }
                     }
                     IconButton(onClick = model::update, enabled = model.updateStatus == null) {
