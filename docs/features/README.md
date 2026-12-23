@@ -9,7 +9,7 @@ What the app can do, with screenshots of made-up games and guides. What comes ne
 | [Guide layout](guide-layout/README.md) | Readable tables, pinned trophy titles and icons inside the text |
 | [Offline guides](offline-guides/README.md) | The last 5 guides can be read without a connection, chosen ones with pictures |
 | [Videos](videos/README.md) | Play inside the guide, small or on the whole screen |
-| [Pictures](pictures/README.md) | On the whole screen, with zoom |
+| [Pictures](pictures/README.md) | On the whole screen, with zoom and swiping |
 | [Loading screens](loading/README.md) | Says what is coming and shows where it will be |
 | [Home screen widgets](widgets/README.md) | Last played games and trophy counts, with a refresh button (Android) |
 | [Dark mode](dark-mode/README.md) | Follows the phone, or is always light or dark |

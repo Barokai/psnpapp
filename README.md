@@ -26,7 +26,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Offline Guides**: The text of the last 5 guides stays on the device for reading without a connection, and guides you choose stay with all pictures ([details](docs/features/offline-guides/README.md)).
 - **Icons in the Text**: Trophies and controller buttons show as small pictures, as on the website ([details](docs/features/guide-layout/README.md)).
 - **Videos in the Guide**: YouTube videos play where they are, also on the whole screen ([details](docs/features/videos/README.md)).
-- **Fullscreen Images**: Tap an image in a guide to see it on the whole screen; pinch or double-tap to zoom ([details](docs/features/pictures/README.md)).
+- **Fullscreen Images**: Tap an image in a guide to see it on the whole screen; swipe for the next one of the section, pinch or double-tap to zoom ([details](docs/features/pictures/README.md)).
 - **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
 
 ---
