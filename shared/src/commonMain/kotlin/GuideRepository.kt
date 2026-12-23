@@ -1,15 +1,20 @@
 package repository
 
+import NetworkClient
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
 import com.fleeksoft.ksoup.nodes.TextNode
 import io.ktor.client.HttpClient
-import NetworkClient
 
 /** [link] is a full URL, or "#anchor" for the same page. */
-data class TextSpan(val text: String, val isBold: Boolean = false, val isItalic: Boolean = false, val link: String? = null)
+data class TextSpan(
+    val text: String,
+    val isBold: Boolean = false,
+    val isItalic: Boolean = false,
+    val link: String? = null
+)
 
 sealed class GuideNode {
     data class Paragraph(val spans: List<TextSpan>, val isHeader: Boolean = false) : GuideNode()
@@ -21,7 +26,8 @@ sealed class GuideNode {
     data class StatTag(val top: String, val bottom: String, val colorHex: String)
     data class CategoryTrophy(val name: String, val anchor: String, val rarity: String, val isEarned: Boolean)
     data class CategoryGroup(val name: String, val colorHex: String, val trophies: List<CategoryTrophy>)
-    data class GuideInfoBox(val stats: List<StatTag>, val categories: List<CategoryGroup>, val anchorId: String) : GuideNode()
+    data class GuideInfoBox(val stats: List<StatTag>, val categories: List<CategoryGroup>, val anchorId: String) :
+        GuideNode()
 
     data class GenericBox(val details: List<GuideNode>) : GuideNode()
 
@@ -37,10 +43,22 @@ sealed class GuideNode {
         val details: List<GuideNode>
     ) : GuideNode()
 
-    data class TocItem(val name: String, val anchor: String, val rarity: String, val isEarned: Boolean, val colorHex: String)
+    data class TocItem(
+        val name: String,
+        val anchor: String,
+        val rarity: String,
+        val isEarned: Boolean,
+        val colorHex: String
+    )
     data class TableOfContents(val items: List<TocItem>) : GuideNode()
 
-    data class RoadmapTrophy(val name: String, val desc: String, val rarityLabel: String, val anchor: String, val isEarned: Boolean)
+    data class RoadmapTrophy(
+        val name: String,
+        val desc: String,
+        val rarityLabel: String,
+        val anchor: String,
+        val isEarned: Boolean
+    )
     data class RoadmapGrid(val trophies: List<RoadmapTrophy>) : GuideNode()
     data class TableCell(
         val content: List<GuideNode>,
@@ -48,7 +66,8 @@ sealed class GuideNode {
         val isIconOnly: Boolean = false,
         val colSpan: Int = 1
     )
-    data class Table(val rows: List<List<TableCell>>, val isInvisible: Boolean, val joinsPrevious: Boolean = false) : GuideNode()
+    data class Table(val rows: List<List<TableCell>>, val isInvisible: Boolean, val joinsPrevious: Boolean = false) :
+        GuideNode()
     data class GuideTitle(val title: String) : GuideNode()
     data class LinkedGuide(val title: String, val description: String, val url: String) : GuideNode()
 }
@@ -140,55 +159,60 @@ object GuideRepository {
                 val rarityText = dataRow.selectFirst(".typo-bottom nobr, .typo-bottom")?.text()?.trim() ?: ""
 
                 // Rarity label from img alt attribute in the gradient-separator cell
-                val rarityImg = dataRow.selectFirst("img[alt=Platinum], img[alt=Gold], img[alt=Silver], img[alt=Bronze]")
+                val rarityImg = dataRow.selectFirst(
+                    "img[alt=Platinum], img[alt=Gold], img[alt=Silver], img[alt=Bronze]"
+                )
                 val rarityLabel = rarityImg?.attr("alt") ?: "Bronze"
 
                 // Parse remaining content (guide text, images, videos) as detail nodes
-                // Scoping fix: search ONLY within this box or immediate siblings after the zebra table if they aren't another box
-                zebraTable.remove() 
+                // Only from this box, not from its siblings, which can be other boxes
+                zebraTable.remove()
                 val details = mutableListOf<GuideNode>()
-                parseNestedParagraphs(box, details, "") // Use the 'box' instead of 'innerDiv' to avoid duplicating section text
-                
+                // 'box' instead of 'innerDiv' avoids duplicating section text
+                parseNestedParagraphs(box, details, "")
+
                 // If there's content after the box but before the next section-holder, we might need it too.
                 // But for now, scoping to the box is much safer than the whole section.
-                
-                extractedNodes.add(GuideNode.TrophyGroup(
-                    name = trophyName,
-                    description = trophyDesc,
-                    img = trophyImg,
-                    rarity = rarityLabel,
-                    completionRate = completionRate,
-                    rarityText = rarityText,
-                    isEarned = isEarned,
-                    anchorId = sectionAnchor,  // matches ToC link e.g. "5-i-watched-the-intro"
-                    details = details
-                ))
+
+                extractedNodes.add(
+                    GuideNode.TrophyGroup(
+                        name = trophyName,
+                        description = trophyDesc,
+                        img = trophyImg,
+                        rarity = rarityLabel,
+                        completionRate = completionRate,
+                        rarityText = rarityText,
+                        isEarned = isEarned,
+                        anchorId = sectionAnchor, // matches ToC link e.g. "5-i-watched-the-intro"
+                        details = details
+                    )
+                )
                 activeTrophyDetails = details
             }
 
             // Roadmap box: div.box.roadmap containing roadmapStep divs
             val roadmapBox = innerDiv?.selectFirst("div.box.roadmap")
             if (roadmapBox != null) {
-                // Parse everything inside the roadmap box cohesively. 
+                // Parse everything inside the roadmap box cohesively.
                 // This preserves natural order of text and trophy grids,
                 // and correctly captures intro text that isn't in a "step" div.
                 val roadmapDetails = mutableListOf<GuideNode>()
-                
-                // Identify if it has steps or is flat. 
+
+                // Identify if it has steps or is flat.
                 // We use :not(#roadmapSteps) to avoid picking up the parent container which would cause double-parsing.
                 val steps = roadmapBox.select("div[id^=roadmapStep]:not(#roadmapSteps)")
                 if (steps.isNotEmpty()) {
                     for (step in steps) {
                         val stepId = step.id()
                         val frView = step.selectFirst(".fr-view, .step-original")
-                        
+
                         // Stage header extraction (e.g. Stage 1)
                         val stageH1 = frView?.selectFirst("h1") ?: step.selectFirst("h1")
                         if (stageH1 != null) {
                             roadmapDetails.add(GuideNode.SectionHeader(stageH1.text().trim(), stepId))
                             stageH1.remove() // Don't parse it twice
                         }
-                        
+
                         // Parse step content (text + grids)
                         parseNestedParagraphs(step, roadmapDetails, "")
                     }
@@ -228,8 +252,11 @@ object GuideRepository {
                         val style = catTag.attr("style")
                         if (style.contains("background-color:")) {
                             catColor = style.substringAfter("background-color:").substringBefore(";").trim()
-                        } else if (catTag.hasClass("Status")) catColor = "#d78413"
-                        else if (catTag.hasClass("Collectable")) catColor = "#a34544"
+                        } else if (catTag.hasClass("Status")) {
+                            catColor = "#d78413"
+                        } else if (catTag.hasClass("Collectable")) {
+                            catColor = "#a34544"
+                        }
                         val trophies = mutableListOf<GuideNode.CategoryTrophy>()
                         tr.select("a.icon-sprite").forEach { aNode ->
                             val tName = aNode.text().trim()
@@ -250,8 +277,10 @@ object GuideRepository {
                                     "Silver" -> "#C0C0C0"
                                     else -> "#CD7F32"
                                 }
-                                // Category list items are usually inside a <nobr> or just straight <a>. It might be inside a parent that has 'earned'.
-                                val isEarned = aNode.parent()?.hasClass("earned") == true || aNode.parent()?.parent()?.hasClass("earned") == true
+                                // Items are a plain <a> or an <a> inside a <nobr>; a parent may be marked as earned.
+                                val parent = aNode.parent()
+                                val isEarned = parent?.hasClass("earned") == true ||
+                                    parent?.parent()?.hasClass("earned") == true
                                 trophies.add(GuideNode.CategoryTrophy(tName, anchor, rarity, isEarned))
                             }
                         }
@@ -266,9 +295,9 @@ object GuideRepository {
             val allCandidates = innerDiv?.select("div.box:not(.section-holder):not(.roadmap)") ?: emptyList()
             val textBoxes = allCandidates.filter { box ->
                 box.selectFirst("span.tag .typo-top") == null &&
-                box.parents().none { it.hasClass("box") && it in allCandidates }
+                    box.parents().none { it.hasClass("box") && it in allCandidates }
             }
-            
+
             for (box in textBoxes) {
                 val details = mutableListOf<GuideNode>()
                 parseNestedParagraphs(box, details, "")
@@ -329,15 +358,20 @@ object GuideRepository {
         if (url.startsWith("//")) return "https:$url"
         if (url.startsWith("/")) return "https://psnprofiles.com$url"
         // Handle saved pages or relative links (e.g. ./brotato_files/...)
-        if (url.contains("_files/")) return "https://psnprofiles.com/guide/18933-brotato-trophy-guide/$url" 
+        if (url.contains("_files/")) return "https://psnprofiles.com/guide/18933-brotato-trophy-guide/$url"
         return "https://psnprofiles.com/$url"
     }
 
     private fun resolveLink(href: String): String? = when {
         href.isEmpty() -> null
+
         href.startsWith("#") -> href
+
         href.startsWith("http") -> href
-        Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(href) -> null // javascript:, mailto:
+
+        Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(href) -> null
+
+        // javascript:, mailto:
         else -> resolveUrl(href)
     }
 
@@ -413,38 +447,46 @@ object GuideRepository {
                         node.childNodes().forEach { traverse(it, bold, italic, link) }
                         flushSpans(isHeader = tag.startsWith("h"))
                     }
+
                     "hr" -> flushSpans()
+
                     "table" -> {
                         flushSpans()
                         val htmlRows = mutableListOf<List<HtmlCell>>()
                         val isInvisible = node.hasClass("invisible")
-                        
+
                         val trElements = mutableListOf<Element>()
                         node.children().forEach { child ->
-                            if (child.tagName() == "tr") trElements.add(child)
-                            else if (child.tagName() in listOf("thead", "tbody", "tfoot")) {
+                            if (child.tagName() == "tr") {
+                                trElements.add(child)
+                            } else if (child.tagName() in listOf("thead", "tbody", "tfoot")) {
                                 child.children().forEach { subChild ->
                                     if (subChild.tagName() == "tr") trElements.add(subChild)
                                 }
                             }
                         }
-                        
+
                         trElements.forEach { tr ->
                             val cells = mutableListOf<HtmlCell>()
                             tr.children().filter { it.tagName() in listOf("th", "td") }.forEach { cell ->
                                 val cellDetails = mutableListOf<GuideNode>()
                                 parseNestedParagraphs(cell, cellDetails, "")
-                                
+
                                 val style = cell.attr("style")
                                 val widthMatch = Regex("width:\\s*([0-9.]+)?%").find(style)
                                 val widthPercent = widthMatch?.groupValues?.get(1)?.toDoubleOrNull()?.toInt()
                                 val colSpan = (cell.attr("colspan").toIntOrNull() ?: 1).coerceIn(1, 100)
                                 val rowSpan = (cell.attr("rowspan").toIntOrNull() ?: 1).coerceIn(1, 1000)
-                                
+
                                 val isIconOnly = cellDetails.size == 1 && cellDetails.first() is GuideNode.ImageNode
-                                cells.add(HtmlCell(GuideNode.TableCell(cellDetails, widthPercent, isIconOnly, colSpan), rowSpan))
+                                cells.add(
+                                    HtmlCell(
+                                        GuideNode.TableCell(cellDetails, widthPercent, isIconOnly, colSpan),
+                                        rowSpan
+                                    )
+                                )
                             }
-                            
+
                             // Colspan Header Extraction: If 1 cell spans multiple cols and contains a header
                             if (cells.size == 1 && cells[0].cell.colSpan > 1) {
                                 val hasHeader = cells[0].cell.content.any { it is GuideNode.Paragraph && it.isHeader }
@@ -453,19 +495,19 @@ object GuideRepository {
                                     return@forEach // Skip this row in the Table node
                                 }
                             }
-                            
+
                             if (cells.isNotEmpty()) htmlRows.add(cells)
                         }
                         val rows = alignRowspans(htmlRows)
 
                         if (rows.isNotEmpty()) {
                             val nonSpacerRows = rows.filter { r -> r.any { !it.isEmpty() } }
-                            
+
                             // Advanced Header Detection: If 1 active row & only 1 active cell which is a header
                             if (nonSpacerRows.size == 1) {
                                 val activeRow = nonSpacerRows[0]
                                 val activeCells = activeRow.filter { !it.isEmpty() }
-                                
+
                                 if (activeCells.size == 1) {
                                     val firstContent = activeCells[0].content.firstOrNull()
                                     if (firstContent is GuideNode.Paragraph && firstContent.isHeader) {
@@ -474,7 +516,7 @@ object GuideRepository {
                                     }
                                 }
                             }
-                            
+
                             // If table is entirely empty/spacers, skip it
                             if (nonSpacerRows.isEmpty()) return
 
@@ -482,6 +524,7 @@ object GuideRepository {
                         }
                         return
                     }
+
                     "span" -> {
                         if (node.hasClass("tag")) {
                             flushSpans()
@@ -490,9 +533,12 @@ object GuideRepository {
                             val style = node.attr("style")
                             if (style.contains("background-color:")) {
                                 tagColor = style.substringAfter("background-color:").substringBefore(";").trim()
-                            } else if (node.hasClass("Status")) tagColor = "#d78413"
-                            else if (node.hasClass("Collectable")) tagColor = "#a34544"
-                            
+                            } else if (node.hasClass("Status")) {
+                                tagColor = "#d78413"
+                            } else if (node.hasClass("Collectable")) {
+                                tagColor = "#a34544"
+                            }
+
                             if (tagText.isNotEmpty()) {
                                 list.add(GuideNode.TagNode(tagText, tagColor))
                             }
@@ -502,23 +548,25 @@ object GuideRepository {
                             node.childNodes().forEach { traverse(it, bold, italic, link) }
                         }
                     }
+
                     "img" -> {
                         if (node.hasClass("input") || node.hasClass("icon-sprite")) {
                             val altText = node.attr("alt")
                             if (altText.isNotEmpty()) {
                                 currentSpans.add(TextSpan("[$altText]", isBoldCtx, isItalicCtx, link))
                             }
-                            } else {
-                                flushSpans()
-                                var src = node.attr("src")
-                                src = resolveUrl(src)
-                                if (src.contains("youtube.com/vi/")) {
-                                    list.add(GuideNode.YouTubeNode(src.substringAfter("vi/").substringBefore("/")))
-                                } else if (!node.hasClass("trophy") && src.isNotEmpty()) {
-                                    list.add(GuideNode.ImageNode(src))
-                                }
+                        } else {
+                            flushSpans()
+                            var src = node.attr("src")
+                            src = resolveUrl(src)
+                            if (src.contains("youtube.com/vi/")) {
+                                list.add(GuideNode.YouTubeNode(src.substringAfter("vi/").substringBefore("/")))
+                            } else if (!node.hasClass("trophy") && src.isNotEmpty()) {
+                                list.add(GuideNode.ImageNode(src))
                             }
+                        }
                     }
+
                     "iframe" -> {
                         flushSpans()
                         val src = node.attr("src")
@@ -526,6 +574,7 @@ object GuideRepository {
                             list.add(GuideNode.YouTubeNode(src.substringAfterLast("/").substringBefore("?")))
                         }
                     }
+
                     "a" -> {
                         val href = node.attr("href")
                         val target = resolveLink(href) ?: link
@@ -533,6 +582,7 @@ object GuideRepository {
                         val italic = isItalicCtx || node.hasClass("italic")
                         node.childNodes().forEach { traverse(it, bold, italic, target) }
                     }
+
                     else -> {
                         val bold = isBoldCtx || tag == "b" || tag == "strong"
                         val italic = isItalicCtx || tag == "i" || tag == "em"
@@ -545,12 +595,12 @@ object GuideRepository {
         parent.childNodes().forEach { child ->
             val element = child as? Element
             val isBoxHeader = element != null && (element.hasClass("title") || element.tagName() in listOf("h3", "h4"))
-            if (!isBoxHeader || element?.text() != titleStrToSkip) {
+            if (!isBoxHeader || element.text() != titleStrToSkip) {
                 traverse(child)
             }
         }
         flushSpans()
-        
+
         // Final pass to merge tables in this detail level
         val originalDetails = list.toList()
         list.clear()

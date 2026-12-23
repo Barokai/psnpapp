@@ -8,10 +8,10 @@ import repository.PageError
 import repository.loadPage
 
 data class GameListRow(
-    val title: String, 
-    val platform: String, 
-    val progress: String, 
-    val lastPlayed: String, 
+    val title: String,
+    val platform: String,
+    val progress: String,
+    val lastPlayed: String,
     val gameIdUrl: String,
     val imageUrl: String,
     val earnedTrophies: String,
@@ -22,8 +22,8 @@ data class GameListRow(
 data class GamesPage(val games: List<GameListRow>, val hasMore: Boolean)
 
 data class ProfileOverview(
-    val psnId: String, 
-    val level: String, 
+    val psnId: String,
+    val level: String,
     val profileUrl: String,
     val games: GamesPage,
     val barStats: List<String>,
@@ -62,15 +62,24 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
         val barStatsNodes = doc2.select("ul.profile-bar li")
         val parsedStats = mutableListOf<String>()
         for (stat in barStatsNodes) {
-             val txt = stat.text().trim()
-             if (stat.hasClass("platinum") && txt.isNotEmpty()) parsedStats.add("Plat: $txt")
-             else if (stat.hasClass("gold") && txt.isNotEmpty()) parsedStats.add("Gold: $txt")
-             else if (stat.hasClass("silver") && txt.isNotEmpty()) parsedStats.add("Silver: $txt")
-             else if (stat.hasClass("bronze") && txt.isNotEmpty()) parsedStats.add("Bronze: $txt")
-             else if (stat.hasClass("total") && txt.isNotEmpty()) parsedStats.add("Total: $txt")
-             else if (stat.hasClass("level") && txt.isNotEmpty()) parsedStats.add("Level: $txt")
-             else if (stat.hasClass("plus")) parsedStats.add("PS+") 
-             else if (txt.isNotEmpty()) parsedStats.add(txt)
+            val txt = stat.text().trim()
+            if (stat.hasClass("platinum") && txt.isNotEmpty()) {
+                parsedStats.add("Plat: $txt")
+            } else if (stat.hasClass("gold") && txt.isNotEmpty()) {
+                parsedStats.add("Gold: $txt")
+            } else if (stat.hasClass("silver") && txt.isNotEmpty()) {
+                parsedStats.add("Silver: $txt")
+            } else if (stat.hasClass("bronze") && txt.isNotEmpty()) {
+                parsedStats.add("Bronze: $txt")
+            } else if (stat.hasClass("total") && txt.isNotEmpty()) {
+                parsedStats.add("Total: $txt")
+            } else if (stat.hasClass("level") && txt.isNotEmpty()) {
+                parsedStats.add("Level: $txt")
+            } else if (stat.hasClass("plus")) {
+                parsedStats.add("PS+")
+            } else if (txt.isNotEmpty()) {
+                parsedStats.add(txt)
+            }
         }
 
         return ProfileOverview(
@@ -100,7 +109,7 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
         val games = mutableListOf<GameListRow>()
         var hasMore = false
         val tableRows = doc.select("table.zebra tr")
-        
+
         for (row in tableRows) {
             val titleNode = row.selectFirst("a.title")
             if (titleNode != null) {
@@ -109,15 +118,15 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
                     hasMore = true
                     continue
                 }
-                
+
                 val href = titleNode.attr("href") // e.g. /trophies/1234-game
                 val platforms = row.select("span.platform").joinToString(" ") { it.text() }
                 val progress = row.selectFirst("div.progress-bar span")?.text() ?: "0%"
                 val lastPlayed = row.select("td.typo-bottom").last()?.text()?.trim() ?: ""
-                
+
                 var imageUrl = row.selectFirst("picture.game img, img")?.attr("src") ?: ""
                 if (imageUrl.startsWith("/")) imageUrl = "https://psnprofiles.com$imageUrl"
-                
+
                 var earnedTrophies = ""
                 var totalTrophies = ""
                 val smallInfoNode = row.selectFirst(".small-info")
@@ -128,17 +137,19 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
                         totalTrophies = bTags[1].text().trim()
                     }
                 }
-                
-                games.add(GameListRow(
-                    title = title, 
-                    platform = platforms, 
-                    progress = progress, 
-                    lastPlayed = lastPlayed, 
-                    gameIdUrl = href,
-                    imageUrl = imageUrl,
-                    earnedTrophies = earnedTrophies,
-                    totalTrophies = totalTrophies
-                ))
+
+                games.add(
+                    GameListRow(
+                        title = title,
+                        platform = platforms,
+                        progress = progress,
+                        lastPlayed = lastPlayed,
+                        gameIdUrl = href,
+                        imageUrl = imageUrl,
+                        earnedTrophies = earnedTrophies,
+                        totalTrophies = totalTrophies
+                    )
+                )
             }
         }
         return GamesPage(games, hasMore)

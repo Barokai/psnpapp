@@ -46,6 +46,7 @@ Out of scope:
 2. **Keep PRs focused** — one concern per PR.
 3. **Test on a real device or emulator** before submitting — add screenshots for UI changes under `docs/features/<feature>/` and to the PR description (made-up content only, before/after for fixes, 540 px wide).
 4. **Test parser changes** in `shared/src/commonTest` with made-up HTML (never copied PSNProfiles content) and run `./gradlew :shared:testAndroidHostTest`.
+   Format the code with `./gradlew spotlessApply` and run `./gradlew :androidApp:lintDebug`; CI checks both.
 5. **Follow the existing code style** — Kotlin official style, Compose best practices.
 6. Fill in the **PR template** when opening the PR.
 

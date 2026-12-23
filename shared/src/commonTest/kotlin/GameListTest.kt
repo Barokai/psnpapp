@@ -1,8 +1,6 @@
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
-import kotlinx.coroutines.test.runTest
-import repository.PageError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -10,6 +8,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import repository.PageError
 
 /** Loading more games while scrolling. All HTML here is made up. */
 class GameListTest {
@@ -20,7 +20,8 @@ class GameListTest {
 
     private val moreRow = """<tr><td><a class=\"title\" href=\"#\">Load more games</a></td></tr>"""
     private fun json(rows: String) = """{"success":true,"html":"$rows"}"""
-    private fun row(name: String) = """<tr><td><a class=\"title\" href=\"/trophies/$name/farmer_1\">$name</a></td></tr>\n"""
+    private fun row(name: String) =
+        """<tr><td><a class=\"title\" href=\"/trophies/$name/farmer_1\">$name</a></td></tr>\n"""
 
     @Test
     fun readsAFurtherPage() {
@@ -44,11 +45,13 @@ class GameListTest {
 
     @Test
     fun asksForThePageOfThatProfile() = runTest {
-        val client = HttpClient(MockEngine { request ->
-            assertEquals("/farmer_1", request.url.encodedPath)
-            assertEquals("1", request.url.parameters["ajax"])
-            respond(json(row("game-on-page-${request.url.parameters["page"]}")))
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                assertEquals("/farmer_1", request.url.encodedPath)
+                assertEquals("1", request.url.parameters["ajax"])
+                respond(json(row("game-on-page-${request.url.parameters["page"]}")))
+            }
+        )
         val page = ProfileRepository(client).fetchGames("/farmer_1", GameFilter(), 3)
         assertEquals(listOf("game-on-page-3"), page.games.map { it.title })
     }

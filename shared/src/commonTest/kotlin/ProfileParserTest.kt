@@ -39,9 +39,14 @@ class ProfileParserTest {
         assertEquals(
             listOf(
                 GameListRow(
-                    title = "Moon Farm", platform = "PS4 PS5", progress = "25%", lastPlayed = "2 days ago",
-                    gameIdUrl = "/trophies/1-moon-farm/farmer_1", imageUrl = "https://psnprofiles.com/g/1.png",
-                    earnedTrophies = "5", totalTrophies = "20"
+                    title = "Moon Farm",
+                    platform = "PS4 PS5",
+                    progress = "25%",
+                    lastPlayed = "2 days ago",
+                    gameIdUrl = "/trophies/1-moon-farm/farmer_1",
+                    imageUrl = "https://psnprofiles.com/g/1.png",
+                    earnedTrophies = "5",
+                    totalTrophies = "20"
                 )
             ),
             profile.games.games

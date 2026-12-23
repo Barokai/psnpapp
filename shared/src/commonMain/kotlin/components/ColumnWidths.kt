@@ -61,7 +61,9 @@ private fun shareWidth(weights: List<Float>, mins: List<Float>, available: Float
     val fixed = mutableSetOf<Int>()
     while (true) {
         val free = weights.indices - fixed
-        val unit = (available - fixed.sumOf { mins[it].toDouble() }.toFloat()) / free.sumOf { weights[it].toDouble() }.toFloat()
+        val unit =
+            (available - fixed.sumOf { mins[it].toDouble() }.toFloat()) /
+                free.sumOf { weights[it].toDouble() }.toFloat()
         val tooNarrow = free.filter { weights[it] * unit < mins[it] }
         if (tooNarrow.isEmpty()) return weights.indices.map { if (it in fixed) mins[it] else weights[it] * unit }
         fixed += tooNarrow
