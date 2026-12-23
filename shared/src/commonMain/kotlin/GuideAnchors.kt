@@ -26,7 +26,27 @@ fun List<GuideNode>.anchorIndexes(): Map<String, Int> {
     var index = 0
     for (node in this) {
         addAll(node, index)
-        index += if (node is GuideNode.TrophyGroup) 2 + node.details.size else 1
+        index += node.listItems
     }
     return indexes
 }
+
+/** Where the guide explains the trophy with this [name], or null if it does not. */
+fun List<GuideNode>.trophyIndex(name: String): Int? {
+    fun isMeant(other: String) = other.trim().equals(name.trim(), ignoreCase = true)
+    var index = 0
+    for (node in this) {
+        if (node is GuideNode.TrophyGroup && isMeant(node.name)) return index
+        index += node.listItems
+    }
+    val anchor = firstNotNullOfOrNull { node ->
+        when (node) {
+            is GuideNode.TableOfContents -> node.items.firstOrNull { isMeant(it.name) }?.anchor
+            is GuideNode.RoadmapGrid -> node.trophies.firstOrNull { isMeant(it.name) }?.anchor
+            else -> null
+        }
+    }
+    return anchor?.let { anchorIndexes()[it.substringAfterLast("#")] }
+}
+
+private val GuideNode.listItems get() = if (this is GuideNode.TrophyGroup) 2 + details.size else 1

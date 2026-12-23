@@ -5,11 +5,10 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **From a trophy to its guide:** tapping a trophy of a game opens the guide at that trophy.
-2. **Search inside a guide:** find a word and jump from one match to the next.
-3. **Links open in the app:** links to guides on PSNProfiles, from the browser or a chat, can open here.
-4. **Storage:** see how much space each kept guide takes, and remove guides from the list.
-5. **Games without a connection:** show the games loaded last instead of only the guides.
+1. **Search inside a guide:** find a word and jump from one match to the next.
+2. **Links open in the app:** links to guides on PSNProfiles, from the browser or a chat, can open here.
+3. **Storage:** see how much space each kept guide takes, and remove guides from the list.
+4. **Games without a connection:** show the games loaded last instead of only the guides.
 
 ## Help wanted
 

@@ -57,8 +57,9 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         val page = rememberPage { GameRepository.fetchGame(gameHref) }
         val trophies = page.content?.trophies
         val guides = page.content?.guides.orEmpty()
-        val openGuide = { guide: GuideRef ->
-            navigator?.push(GuideScreen(guide.url, trophies.orEmpty().filter { it.earned }.map { it.name }))
+        val openGuide = { guide: GuideRef, trophyName: String? ->
+            val earned = trophies.orEmpty().filter { it.earned }.map { it.name }
+            navigator?.push(GuideScreen(guide.url, earned, trophyName))
         }
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         val listState = rememberLazyListState()
@@ -90,7 +91,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                 if (filteredTrophies != null) {
                     guides.firstOrNull()?.let { guide ->
                         Button(
-                            onClick = { openGuide(guide) },
+                            onClick = { openGuide(guide, null) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                         ) {
                             if (guides.size == 1) Text("View Trophy Guide") else GuideTitle(guide)
@@ -100,7 +101,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     LazyColumn(modifier = Modifier.weight(1f), state = listState) {
                         items(guides.drop(1)) { guide ->
                             OutlinedButton(
-                                onClick = { openGuide(guide) },
+                                onClick = { openGuide(guide, null) },
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                             ) {
                                 GuideTitle(guide)
@@ -308,7 +309,11 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
 
                         items(filteredTrophies) { trophy ->
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable(enabled = guides.isNotEmpty(), onClickLabel = "Open in the guide") {
+                                        openGuide(guides.first(), trophy.name)
+                                    }
+                                    .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (trophy.imageUrl != null && trophy.imageUrl.startsWith("http")) {
