@@ -76,7 +76,7 @@ The screenshots show made-up games and guides. More are in the [feature overview
 
 ## 🏛 Architecture
 
-- **shared**: Contains the core parsing logic (`GuideRepository`, `GameRepository`, `ProfileRepository`), networking, and the `NativeHtmlRenderer` component.
+- **shared**: Contains the core parsing logic (`GuideRepository`, `GameRepository`, `ProfileRepository`), networking, and the components that draw a guide (`components/Guide*.kt`).
 - **androidApp**: Android-specific entry point and UI hosting.
 - **compose**: Built with Jetpack Compose (Multiplatform) for a truly native feel.
 

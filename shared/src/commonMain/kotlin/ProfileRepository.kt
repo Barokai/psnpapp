@@ -23,7 +23,6 @@ data class GamesPage(val games: List<GameListRow>, val hasMore: Boolean)
 
 data class ProfileOverview(
     val psnId: String,
-    val level: String,
     val profileUrl: String,
     val games: GamesPage,
     val barStats: List<String>,
@@ -84,7 +83,6 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
 
         return ProfileOverview(
             psnId = user.username,
-            level = "1",
             profileUrl = user.profileUrl,
             games = parseGames(doc2),
             barStats = parsedStats,
