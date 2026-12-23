@@ -1,13 +1,18 @@
 package screens
 
+import GameFilter
 import GameList
+import GamesPage
 import ProfileOverview
 import ProfileRepository
 import components.EdgeShadow
+import components.GameFilterBar
+import components.GameSearchField
 import components.LoadPage
 import components.PageErrorMessage
 import components.PageState
 import components.SystemAppearance
+import matching
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.animation.*
@@ -22,8 +27,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
@@ -33,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -44,17 +50,27 @@ import io.kamel.image.asyncPainterResource
 
 /** Keeps the loaded games while a game or guide is open, so coming back lands at the same place. */
 private class ProfileModel : ScreenModel {
-    class Content(val profile: ProfileOverview, val games: GameList)
+    class Content(val profile: ProfileOverview, private val fetch: suspend (GameFilter, Int) -> GamesPage) {
+        /** Lists stay loaded until the profile is loaded again: the site blocks apps that ask too often. */
+        private val lists = mutableMapOf(GameFilter() to GameList(profile.games) { fetch(GameFilter(), it) })
+
+        fun games(filter: GameFilter): GameList = lists.getOrPut(filter) { GameList { fetch(filter, it) } }
+    }
 
     val page = PageState<Content>()
 
     /** The site may have new trophies: load again when the screen is back. */
     var isOutdated = false
 
+    var filter by mutableStateOf(GameFilter())
+
+    /** What the search field holds, or null while it is closed. */
+    var searchText by mutableStateOf<String?>(null)
+
     suspend fun fetch(): Content {
         val repository = ProfileRepository()
         val profile = repository.fetchProfileOverview()
-        return Content(profile, GameList(profile.games) { repository.fetchMoreGames(profile.profileUrl, it) })
+        return Content(profile) { filter, number -> repository.fetchGames(profile.profileUrl, filter, number) }
     }
 }
 
@@ -79,7 +95,12 @@ class ProfileScreen : Screen {
             }
         }
         val coroutineScope = rememberCoroutineScope()
-        val uriHandler = LocalUriHandler.current
+        val show = { filter: GameFilter, searchText: String? ->
+            model.filter = filter
+            model.searchText = searchText
+            coroutineScope.launch { listState.scrollToItem(0) }
+            Unit
+        }
 
         SystemAppearance(MaterialTheme.colors.primary)
 
@@ -90,8 +111,10 @@ class ProfileScreen : Screen {
 
         Column(Modifier.fillMaxWidth()) {
             TopAppBar(
-                title = { 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                title = {
+                    val searchText = model.searchText
+                    if (searchText != null) GameSearchField(searchText) { show(model.filter, it) }
+                    else Row(verticalAlignment = Alignment.CenterVertically) {
                         if (profile?.avatarUrl != null) {
                             KamelImage(
                                 resource = asyncPainterResource(data = profile.avatarUrl),
@@ -103,6 +126,17 @@ class ProfileScreen : Screen {
                     }
                 },
                 actions = {
+                    if (model.searchText != null) {
+                        IconButton(onClick = { show(model.filter, null) }) {
+                            Icon(imageVector = Icons.Default.Close, contentDescription = "Close search")
+                        }
+                        return@TopAppBar
+                    }
+                    if (profile != null) {
+                        IconButton(onClick = { show(model.filter, "") }) {
+                            Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
+                        }
+                    }
                     IconButton(onClick = {
                         model.isOutdated = true
                         navigator?.push(UpdateProfileScreen())
@@ -117,9 +151,11 @@ class ProfileScreen : Screen {
 
             page.error?.let { PageErrorMessage(it, page::reload) }
 
-            val games = page.content?.games
+            val games = page.content?.games(model.filter)
             if (profile != null && games != null) {
-                LoadMoreGames(games, listState)
+                val search = model.searchText.orEmpty()
+                val shownGames = remember(games.games, search) { games.games.matching(search) }
+                LoadMoreGames(games, listState, loadAll = search.isNotBlank())
                 Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         // Synthesize the extracted ul.profile-bar explicitly over the Game List
@@ -157,13 +193,15 @@ class ProfileScreen : Screen {
                             if (barState.canScrollBackward) EdgeShadow(toRight = false)
                         }
                         Divider()
+                        GameFilterBar(model.filter) { show(it, model.searchText) }
+                        Divider()
 
                         LazyColumn(
                             modifier = Modifier.weight(1f),
                             state = listState,
                             contentPadding = PaddingValues(bottom = 88.dp) // room for the scroll-to-top button
                         ) {
-                            items(games.games) { game ->
+                            items(shownGames) { game ->
                         Row(modifier = Modifier.fillMaxWidth().clickable { 
                             navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
                         }.padding(16.dp)) {
@@ -196,7 +234,13 @@ class ProfileScreen : Screen {
                                 }
                                 Divider(startIndent = 16.dp)
                             }
-                            if (games.hasMore) item { MoreGamesFooter(games) }
+                            if (games.hasMore) {
+                                item { MoreGamesFooter(games) }
+                            } else if (shownGames.isEmpty()) {
+                                item {
+                                    NoGamesFound(onShowAll = { show(GameFilter(), null) })
+                                }
+                            }
                         }
                     }
 
@@ -232,18 +276,20 @@ class ProfileScreen : Screen {
     }
 }
 
-/** Loads the next page of [games] whenever the end of the list comes near. */
+/** Loads the next page of [games] whenever the end of the list comes near, or one after the other to search them all. */
 @Composable
-private fun LoadMoreGames(games: GameList, listState: LazyListState) {
-    LaunchedEffect(games) {
+private fun LoadMoreGames(games: GameList, listState: LazyListState, loadAll: Boolean) {
+    LaunchedEffect(games, loadAll) {
         while (true) {
             snapshotFlow {
                 val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                games.canLoadMore && lastVisible != null && lastVisible >= games.games.size - LOAD_AHEAD
+                val isNearEnd = lastVisible != null && lastVisible >= games.games.size - LOAD_AHEAD
+                games.canLoadMore && (loadAll || isNearEnd)
             }.first { it }
             games.loadNext()
-            val footerIsVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == games.games.size
-            if (games.error != null && footerIsVisible) listState.animateScrollToItem(games.games.size)
+            val footer = listState.layoutInfo.totalItemsCount - 1
+            val footerIsVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == footer
+            if (games.error != null && footerIsVisible) listState.animateScrollToItem(footer)
         }
     }
 }
@@ -257,5 +303,17 @@ private fun MoreGamesFooter(games: GameList) {
         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         }
+    }
+}
+
+@Composable
+private fun NoGamesFound(onShowAll: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("No games found.")
+        OutlinedButton(onClick = onShowAll) { Text("Show all games") }
     }
 }
