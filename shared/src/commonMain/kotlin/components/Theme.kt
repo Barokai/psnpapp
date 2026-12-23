@@ -1,8 +1,18 @@
 package components
 
 import AppSettings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.AppBarDefaults
 import androidx.compose.material.Colors
 import androidx.compose.material.LocalElevationOverlay
@@ -29,15 +39,23 @@ fun AppTheme(content: @Composable () -> Unit) {
         ThemeChoice.DARK -> true
     }
     MaterialTheme(if (isDark) darkColors() else lightColors(background = Color(0xFFFAFAFA))) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colors.background, content = content)
+        SystemAppearance(isDark)
+        Surface(color = MaterialTheme.colors.background) {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxWidth().background(appBarColor()).windowInsetsTopHeight(WindowInsets.safeDrawing))
+                // Keeps clear of the navigation bar, the keyboard and, in landscape, the camera.
+                val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                Box(Modifier.weight(1f).windowInsetsPadding(edges)) { content() }
+            }
+        }
     }
 }
 
-/** Gives the status bar the colour of the app bar below it. */
+/** The colour the app bar really has: in dark mode it is lighter than the surface. */
 @Composable
-fun AppBarStatusBar() {
+private fun appBarColor(): Color {
     val color = MaterialTheme.colors.primarySurface
-    SystemAppearance(LocalElevationOverlay.current?.apply(color, AppBarDefaults.TopAppBarElevation) ?: color)
+    return LocalElevationOverlay.current?.apply(color, AppBarDefaults.TopAppBarElevation) ?: color
 }
 
 private fun Colors.pick(light: Long, dark: Long) = Color(if (isLight) light else dark)

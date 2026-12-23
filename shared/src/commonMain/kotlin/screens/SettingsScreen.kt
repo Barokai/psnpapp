@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import components.AppBarStatusBar
 import components.ThemeChoice
 
 class SettingsScreen : Screen {
@@ -39,8 +38,6 @@ class SettingsScreen : Screen {
     override fun Content() {
         val navigator = LocalNavigator.current
         var hideEarnedTrophies by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
-
-        AppBarStatusBar()
 
         Column(Modifier.fillMaxWidth()) {
             TopAppBar(
