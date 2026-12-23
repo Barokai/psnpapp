@@ -22,13 +22,18 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                         super.onPageStarted(view, url, favicon)
-                        view.setBackgroundColor(android.graphics.Color.parseColor("#1a1a1a"))
                         if (url.trimEnd('/') == "https://psnprofiles.com" || url == "https://psnprofiles.com/") {
                             // After success, it redirects to the front page
                             view.visibility = android.view.View.INVISIBLE
                         }
                     }
                 
+                    override fun onPageCommitVisible(view: WebView, url: String) {
+                        super.onPageCommitVisible(view, url)
+                        // Pages without a background of their own (Cloudflare's check) expect white, like in a browser.
+                        view.setBackgroundColor(android.graphics.Color.WHITE)
+                    }
+
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
                     
