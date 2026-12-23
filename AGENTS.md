@@ -28,6 +28,11 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Keep it iOS-compatible: shared code goes in `commonMain` with `expect/actual` in `androidMain`/`iosMain`.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.
 
+## Emulator
+- This project uses the AVD `psnp_emu`. Every project has its own, named after the app (CapiNote: `capinote_emu`); never install, tap or type in another project's emulator, and never stop it.
+- Several emulators can run at once, so find the right one with `adb -s <serial> emu avd name` and pass `-s <serial>` to every `adb` command. `./gradlew installDebug` installs on all connected devices: set `ANDROID_SERIAL` first.
+- If `psnp_emu` is not running, start it instead of using one that is. If it shows another app, someone else is using it: stop and ask.
+
 ## Screenshots
 Visible changes get screenshots in the PR and in `docs/features/<feature>/` with a short `README.md` (user's point of view, relative image links):
 - Made-up guide content only: no PSNProfiles content, no real profile. Before/after for fixes, 540 px wide, lowercase names with hyphens.
