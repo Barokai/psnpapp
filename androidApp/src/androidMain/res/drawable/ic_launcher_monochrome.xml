@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For themed icons, which use one colour: the cup is an outline so that the check mark stays visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="55"
+        android:scaleX="0.82"
+        android:scaleY="0.82"
+        android:translateY="-1">
+        <path
+            android:pathData="M35,34H26V40C26,49 31,54 39,55M73,34H82V40C82,49 77,54 69,55"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="5" />
+        <path
+            android:pathData="M36.5,28.5H71.5V46C71.5,58.5 64.5,65.5 54,65.5C43.5,65.5 36.5,58.5 36.5,46Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="5" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,66H58V77H65.5A3.5,3.5 0 0 1 65.5,84H42.5A3.5,3.5 0 0 1 42.5,77H50Z" />
+        <path
+            android:pathData="M44,46L52,54L65,38"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="5" />
+    </group>
+</vector>
