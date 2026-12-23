@@ -2,7 +2,6 @@ package screens
 
 import AppSettings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,12 +17,11 @@ import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.FullscreenPicture
 import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
@@ -32,8 +30,6 @@ import components.earnedText
 import components.hexColor
 import components.rememberPage
 import components.renderGuideNodes
-import io.kamel.image.KamelImage
-import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
@@ -215,33 +211,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                 modifier = Modifier.align(Alignment.TopCenter)
             )
 
-            // Fullscreen Image Overlay (Lightbox)
-            fullscreenImageUrl?.let { imageUrl ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.95f))
-                        .clickable { fullscreenImageUrl = null },
-                    contentAlignment = Alignment.Center
-                ) {
-                    KamelImage(
-                        resource = { asyncPainterResource(data = imageUrl) },
-                        contentDescription = "Fullscreen View",
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
-                        contentScale = ContentScale.Fit,
-                        onFailure = { Text("Failed to load full image", color = Color.White) },
-                        onLoading = { CircularProgressIndicator(color = Color.White) }
-                    )
-
-                    // Close indicator hint
-                    Text(
-                        text = "Tap to close",
-                        color = Color.White.copy(alpha = 0.5f),
-                        style = MaterialTheme.typography.overline,
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
-                    )
-                }
-            }
+            fullscreenImageUrl?.let { FullscreenPicture(it, onClose = { fullscreenImageUrl = null }) }
         }
     }
 }
