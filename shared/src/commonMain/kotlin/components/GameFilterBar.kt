@@ -76,13 +76,13 @@ fun GameFilterBar(filter: GameFilter, onChange: (GameFilter) -> Unit) {
 private fun <T : FilterOption> FilterMenu(title: String, options: List<T>, selected: T, onSelect: (T) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     val isActive = selected != options.first()
-    val color = if (isActive) MaterialTheme.colors.primary else Color.DarkGray
+    val color = if (isActive) MaterialTheme.colors.primary else MaterialTheme.colors.secondaryText
     val shape = RoundedCornerShape(16.dp)
     Box {
         Row(
             modifier = Modifier.height(32.dp).clip(shape)
                 .background(if (isActive) color.copy(alpha = 0.12f) else Color.Transparent)
-                .border(1.dp, if (isActive) color else Color.LightGray, shape)
+                .border(1.dp, if (isActive) color else MaterialTheme.colors.outline, shape)
                 .clickable { isOpen = true }
                 .padding(start = 12.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically

@@ -35,6 +35,7 @@ import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.AppBarStatusBar
 import components.EdgeShadow
 import components.GameFilterBar
 import components.GameSearchField
@@ -43,7 +44,7 @@ import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
-import components.SystemAppearance
+import components.secondaryText
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.flow.first
@@ -105,7 +106,7 @@ class ProfileScreen : Screen {
         }
         OnBack(enabled = model.searchText != null) { show(model.filter, null) }
 
-        SystemAppearance(MaterialTheme.colors.primary)
+        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
@@ -193,7 +194,7 @@ class ProfileScreen : Screen {
                                             color = if (color !=
                                                 Color.Transparent
                                             ) {
-                                                Color.DarkGray
+                                                MaterialTheme.colors.secondaryText
                                             } else {
                                                 MaterialTheme.colors.primary
                                             }
@@ -269,7 +270,7 @@ class ProfileScreen : Screen {
                             FloatingActionButton(
                                 onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
                                 backgroundColor = MaterialTheme.colors.primary,
-                                contentColor = Color.White
+                                contentColor = MaterialTheme.colors.onPrimary
                             ) {
                                 Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
                             }

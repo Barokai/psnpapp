@@ -29,11 +29,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.AppBarStatusBar
 import components.HideEarnedSwitch
 import components.PageErrorMessage
-import components.SystemAppearance
 import components.TrophiesPlaceholder
+import components.card
+import components.earnedText
+import components.mutedText
+import components.progressCard
+import components.progressName
+import components.progressTrack
 import components.rememberPage
+import components.secondaryText
 import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.launch
@@ -55,7 +62,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
 
-        SystemAppearance(MaterialTheme.colors.primary)
+        AppBarStatusBar()
 
         val pullRefreshState = rememberPullRefreshState(
             refreshing = page.isReloading,
@@ -104,7 +111,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                 Card(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                                     elevation = 2.dp,
-                                    backgroundColor = Color.White
+                                    backgroundColor = MaterialTheme.colors.card
                                 ) {
                                     Column {
                                         if (info.coverImageUrl != null) {
@@ -127,14 +134,21 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                 info.platforms.forEach { platform ->
                                                     Box(
                                                         modifier = Modifier
-                                                            .background(Color.White, RoundedCornerShape(4.dp))
-                                                            .border(1.dp, Color.Gray, RoundedCornerShape(4.dp))
+                                                            .background(
+                                                                MaterialTheme.colors.card,
+                                                                RoundedCornerShape(4.dp)
+                                                            )
+                                                            .border(
+                                                                1.dp,
+                                                                MaterialTheme.colors.mutedText,
+                                                                RoundedCornerShape(4.dp)
+                                                            )
                                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                                     ) {
                                                         Text(
                                                             platform,
                                                             style = MaterialTheme.typography.caption,
-                                                            color = Color.DarkGray
+                                                            color = MaterialTheme.colors.secondaryText
                                                         )
                                                     }
                                                     Spacer(modifier = Modifier.width(4.dp))
@@ -154,7 +168,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                             "${info.platCount}",
                                                             style = MaterialTheme.typography.subtitle2,
                                                             fontWeight = FontWeight.Bold,
-                                                            color = Color.Gray
+                                                            color = MaterialTheme.colors.mutedText
                                                         )
                                                         Spacer(modifier = Modifier.width(8.dp))
                                                     }
@@ -168,7 +182,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                         "${info.goldCount}",
                                                         style = MaterialTheme.typography.subtitle2,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = Color.Gray
+                                                        color = MaterialTheme.colors.mutedText
                                                     )
                                                     Spacer(modifier = Modifier.width(8.dp))
                                                     Box(
@@ -181,7 +195,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                         "${info.silverCount}",
                                                         style = MaterialTheme.typography.subtitle2,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = Color.Gray
+                                                        color = MaterialTheme.colors.mutedText
                                                     )
                                                     Spacer(modifier = Modifier.width(8.dp))
                                                     Box(
@@ -194,13 +208,13 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                         "${info.bronzeCount}",
                                                         style = MaterialTheme.typography.subtitle2,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = Color.Gray
+                                                        color = MaterialTheme.colors.mutedText
                                                     )
                                                 }
                                                 Text(
                                                     "${info.totalTrophies} Trophies • ${info.totalPoints} Points",
                                                     style = MaterialTheme.typography.caption,
-                                                    color = Color.Gray
+                                                    color = MaterialTheme.colors.mutedText
                                                 )
                                             }
                                         }
@@ -212,7 +226,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                     Card(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                                         elevation = 2.dp,
-                                        backgroundColor = Color(0xFFE8F0FE)
+                                        backgroundColor = MaterialTheme.colors.progressCard
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -230,13 +244,13 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                 Text(
                                                     info.username,
                                                     style = MaterialTheme.typography.subtitle1,
-                                                    color = Color(0xFF1976D2),
+                                                    color = MaterialTheme.colors.progressName,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Text(
                                                     "${info.earnedCount} of ${info.totalCount} Trophies",
                                                     style = MaterialTheme.typography.caption,
-                                                    color = Color.Gray
+                                                    color = MaterialTheme.colors.mutedText
                                                 )
                                             }
                                             if (info.rank != null) {
@@ -248,12 +262,12 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                         info.rank,
                                                         style = MaterialTheme.typography.h6,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = Color.Gray
+                                                        color = MaterialTheme.colors.mutedText
                                                     )
                                                     Text(
                                                         "RANK",
                                                         style = MaterialTheme.typography.overline,
-                                                        color = Color.Gray
+                                                        color = MaterialTheme.colors.mutedText
                                                     )
                                                 }
                                             }
@@ -268,7 +282,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .height(14.dp)
-                                                        .background(Color(0xFFBBDEFB)),
+                                                        .background(MaterialTheme.colors.progressTrack),
                                                     contentAlignment = Alignment.CenterStart
                                                 ) {
                                                     Box(
@@ -330,14 +344,16 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
                                         text = if (trophy.earned) "EARNED" else "Lock",
-                                        color = if (trophy.earned) Color(0xFF4CAF50) else Color.Gray,
+                                        color = with(MaterialTheme.colors) {
+                                            if (trophy.earned) earnedText else mutedText
+                                        },
                                         style = MaterialTheme.typography.overline
                                     )
                                     if (trophy.timestamp != null) {
                                         Text(
                                             text = trophy.timestamp,
                                             style = MaterialTheme.typography.caption,
-                                            color = Color.Gray
+                                            color = MaterialTheme.colors.mutedText
                                         )
                                     }
                                 }
@@ -360,7 +376,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
                     FloatingActionButton(
                         onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
                         backgroundColor = MaterialTheme.colors.primary,
-                        contentColor = Color.White
+                        contentColor = MaterialTheme.colors.onPrimary
                     ) {
                         Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
                     }
