@@ -39,7 +39,7 @@ fun SavedGuideList() {
             ) {
                 Text(guide.title, style = MaterialTheme.typography.subtitle1)
                 Text(
-                    "Loaded ${timeSince(guide.savedAt)}",
+                    "Loaded ${timeSince(guide.savedAt)}" + if (guide.hasPictures) ", kept with pictures" else "",
                     style = MaterialTheme.typography.caption,
                     color = MaterialTheme.colors.secondaryText
                 )

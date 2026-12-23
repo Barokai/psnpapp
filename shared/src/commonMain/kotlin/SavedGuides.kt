@@ -18,14 +18,21 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-data class SavedGuide(val url: String, val title: String, val earnedTrophyNames: List<String>, val savedAt: Long)
+data class SavedGuide(
+    val url: String,
+    val title: String,
+    val earnedTrophyNames: List<String>,
+    val savedAt: Long,
+    /** Also keeps the pictures, and the guide itself until the user removes it. */
+    val hasPictures: Boolean = false
+)
 
 /** [savedAt] is the time of the copy, or null for a guide that was just loaded. */
 class OpenedGuide(val nodes: List<GuideNode>, val savedAt: Long?)
 
 /**
- * Keeps the text of the guides opened last on the device, for reading without a connection.
- * The pages are files in [directory]; the list of them is in [settings].
+ * Keeps the text of the guides opened last on the device, for reading without a connection, and all of the guides that
+ * the user has chosen, with pictures. The pages are files in [directory]; the list of them is in [settings].
  */
 class SavedGuides(
     private val settings: Settings,
@@ -68,7 +75,46 @@ class SavedGuides(
         }
     }
 
+    fun isKept(guideUrl: String): Boolean = find(guideUrl)?.hasPictures == true
+
+    /**
+     * Keeps a guide on the device with all pictures in [nodes], and returns how many of them could not be loaded.
+     * Loads only what is missing. [onProgress] is not called if that is nothing.
+     */
+    suspend fun keepPictures(
+        guideUrl: String,
+        nodes: List<GuideNode>,
+        client: HttpClient = pictureClient,
+        onProgress: (done: Int, total: Int) -> Unit
+    ): Int = withContext(Dispatchers.Default) {
+        val guide = find(guideUrl) ?: return@withContext 0
+        change(guide.copy(hasPictures = true))
+        pictures(guide).load(nodes.pictureUrls(), client, onProgress)
+    }
+
+    /** The guide stays on the device as long as it is one of the last. */
+    fun removePictures(guideUrl: String) {
+        val guide = find(guideUrl) ?: return
+        change(guide.copy(hasPictures = false))
+        pictures(guide).delete()
+        guides = guides.withoutOldOnes()
+        deleteFilesExcept(guides)
+    }
+
+    fun hasPicture(url: String): Boolean = guides.any { it.hasPictures && pictures(it).has(url) }
+
+    fun picture(url: String): ByteArray? =
+        guides.filter { it.hasPictures }.firstNotNullOfOrNull { pictures(it).read(url) }
+
     fun clear() {
+        try {
+            if (SystemFileSystem.exists(picturesDirectory)) {
+                SystemFileSystem.list(picturesDirectory).forEach { SavedPictures(it).delete() }
+                SystemFileSystem.delete(picturesDirectory)
+            }
+        } catch (_: IOException) {
+            // A picture is still being written; the next time tries again.
+        }
         settings.remove(KEY)
         deleteFilesExcept(emptyList())
     }
@@ -83,8 +129,20 @@ class SavedGuides(
         } catch (_: IOException) {
             return
         }
-        guides = (listOf(guide) + guides.filter { it.url != guide.url }).take(limit)
+        val kept = guide.copy(hasPictures = isKept(guide.url))
+        guides = (listOf(kept) + guides.filter { it.url != guide.url }).withoutOldOnes()
         deleteFilesExcept(guides)
+    }
+
+    private fun List<SavedGuide>.withoutOldOnes(): List<SavedGuide> {
+        val last = filter { !it.hasPictures }.take(limit)
+        return filter { it.hasPictures || it in last }
+    }
+
+    private fun find(guideUrl: String) = guides.find { it.url == guideUrl.substringBefore("#") }
+
+    private fun change(guide: SavedGuide) {
+        guides = guides.map { if (it.url == guide.url) guide else it }
     }
 
     private fun read(url: String): OpenedGuide? {
@@ -109,6 +167,10 @@ class SavedGuides(
         }
     }
 
+    private val picturesDirectory = Path("$directory-pictures")
+
+    private fun pictures(guide: SavedGuide) = SavedPictures(Path(picturesDirectory, file(guide.url).name))
+
     private fun file(url: String) = Path(directory, url.substringAfter("://").replace(Regex("[^A-Za-z0-9]+"), "-"))
 
     companion object {
@@ -116,6 +178,9 @@ class SavedGuides(
         private const val KEY = "saved_guides"
     }
 }
+
+/** Without the session, because guides show pictures of other sites too. */
+private val pictureClient by lazy { HttpClient() }
 
 val savedGuides by lazy { SavedGuides(AppSettings.settings, Path(filesPath, "guides")) }
 

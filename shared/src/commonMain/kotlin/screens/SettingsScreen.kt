@@ -70,7 +70,7 @@ class SettingsScreen : Screen {
                 Column(Modifier.weight(1f)) {
                     Text("Keep guides for offline reading")
                     Text(
-                        "The text of the last ${SavedGuides.MAX_GUIDES} guides you opened",
+                        "The text of the last ${SavedGuides.MAX_GUIDES} guides you opened, and guides you keep with pictures",
                         style = MaterialTheme.typography.caption,
                         color = MaterialTheme.colors.secondaryText
                     )

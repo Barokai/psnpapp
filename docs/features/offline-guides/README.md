@@ -1,12 +1,18 @@
 # Offline guides
 
-The app keeps the text of the last 5 guides you opened, so you can go on reading without a connection. The screenshots show made-up guides.
+The app keeps the text of the last 5 guides you opened, so you can go on reading without a connection. Guides you choose stay with all their pictures. The screenshots show made-up guides.
 
 - **Nothing to do:** opening a guide is enough. Every time it loads again, the copy is replaced.
+- **Keep a guide with its pictures:** tap the arrow above the guide. It stays until you remove it, however many others you open. Tap the check mark to remove it.
+- **Leaving early is fine:** the next time you open the guide, the app loads the pictures that are still missing. Guides with many pictures can take 50 MB and more.
 - **Without a connection,** the start screen and the pages of games list the guides on the device. The same happens if PSNProfiles refuses to answer.
 - **A copy says so** above the text, with its age. **Try again** loads the current version.
-- **Pictures** may be missing, and videos need a connection.
+- **Videos** need a connection, and so may the pictures of guides you did not keep.
 - **Settings** has a switch to turn this off, which also deletes the copies. Logging out deletes them too.
+
+| Keeping a guide | Kept, without a connection |
+|---|---|
+| ![Guide with a line saying how many pictures are loaded](keeping.png) | ![Offline copy of the guide with its map](kept.png) |
 
 | No connection | A copy of a guide | The switch in the settings |
 |---|---|---|
