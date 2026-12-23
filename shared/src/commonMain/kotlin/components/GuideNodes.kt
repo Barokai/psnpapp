@@ -184,7 +184,7 @@ private fun GuideImage(url: String, onClick: () -> Unit) {
 /** YouTube needs about this much room for its controls. Videos in narrow table columns get less. */
 private val minPlayerWidth = 240.dp
 
-/** A picture of the video that turns into the player. Scrolling it off the screen ends the video. */
+/** A picture of the video that turns into the player. It ends when its part of the guide leaves the screen. */
 @Composable
 private fun GuideVideo(videoId: String, onOpenLink: (String) -> Unit) {
     val address = "https://www.youtube.com/watch?v=$videoId"
