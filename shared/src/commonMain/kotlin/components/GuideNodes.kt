@@ -33,8 +33,8 @@ import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.delay
 import repository.GuideNode
 import repository.TextSpan
-import repository.videoPreviewUrl
 import repository.pictureGroups
+import repository.videoPreviewUrl
 
 /**
  * Adds a guide to a list. `anchorIndexes` relies on how many items each node takes.
