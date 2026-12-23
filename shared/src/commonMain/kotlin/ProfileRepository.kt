@@ -8,12 +8,14 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLParameter
 import io.ktor.http.parameters
 import kotlinx.coroutines.delay
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import repository.PageError
 import repository.loadPage
 
+@Serializable
 data class GameListRow(
     val title: String,
     val platform: String,
@@ -26,8 +28,10 @@ data class GameListRow(
 )
 
 /** One page of the game list. [hasMore] says whether the site offers another one. */
+@Serializable
 data class GamesPage(val games: List<GameListRow>, val hasMore: Boolean)
 
+@Serializable
 data class ProfileOverview(
     val psnId: String,
     val profileUrl: String,
