@@ -158,6 +158,9 @@ fun KeepGuideNotice(guide: KeptGuide) {
 private val keepIcon = icon("M5,20h14v-2H5V20z M19,9h-4V3H9v6H5l7,7L19,9z")
 private val keptIcon = icon("M5,18h14v2H5V18z M9.6,15.3L5,10.7l2,-2l2.6,2.6L17,4l2,2L9.6,15.3z")
 
+/** For the list of the guides on the device. */
+val guidesIcon = icon("M17,3H7C5.9,3 5,3.9 5,5v16l7,-3l7,3V5C19,3.9 18.1,3 17,3z")
+
 private fun icon(path: String) = ImageVector.Builder(
     defaultWidth = 24.dp,
     defaultHeight = 24.dp,
