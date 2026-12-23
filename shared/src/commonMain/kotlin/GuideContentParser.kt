@@ -37,6 +37,9 @@ private class GuideContentParser {
         if (text.isNotEmpty()) spans.add(TextSpan(text, context.isBold, context.isItalic, context.link))
     }
 
+    /** Some editors of guides lose the class, but not the folder with the icons of the site. */
+    private fun Element.isInlineIcon() = hasClass("input") || "/lib/img/icons/buttons/" in attr("src")
+
     /** A button of the controller or a trophy, in the middle of the text. */
     private fun addIcon(image: Element, context: TextContext) {
         val url = resolveUrl(image.attr("src")).ifEmpty { return }
@@ -94,7 +97,7 @@ private class GuideContentParser {
             }
 
             "img" -> when {
-                element.hasClass("input") -> addIcon(element, context)
+                element.isInlineIcon() -> addIcon(element, context)
 
                 // Drawn by the style sheet of the site, so there is no picture to show.
                 element.hasClass("icon-sprite") ->
