@@ -11,6 +11,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 ## 🌟 Key Features
 
 - **All Your Games**: The profile loads more games while you scroll, until the last one ([details](docs/features/game-list/README.md)).
+- **Search and Filters**: Find a game by name, filter by platform and completion, and change the order ([details](docs/features/game-list/README.md)).
 - **Every Guide in the App**: All guides a game page links, and guides linked inside other guides ([details](docs/features/game-page/README.md)).
 - **Consolidated Trophy Guides**: Fragmented guide boxes are merged into single, cohesive trophy cards for a cleaner layout.
 - **Native Table Rendering**: Tables follow the column widths of the guide without breaking words apart; tables that are too wide scroll sideways ([details](docs/features/guide-layout/README.md)).
@@ -59,7 +60,7 @@ The screenshots show made-up games and guides.
 
 | Game List | Guides of a Game | Tables in a Guide | Wide Tables |
 | :---: | :---: | :---: | :---: |
-| ![Game list](docs/features/game-list/loading-more.png) | ![Guides](docs/features/game-page/guides.png) | ![Tables](docs/features/guide-layout/columns-after.png) | ![Wide tables](docs/features/guide-layout/wide-table-after.png) |
+| ![Game list](docs/features/game-list/filters.png) | ![Guides](docs/features/game-page/guides.png) | ![Tables](docs/features/guide-layout/columns-after.png) | ![Wide tables](docs/features/guide-layout/wide-table-after.png) |
 
 ---
 
