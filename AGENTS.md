@@ -9,15 +9,18 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Versions live in `gradle/libs.versions.toml` and updated by Renovate (monthly, grouped).
 
 ## Commands
-- `./gradlew :androidApp:assembleDebug`: build the debug APK (what CI runs).
+- `./gradlew :androidApp:assembleDebug`: build the debug APK.
+- `./gradlew :shared:testAndroidHostTest`: run the parser tests in `shared/src/commonTest` on the JVM (no device needed).
+- `./gradlew :shared:compileTestKotlinIosSimulatorArm64`: compile the iOS code (works without macOS).
 - `./gradlew installDebug`: install on a device/emulator.
 - `./gradlew clean` / `cleanup.sh`: clean build output and IDE state (the script deletes `.idea`, `.gradle`, `build`, iOS Pods).
-- There is no test suite and no lint task; the CI build is the check. Run `:androidApp:assembleDebug` before pushing.
+- CI runs the three tasks above; run them before pushing. There is no lint task and there are no UI tests.
 - Requires JDK 17.
 
 ## Rules and gotchas
 - **Never commit `org.gradle.java.home`** (or other machine-specific paths) to `gradle.properties`; put it in `~/.gradle/gradle.properties`.
 - **`androidApp/debug.keystore` and the `signing.*` values in `gradle.properties` are committed on purpose** (standard debug credentials) so sideloaded and CI builds update each other. Don't replace or "fix" them.
+- Repositories keep fetching and parsing apart: `parse*` functions take HTML and touch no network. Test parser changes there, with made-up HTML.
 - Don't store or redistribute PSNProfiles content in the repo. The locally saved pages (`guide.html`, `game.html`, `brotato.html` and their `*_files/`) are gitignored test fixtures: keep them out of commits.
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`; releases only via manual `workflow_dispatch` with "Create Release" and a version.

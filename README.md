@@ -24,6 +24,11 @@ To run the project locally on your Android device or emulator:
 ./gradlew installDebug
 ```
 
+To run the parser tests (no device needed):
+```bash
+./gradlew :shared:testAndroidHostTest
+```
+
 > **Note for developers**: Do **not** commit `org.gradle.java.home` to `gradle.properties`.
 > If you need to pin a specific local JDK, set it in your personal `~/.gradle/gradle.properties` file instead:
 > ```properties
@@ -32,7 +37,7 @@ To run the project locally on your Android device or emulator:
 > This keeps machine-specific paths out of version control and prevents CI failures.
 
 ### CI/CD Pipeline
-- **Automated Builds**: Every push to `main` and all Pull Requests automatically build a debug APK.
+- **Automated Builds**: Every push to `main` and all Pull Requests automatically run the parser tests, compile the iOS code and build a debug APK.
 - **GitHub Artifacts**: Download the latest build from the "Actions" tab.
 - **Manual Releases**: To create a formal release with a changelog:
   1. Go to the **Actions** tab in GitHub.
@@ -53,7 +58,7 @@ To run the project locally on your Android device or emulator:
 
 ## 🏛 Architecture
 
-- **shared**: Contains the core parsing logic (`GuideRepository`), networking, and the `NativeHtmlRenderer` component.
+- **shared**: Contains the core parsing logic (`GuideRepository`, `GameRepository`, `ProfileRepository`), networking, and the `NativeHtmlRenderer` component.
 - **androidApp**: Android-specific entry point and UI hosting.
 - **compose**: Built with Jetpack Compose (Multiplatform) for a truly native feel.
 

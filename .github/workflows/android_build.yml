@@ -35,8 +35,8 @@ jobs:
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
+      - name: Test, Compile iOS Code and Build Debug APK
+        run: ./gradlew :shared:testAndroidHostTest :shared:compileTestKotlinIosSimulatorArm64 :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
 
       - name: Upload Problems Report
         if: failure()
@@ -55,9 +55,9 @@ jobs:
             echo "📄 **Gradle Problems Report** uploaded as artifact \`gradle-problems-report\`." >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
-          echo "### Compiler Errors" >> $GITHUB_STEP_SUMMARY
+          echo "### Compiler Errors and Failed Tests" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          grep "^e: " build-output.log 2>/dev/null | head -30 >> $GITHUB_STEP_SUMMARY || true
+          grep -E "^e: | FAILED$" build-output.log 2>/dev/null | head -30 >> $GITHUB_STEP_SUMMARY || true
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload APK Artifact
