@@ -97,22 +97,12 @@ private fun StaticGuideNode(
 ) {
     when (node) {
         is GuideNode.Paragraph -> GuideText(node, onAnchorClick)
-
         is GuideNode.ImageNode -> GuideImage(node.url, onClick = { onImageClick(node.url) })
-
-        is GuideNode.YouTubeNode -> VideoThumbnail(
-            node.videoId,
-            onClick = { onAnchorClick("https://www.youtube.com/watch?v=${node.videoId}") }
-        )
-
+        is GuideNode.YouTubeNode -> GuideVideo(node.videoId, onOpenLink = onAnchorClick)
         is GuideNode.TagNode -> GuideTag(node)
-
         is GuideNode.RoadmapGrid -> RoadmapTrophies(node, onAnchorClick)
-
         is GuideNode.Table -> GuideTable(node, joinsNext, onAnchorClick, onImageClick)
-
         is GuideNode.LinkedGuide -> LinkedGuideCard(node, onClick = { onAnchorClick(node.url) })
-
         else -> {}
     }
 }
@@ -191,14 +181,34 @@ private fun GuideImage(url: String, onClick: () -> Unit) {
     )
 }
 
+/** YouTube needs about this much room for its controls. Videos in narrow table columns get less. */
+private val minPlayerWidth = 240.dp
+
+/** A picture of the video that turns into the player. Scrolling it off the screen ends the video. */
 @Composable
-private fun VideoThumbnail(videoId: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxWidth().aspectRatio(16 / 9f).padding(vertical = 8.dp).clickable {
-            onClick()
-        },
-        contentAlignment = Alignment.Center
-    ) {
+private fun GuideVideo(videoId: String, onOpenLink: (String) -> Unit) {
+    val address = "https://www.youtube.com/watch?v=$videoId"
+    var isPlaying by remember(videoId) { mutableStateOf(false) }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        val playsHere = canPlayVideos && maxWidth >= minPlayerWidth
+        val size = Modifier.fillMaxWidth().aspectRatio(16 / 9f)
+        if (isPlaying && playsHere) {
+            Column(horizontalAlignment = Alignment.End) {
+                VideoPlayer(videoId, onOpenLink, size)
+                TextButton(onClick = {
+                    isPlaying = false
+                    onOpenLink(address)
+                }) { Text("Open in YouTube") }
+            }
+        } else {
+            VideoThumbnail(videoId, size.clickable { if (playsHere) isPlaying = true else onOpenLink(address) })
+        }
+    }
+}
+
+@Composable
+private fun VideoThumbnail(videoId: String, modifier: Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
         KamelImage(
             resource = { asyncPainterResource(data = "https://img.youtube.com/vi/$videoId/0.jpg") },
             contentDescription = "YouTube Thumbnail",
