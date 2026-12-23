@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/Barokai/psnprofiles-app/compare/v1.4.0...v1.5.0) (2026-12-23)
+
+
+### Features
+
+* let widgets update by themselves ([#70](https://github.com/Barokai/psnprofiles-app/issues/70)) ([e018967](https://github.com/Barokai/psnprofiles-app/commit/e0189676526ae53eac3adfe661d5c089a8f74c56))
+
+
+### Bug Fixes
+
+* keep all trophy icons inside the text ([#69](https://github.com/Barokai/psnprofiles-app/issues/69)) ([8b2a9bc](https://github.com/Barokai/psnprofiles-app/commit/8b2a9bcfc109f246e7399922dec327efb8b37079))
+
 ## [1.4.0](https://github.com/Barokai/psnprofiles-app/compare/v1.3.1...v1.4.0) (2026-12-23)
 
 
