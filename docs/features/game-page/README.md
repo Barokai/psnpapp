@@ -4,6 +4,7 @@ The trophies of a game and the way to its guides. The screenshots show a made-up
 
 - **All guides of a game** that its page links: the first one is the main button, others follow below with their titles.
 - **Tap a trophy** to open the first guide right at that trophy. If the guide does not cover it, the app says so.
+- **Links from other apps:** tap **Open links in this app** in the settings, then **Add link** and choose psnprofiles.com. From then on, links to guides and games open here. Android 12 or newer needs this step; iOS does not offer it.
 - **Guides linked inside a guide** are shown as a card and open in the app, at the right section if the link names one.
 - **"Hide earned trophies"** takes less room; the whole row can be tapped.
 

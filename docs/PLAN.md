@@ -5,9 +5,8 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Links open in the app:** links to guides on PSNProfiles, from the browser or a chat, can open here.
-2. **Storage:** see how much space each kept guide takes, and remove guides from the list.
-3. **Games without a connection:** show the games loaded last instead of only the guides.
+1. **Storage:** see how much space each kept guide takes, and remove guides from the list.
+2. **Games without a connection:** show the games loaded last instead of only the guides.
 
 ## Help wanted
 
