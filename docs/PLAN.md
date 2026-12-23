@@ -5,11 +5,11 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Videos in the app:** play YouTube videos inside the guide, with a way to open them in YouTube.
+Nothing is decided at the moment.
 
 ## Ideas
 
 - Let the widgets update by themselves now and then, if that works reliably in the background.
 - Remember the place in a guide.
 - Keep opened guides on the device for reading offline.
-- Sign in on iOS.
+- Sign in and play videos on iOS.
