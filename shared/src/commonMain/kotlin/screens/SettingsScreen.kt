@@ -1,6 +1,7 @@
 package screens
 
 import AppSettings
+import Session
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.OutlinedButton
 import androidx.compose.material.Switch
 import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
@@ -53,6 +55,16 @@ class SettingsScreen : Screen {
                         AppSettings.hideEarnedTrophies = newState
                     }
                 )
+            }
+
+            OutlinedButton(
+                onClick = {
+                    Session.signOut()
+                    navigator?.replaceAll(LoginScreen())
+                },
+                modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+            ) {
+                Text("Log out")
             }
         }
     }

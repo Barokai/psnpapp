@@ -5,16 +5,13 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 
 object NetworkClient {
-    var globalCookies: String? = AppSettings.sessionCookies
-    var userAgent: String? = null
-
     val client: HttpClient by lazy {
         HttpClient().apply {
             requestPipeline.intercept(HttpRequestPipeline.State) {
-                globalCookies?.let { cookies ->
+                AppSettings.sessionCookies?.let { cookies ->
                     context.header(HttpHeaders.Cookie, cookies)
                 }
-                userAgent?.let { ua ->
+                AppSettings.userAgent?.let { ua ->
                     context.header(HttpHeaders.UserAgent, ua)
                 }
             }

@@ -2,8 +2,7 @@ package repository
 
 import NetworkClient
 import com.fleeksoft.ksoup.Ksoup
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.HttpClient
 
 data class TrophyRow(val name: String, val description: String, val earned: Boolean, val timestamp: String?, val imageUrl: String?, val rarity: String)
 
@@ -29,8 +28,11 @@ data class GamePage(val trophies: List<TrophyRow>, val details: GameDetails, val
 
 object GameRepository {
 
-    suspend fun fetchGame(gameHref: String): GamePage =
-        parseGame(NetworkClient.client.get("https://psnprofiles.com$gameHref").bodyAsText())
+    suspend fun fetchGame(gameHref: String, client: HttpClient = NetworkClient.client): GamePage {
+        val page = loadPage(client, "https://psnprofiles.com$gameHref", ::parseGame)
+        if (page.trophies.isEmpty()) throw PageError.Unreadable()
+        return page
+    }
 
     fun parseGame(html: String): GamePage {
         val doc = Ksoup.parse(html)
