@@ -65,7 +65,7 @@ To run the parser tests (no device needed):
 
 ## 📸 Screenshots
 
-The screenshots show made-up games and guides.
+The screenshots show made-up games and guides. More are in the [feature overview](docs/features/README.md).
 
 | Game List | Guides of a Game | Tables in a Guide | Wide Tables |
 | :---: | :---: | :---: | :---: |
