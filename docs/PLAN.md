@@ -5,7 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **Games without a connection:** show the games loaded last instead of only the guides.
+Nothing is decided at the moment.
 
 ## Help wanted
 
