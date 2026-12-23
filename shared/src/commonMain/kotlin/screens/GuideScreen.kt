@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import components.renderGuideNodes
+import components.GuidePlaceholder
 import components.HideEarnedSwitch
 import components.PageErrorMessage
 import components.SystemAppearance
@@ -60,7 +61,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         SystemAppearance(MaterialTheme.colors.primary)
         
         val pullRefreshState = rememberPullRefreshState(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             onRefresh = page::reload
         )
 
@@ -71,7 +72,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
         }
 
         val docTitleNode = guideNodes?.firstOrNull { it is GuideNode.GuideTitle } as? GuideNode.GuideTitle
-        val appBarTitle = docTitleNode?.title ?: "Native Trophy Guide"
+        val appBarTitle = docTitleNode?.title ?: "Trophy guide"
         val tocNode = filteredNodes?.firstOrNull { it is GuideNode.TableOfContents } as? GuideNode.TableOfContents
 
         val anchorIndexMap = remember(filteredNodes) { filteredNodes.orEmpty().anchorIndexes() }
@@ -173,13 +174,11 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>) : S
                     }
                 }
             } else if (page.error == null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Loading native guide data...")
-                }
+                GuidePlaceholder()
             }
         }
         PullRefreshIndicator(
-            refreshing = page.isLoading,
+            refreshing = page.isReloading,
             state = pullRefreshState,
             modifier = Modifier.align(Alignment.TopCenter)
         )

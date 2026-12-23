@@ -3,17 +3,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import repository.PageError
 
-/** The games of a profile, growing page by page. [fetch] loads the page with the given number; [first] is page 1. */
-class GameList(first: GamesPage, private val fetch: suspend (Int) -> GamesPage) {
-    var games by mutableStateOf(first.games)
+/**
+ * The games whose title contains every word of [search]. The app searches by itself because the site's search
+ * leaves out games and ignores further pages.
+ */
+fun List<GameListRow>.matching(search: String): List<GameListRow> {
+    val words = search.split(' ').filter { it.isNotEmpty() }
+    return if (words.isEmpty()) this else filter { game -> words.all { game.title.contains(it, ignoreCase = true) } }
+}
+
+/**
+ * The games of a profile, growing page by page. [fetch] loads the page with the given number.
+ * [first] is page 1; without it the list starts empty and [loadNext] loads that page too.
+ */
+class GameList(first: GamesPage? = null, private val fetch: suspend (Int) -> GamesPage) {
+    var games by mutableStateOf(first?.games.orEmpty())
         private set
-    var hasMore by mutableStateOf(first.hasMore)
+    var hasMore by mutableStateOf(first?.hasMore ?: true)
         private set
 
     /** Why the next page could not be loaded. Nothing more is loaded until [retry]. */
     var error by mutableStateOf<PageError?>(null)
         private set
-    private var loadedPages = 1
+    private var loadedPages = if (first == null) 0 else 1
 
     val canLoadMore: Boolean get() = hasMore && error == null
 

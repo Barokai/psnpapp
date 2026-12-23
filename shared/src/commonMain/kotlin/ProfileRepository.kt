@@ -40,12 +40,9 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
         return loadPage(client, "https://psnprofiles.com${user.profileUrl}") { parseProfile(it, user) }
     }
 
-    /** Loads a further [page] of the game list, the way the site does when scrolling down. The first one is 1. */
-    suspend fun fetchMoreGames(profileUrl: String, page: Int): GamesPage = loadPage(
-        client,
-        "https://psnprofiles.com$profileUrl?ajax=1&completion=all&order=last-played&pf=all&page=$page",
-        ::parseMoreGames
-    )
+    /** Loads a [page] of the game list, the way the site does when scrolling down. The first one is 1. */
+    suspend fun fetchGames(profileUrl: String, filter: GameFilter, page: Int): GamesPage =
+        loadPage(client, "https://psnprofiles.com$profileUrl?${filter.query(page)}", ::parseMoreGames)
 
     /** Throws [PageError.SignedOut] if the page offers a login instead of the user menu. */
     fun parseSignedInUser(frontPageHtml: String): SignedInUser {

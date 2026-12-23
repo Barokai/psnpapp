@@ -49,8 +49,51 @@ class GameListTest {
             assertEquals("1", request.url.parameters["ajax"])
             respond(json(row("game-on-page-${request.url.parameters["page"]}")))
         })
-        val page = ProfileRepository(client).fetchMoreGames("/farmer_1", 3)
+        val page = ProfileRepository(client).fetchGames("/farmer_1", GameFilter(), 3)
         assertEquals(listOf("game-on-page-3"), page.games.map { it.title })
+    }
+
+    @Test
+    fun asksForTheChosenGames() {
+        assertEquals("ajax=1&completion=all&order=last-played&pf=all&page=2", GameFilter().query(2))
+        assertEquals(
+            "ajax=1&completion=platinum-only&order=a-z&pf=ps3&page=1",
+            GameFilter(PlatformFilter.PS3, CompletionFilter.PLATINUM_ONLY, GameOrder.ALPHABETICAL).query(1)
+        )
+    }
+
+    @Test
+    fun searchFindsTitlesWithAllWords() {
+        val games = page("Moon Farm", "The Farm on the Moon", "Farm: Night", hasMore = false).games
+        fun found(search: String) = games.matching(search).map { it.title }
+
+        assertEquals(listOf("Moon Farm", "The Farm on the Moon"), found(" moon  FARM "))
+        assertEquals(listOf("Farm: Night"), found("nig"))
+        assertEquals(emptyList(), found("moon night"))
+        assertEquals(games, games.matching("  "))
+    }
+
+    @Test
+    fun withoutAFirstPageItIsLoadedToo() = runTest {
+        val asked = mutableListOf<Int>()
+        val list = GameList {
+            asked += it
+            page("game-$it", hasMore = it < 2)
+        }
+        assertTrue(list.canLoadMore)
+        list.loadNext()
+        list.loadNext()
+        assertEquals(listOf("game-1", "game-2"), list.titles())
+        assertEquals(listOf(1, 2), asked)
+        assertFalse(list.canLoadMore)
+    }
+
+    @Test
+    fun nothingFoundIsAnEmptyList() = runTest {
+        val list = GameList { page(hasMore = false) }
+        list.loadNext()
+        assertEquals(emptyList(), list.titles())
+        assertFalse(list.hasMore)
     }
 
     @Test
