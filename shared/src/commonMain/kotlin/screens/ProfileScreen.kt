@@ -9,6 +9,7 @@ import components.EdgeShadow
 import components.GameFilterBar
 import components.GameSearchField
 import components.LoadPage
+import components.OnBack
 import components.PageErrorMessage
 import components.PageState
 import components.SystemAppearance
@@ -101,6 +102,7 @@ class ProfileScreen : Screen {
             coroutineScope.launch { listState.scrollToItem(0) }
             Unit
         }
+        OnBack(enabled = model.searchText != null) { show(model.filter, null) }
 
         SystemAppearance(MaterialTheme.colors.primary)
 

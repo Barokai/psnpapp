@@ -56,18 +56,18 @@ fun GameFilterBar(filter: GameFilter, onChange: (GameFilter) -> Unit) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState).padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterMenu(PlatformFilter.entries, filter.platform) { onChange(filter.copy(platform = it)) }
-            FilterMenu(CompletionFilter.entries, filter.completion) { onChange(filter.copy(completion = it)) }
-            FilterMenu(GameOrder.entries, filter.order) { onChange(filter.copy(order = it)) }
+            FilterMenu("Platform", PlatformFilter.entries, filter.platform) { onChange(filter.copy(platform = it)) }
+            FilterMenu("Completion", CompletionFilter.entries, filter.completion) { onChange(filter.copy(completion = it)) }
+            FilterMenu(GameOrder.LAST_PLAYED.label, GameOrder.entries, filter.order) { onChange(filter.copy(order = it)) }
         }
         if (scrollState.canScrollForward) EdgeShadow(toRight = true)
         if (scrollState.canScrollBackward) EdgeShadow(toRight = false)
     }
 }
 
-/** Shows the chosen option, highlighted unless it is the first one, the default. */
+/** Shows the chosen option highlighted, or [title] while it is the first one, the default. */
 @Composable
-private fun <T : FilterOption> FilterMenu(options: List<T>, selected: T, onSelect: (T) -> Unit) {
+private fun <T : FilterOption> FilterMenu(title: String, options: List<T>, selected: T, onSelect: (T) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     val isActive = selected != options.first()
     val color = if (isActive) MaterialTheme.colors.primary else Color.DarkGray
@@ -81,7 +81,7 @@ private fun <T : FilterOption> FilterMenu(options: List<T>, selected: T, onSelec
                 .padding(start = 12.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(selected.label, style = MaterialTheme.typography.body2, color = color)
+            Text(if (isActive) selected.label else title, style = MaterialTheme.typography.body2, color = color)
             Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {

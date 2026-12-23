@@ -8,7 +8,7 @@ interface FilterOption {
 }
 
 enum class PlatformFilter(override val label: String, override val value: String) : FilterOption {
-    ALL("All platforms", "all"),
+    ALL("All", "all"),
     PS5("PlayStation 5", "ps5"),
     PS4("PlayStation 4", "ps4"),
     PS3("PlayStation 3", "ps3"),
@@ -17,7 +17,7 @@ enum class PlatformFilter(override val label: String, override val value: String
 }
 
 enum class CompletionFilter(override val label: String, override val value: String) : FilterOption {
-    ALL("Any completion", "all"),
+    ALL("All", "all"),
     COMPLETE("100%", "complete"),
     INCOMPLETE("Not 100%", "incomplete"),
     NEITHER("Not 100% or platinum", "very-incomplete"),
