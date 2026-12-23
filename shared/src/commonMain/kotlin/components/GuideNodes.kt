@@ -4,6 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
@@ -34,6 +36,7 @@ import kotlinx.coroutines.delay
 import repository.GuideNode
 import repository.TextSpan
 import repository.pictureGroups
+import repository.rangesOf
 import repository.videoPreviewUrl
 
 /**
@@ -120,6 +123,11 @@ private fun StaticGuideNode(
 @Composable
 private fun GuideText(node: GuideNode.Paragraph, onLinkClick: (String) -> Unit) {
     if (node.spans.isEmpty()) return
+    val search = LocalGuideSearch.current
+    val matchStyle = SpanStyle(background = MaterialTheme.colors.searchMatch)
+    // Boxes and tables can be higher than the screen, so the list alone does not lead to the right line.
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(search?.current) { if (search?.current?.paragraph === node) requester.bringIntoView() }
     val annotatedString = buildAnnotatedString {
         for (span in node.spans) {
             val link = span.link?.takeIf { it.isNotEmpty() }
@@ -136,13 +144,16 @@ private fun GuideText(node: GuideNode.Paragraph, onLinkClick: (String) -> Unit) 
             }
             if (link != null) pop()
         }
+        toAnnotatedString().text.rangesOf(search?.text.orEmpty()).forEach {
+            addStyle(matchStyle, it.first, it.last + 1)
+        }
     }
     Text(
         text = annotatedString,
         inlineContent = remember(node) { inlineIcons(node.spans) },
         style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
             .copy(color = MaterialTheme.colors.onSurface),
-        modifier = Modifier.padding(bottom = 6.dp).fillMaxWidth()
+        modifier = Modifier.bringIntoViewRequester(requester).padding(bottom = 6.dp).fillMaxWidth()
     )
 }
 
