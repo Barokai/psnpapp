@@ -8,7 +8,7 @@ Videos in a guide play right where they are. The screenshots show a made-up guid
 - **The video ends** when its part of the guide leaves the screen, and pauses when you leave the app.
 - **Small videos** in narrow table columns open in YouTube, because there is no room for the player.
 
-On iOS, videos still open in YouTube.
+On iOS, the player is built but not yet tried on a real iPhone.
 
 | Before the tap | Playing |
 |---|---|

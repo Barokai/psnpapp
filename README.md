@@ -6,7 +6,7 @@
 
 A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) app for browsing your **PSNProfiles** games and trophy guides on a phone.
 
-**Android** works. **iOS** compiles, but signing in there is not built yet, so it cannot be used. What comes next is in the [plan](docs/PLAN.md).
+**Android** works. **iOS** has the same features except for widgets, but nobody has used it on a real iPhone yet, and there is no download: build it with Xcode from `iosApp/`. What comes next is in the [plan](docs/PLAN.md).
 
 ---
 
@@ -24,7 +24,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Continue Reading**: A guide opens where you stopped last time.
 - **Offline Guides**: The text of the last 5 guides stays on the device for reading without a connection ([details](docs/features/offline-guides/README.md)).
 - **Icons in the Text**: Trophies and controller buttons show as small pictures, as on the website ([details](docs/features/guide-layout/README.md)).
-- **Videos in the Guide**: YouTube videos play where they are, also on the whole screen (Android; [details](docs/features/videos/README.md)).
+- **Videos in the Guide**: YouTube videos play where they are, also on the whole screen ([details](docs/features/videos/README.md)).
 - **Fullscreen Images**: Tap an image in a guide to see it on the whole screen.
 - **Fast Navigation**: The table of contents, the roadmap and links in the text jump to the right section.
 
