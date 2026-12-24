@@ -118,7 +118,7 @@ The majority of the implementation in this project was built with the assistance
 
 - **Fan project**: This app is an independent, fan-made tool and is **not affiliated with, endorsed by, or in any way officially connected to PSNProfiles** or Sony Interactive Entertainment.
 - **No official API**: The app retrieves data by parsing PSNProfiles web pages directly. There is no official PSNProfiles API in use. Users authenticate using their own session. The app never stores the password; it keeps the session cookies, your games and the guides you opened on the device, excludes them from backups, and deletes them when you log out in the settings.
-- **Terms of Service**: PSNProfiles' Terms of Service may restrict automated access to their platform. Use this app at your own risk. The authors accept no liability for account restrictions or other consequences arising from its use.
+- **Terms of PSNProfiles**: The [terms](https://psnprofiles.com/about/terms) do not allow automated access to the website, or saving its pages outside of a browser, without written consent. This app does both and **has no such consent yet**; asking for it is in the [plan](docs/PLAN.md). PSNProfiles can suspend accounts, so use the app at your own risk. The authors accept no liability for account restrictions or other consequences arising from its use.
 - **All trademarks** (PlayStation, PSN, trophy icons, etc.) belong to their respective owners.
 
 ---
