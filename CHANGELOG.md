@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/Barokai/psnprofiles-app/compare/v1.8.0...v1.9.0) (2026-12-24)
+
+
+### Features
+
+* rename the app to PSNPapp ([#89](https://github.com/Barokai/psnprofiles-app/issues/89)) ([d5875d9](https://github.com/Barokai/psnprofiles-app/commit/d5875d9f17f2a8de8c05590c49c30f21d01f765b))
+
 ## [1.8.0](https://github.com/Barokai/psnprofiles-app/compare/v1.7.0...v1.8.0) (2026-12-24)
 
 
