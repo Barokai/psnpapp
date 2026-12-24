@@ -116,6 +116,15 @@ class SettingsScreen : Screen {
                     }
                 }
 
+                Column(Modifier.fillMaxWidth().clickable { navigator?.push(AboutScreen()) }.padding(16.dp)) {
+                    Text("About this app")
+                    Text(
+                        "Not affiliated with PSNProfiles, and your data stays on this device",
+                        style = MaterialTheme.typography.caption,
+                        color = MaterialTheme.colors.secondaryText
+                    )
+                }
+
                 OutlinedButton(
                     onClick = {
                         Session.signOut()

@@ -5,8 +5,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-1. **About page:** says that the app is not affiliated with PSNProfiles, where its data comes from, and that nothing is
-   stored on a server of its own.
+Nothing is decided at the moment.
 
 ## Help wanted
 
