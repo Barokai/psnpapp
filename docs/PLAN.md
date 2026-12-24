@@ -5,7 +5,8 @@ urgent comes up. Finished items are removed; they are described in the [README](
 
 ## Next
 
-Nothing is decided at the moment.
+1. **Permission:** ask PSNProfiles whether the app may read its pages and keep copies on the device, and change the app if
+   they want something different.
 
 ## Help wanted
 
@@ -13,4 +14,4 @@ Nothing is decided at the moment.
 
 ## Ideas
 
-None at the moment.
+- **App stores:** publish on Google Play, later on the App Store. Only with the permission of PSNProfiles.
