@@ -54,42 +54,64 @@ class SavedGuidesTest {
 
     @Test
     fun opensTheSavedCopyWithoutAConnection() = runTest {
-        assertNull(saved.open(farm, listOf("First Seed"), site).savedAt)
+        assertNull(saved.open(farm, mapOf("First Seed" to true), site).savedAt)
         time = 5000L
-        val copy = SavedGuides(settings, directory, { time }).open("$farm#1-start", emptyList(), offline)
+        val copy = SavedGuides(settings, directory, { time }).open("$farm#1-start", emptyMap(), offline)
         assertEquals(1000L, copy.savedAt)
         assertEquals("Start", copy.header())
     }
 
     @Test
     fun opensTheSavedCopyIfTheSiteRefuses() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         status = HttpStatusCode.Forbidden
-        assertEquals(1000L, saved.open(farm, emptyList(), site).savedAt)
+        assertEquals(1000L, saved.open(farm, emptyMap(), site).savedAt)
     }
 
     @Test
     fun reportsTheErrorWithoutACopy() = runTest {
-        assertFailsWith<PageError.Offline> { saved.open(farm, emptyList(), offline) }
-        saved.open(farm, emptyList(), site)
+        assertFailsWith<PageError.Offline> { saved.open(farm, emptyMap(), offline) }
+        saved.open(farm, emptyMap(), site)
         SystemFileSystem.list(directory).forEach { SystemFileSystem.delete(it) }
-        assertFailsWith<PageError.Offline> { saved.open(farm, emptyList(), offline) }
+        assertFailsWith<PageError.Offline> { saved.open(farm, emptyMap(), offline) }
     }
 
     @Test
     fun listsTheGuidesOpenedLastFirstAndDropsOlderOnes() = runTest {
-        for (name in listOf("a", "b", "a", "c")) saved.open("https://psnprofiles.com/guide/$name", listOf(name), site)
+        for (name in listOf(
+            "a",
+            "b",
+            "a",
+            "c"
+        )) {
+            saved.open("https://psnprofiles.com/guide/$name", mapOf(name to true), site)
+        }
         assertEquals(listOf("Guide c", "Guide a"), saved.guides.map { it.title })
-        assertEquals(listOf("c"), saved.guides.first().earnedTrophyNames)
         assertEquals(2, files().size)
     }
 
     @Test
+    fun remembersWhatIsEarnedInTheGame() = runTest {
+        val trophies = mapOf("First Seed" to true, "Rain" to false)
+        saved.open(farm, trophies, site)
+        val restarted = SavedGuides(settings, directory, { time })
+        assertEquals(trophies, restarted.trophies("$farm#1-start"))
+        assertEquals(emptyMap(), restarted.trophies("https://psnprofiles.com/guide/other"))
+    }
+
+    @Test
+    fun readsTheListOfAnOlderVersion() {
+        val old = """[{"url":"$farm","title":"Moon Farm","earnedTrophyNames":["First Seed"],"savedAt":1000}]"""
+        settings.putString("saved_guides", old)
+        assertEquals(mapOf("First Seed" to true), saved.trophies(farm))
+    }
+
+    @Test
     fun keepsNothingWhenTurnedOff() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.isEnabled = false
         assertTrue(saved.guides.isEmpty() && files().isEmpty())
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         assertTrue(saved.guides.isEmpty() && files().isEmpty())
     }
 
@@ -99,7 +121,7 @@ class SavedGuidesTest {
         SystemFileSystem.createDirectories(directory)
         SystemFileSystem.sink(blocked).close()
         val guides = SavedGuides(settings, blocked, { time })
-        assertEquals("Start", guides.open(farm, emptyList(), site).header())
+        assertEquals("Start", guides.open(farm, emptyMap(), site).header())
         assertTrue(guides.guides.isEmpty())
         SystemFileSystem.delete(blocked)
     }
@@ -120,7 +142,7 @@ class SavedGuidesTest {
 
     @Test
     fun keepsThePicturesOfAGuide() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         val progress = mutableListOf<Int>()
         assertEquals(0, saved.keepPictures(farm, nodes, pictureSite) { done, _ -> progress += done })
         assertEquals(listOf(0, 1, 2), progress)
@@ -132,7 +154,7 @@ class SavedGuidesTest {
 
     @Test
     fun loadsOnlyWhatIsMissing() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         broken = "one.png"
         assertEquals(1, saved.keepPictures(farm, nodes, pictureSite) { _, _ -> })
         assertNull(picture(pictures[0]))
@@ -144,7 +166,7 @@ class SavedGuidesTest {
 
     @Test
     fun countsThePicturesThatAreMissing() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         assertEquals(2, saved.missingPictures(farm, nodes))
         broken = "one.png"
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
@@ -153,7 +175,7 @@ class SavedGuidesTest {
 
     @Test
     fun knowsHowMuchSpaceAGuideTakes() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         val text = saved.size(farm)
         assertTrue(text > 0)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
@@ -163,9 +185,9 @@ class SavedGuidesTest {
 
     @Test
     fun removesAGuideWithItsPictures() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
-        saved.open("https://psnprofiles.com/guide/a", emptyList(), site)
+        saved.open("https://psnprofiles.com/guide/a", emptyMap(), site)
         saved.remove(farm)
         assertEquals(listOf("Guide a"), saved.guides.map { it.title })
         assertNull(picture(pictures[0]))
@@ -174,18 +196,18 @@ class SavedGuidesTest {
 
     @Test
     fun neverDropsAKeptGuide() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
-        for (name in listOf("a", "b", "c")) saved.open("https://psnprofiles.com/guide/$name", emptyList(), site)
+        for (name in listOf("a", "b", "c")) saved.open("https://psnprofiles.com/guide/$name", emptyMap(), site)
         assertEquals(listOf("Guide c", "Guide b", "Guide 1-moon-farm"), saved.guides.map { it.title })
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         assertTrue(saved.isKept(farm))
         assertEquals("bytes of one.png", picture(pictures[0]))
     }
 
     @Test
     fun removesThePicturesOfAGuideThatIsNoLongerKept() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
         saved.removePictures(farm)
         assertNull(picture(pictures[0]))
@@ -194,7 +216,7 @@ class SavedGuidesTest {
 
     @Test
     fun removesPicturesTheGuideNoLongerShows() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
         saved.keepPictures(farm, nodes.take(1), pictureSite) { _, _ -> }
         assertEquals(listOf<String?>("bytes of one.png", null), pictures.map(::picture))
@@ -202,7 +224,7 @@ class SavedGuidesTest {
 
     @Test
     fun turningItOffRemovesPicturesToo() = runTest {
-        saved.open(farm, emptyList(), site)
+        saved.open(farm, emptyMap(), site)
         saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
         saved.isEnabled = false
         assertNull(picture(pictures[0]))

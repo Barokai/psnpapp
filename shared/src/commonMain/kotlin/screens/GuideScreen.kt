@@ -58,8 +58,11 @@ import repository.savedGuides
 import repository.trophyIndex
 import repository.withoutEarned
 
-/** [guideUrl] may end with the anchor of a section, which is shown first. So is the trophy [trophyName], if given. */
-class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>, val trophyName: String? = null) : Screen {
+/**
+ * [guideUrl] may end with the anchor of a section, which is shown first. So is the trophy [trophyName], if given.
+ * [trophies] tells which ones are earned in the game the guide was opened from.
+ */
+class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val trophyName: String? = null) : Screen {
     /** A guide can be opened from another guide: without its own key it would show the state of that one. */
     override val key = "guide $guideUrl"
 
@@ -74,11 +77,11 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>, val
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
-        val page = rememberPage { savedGuides.open(guideUrl, earnedTrophyNames) }
+        val page = rememberPage { savedGuides.open(guideUrl, trophies) }
         val guideNodes = page.content?.nodes
         val keptGuide = rememberKeptGuide(guideUrl, page.content)
         var localHideEarned by remember {
-            mutableStateOf(AppSettings.hideEarnedTrophies && trophyName !in earnedTrophyNames)
+            mutableStateOf(AppSettings.hideEarnedTrophies && trophies[trophyName] != true)
         }
         var showTocMenu by remember { mutableStateOf(false) }
         val coroutineScope = rememberCoroutineScope()
@@ -94,7 +97,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>, val
 
         // Native offline-ready data filtering mapped precisely to the local toggle
         val filteredNodes = remember(guideNodes, localHideEarned) {
-            val markedNodes = guideNodes?.markEarned(earnedTrophyNames)
+            val markedNodes = guideNodes?.markEarned(trophies)
             if (localHideEarned) markedNodes?.withoutEarned() else markedNodes
         }
 
@@ -132,7 +135,7 @@ class GuideScreen(val guideUrl: String, val earnedTrophyNames: List<String>, val
             when (val target = resolveGuideLink(link, guideUrl)) {
                 is GuideLink.Page -> uriHandler.openUri(target.url)
 
-                is GuideLink.Guide -> navigator?.push(GuideScreen(target.url, earnedTrophyNames))
+                is GuideLink.Guide -> navigator?.push(GuideScreen(target.url, trophies))
 
                 is GuideLink.Section -> anchorIndexMap[target.anchor]?.let { index ->
                     coroutineScope.launch { listState.animateScrollToItem(index) }

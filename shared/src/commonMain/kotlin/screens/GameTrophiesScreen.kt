@@ -46,6 +46,7 @@ import io.kamel.image.KamelImage
 import io.kamel.image.asyncPainterResource
 import kotlinx.coroutines.launch
 import repository.GuideRef
+import repository.earnedByName
 import repository.savedGames
 
 class GameTrophiesScreen(private val gameTitle: String, private val gameHref: String) : Screen {
@@ -60,8 +61,7 @@ class GameTrophiesScreen(private val gameTitle: String, private val gameHref: St
         val trophies = game?.trophies
         val guides = game?.guides.orEmpty()
         val openGuide = { guide: GuideRef, trophyName: String? ->
-            val earned = trophies.orEmpty().filter { it.earned }.map { it.name }
-            navigator?.push(GuideScreen(guide.url, earned, trophyName))
+            navigator?.push(GuideScreen(guide.url, trophies.orEmpty().earnedByName(), trophyName))
         }
         var localHideEarned by remember { mutableStateOf(AppSettings.hideEarnedTrophies) }
         val listState = rememberLazyListState()

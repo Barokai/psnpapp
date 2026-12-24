@@ -22,7 +22,7 @@ object ScreenRequest {
     fun openLink(link: String) {
         when (val target = siteLink(link)) {
             is SiteLink.Game -> openGame(target.title, target.href)
-            is SiteLink.Guide -> pending = GuideScreen(target.url, savedGuides.earnedTrophyNames(target.url))
+            is SiteLink.Guide -> pending = GuideScreen(target.url, savedGuides.trophies(target.url))
             null -> Unit
         }
     }

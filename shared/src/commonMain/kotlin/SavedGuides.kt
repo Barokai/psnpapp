@@ -24,8 +24,14 @@ data class SavedGuide(
     val earnedTrophyNames: List<String>,
     val savedAt: Long,
     /** Also keeps the pictures, and the guide itself until the user removes it. */
-    val hasPictures: Boolean = false
-)
+    val hasPictures: Boolean = false,
+    /** Missing in what older versions saved. */
+    val openTrophyNames: List<String> = emptyList()
+) {
+    /** Whether each trophy of the game is earned; empty if the guide was not opened from a game. */
+    val trophies: Map<String, Boolean>
+        get() = openTrophyNames.associateWith { false } + earnedTrophyNames.associateWith { true }
+}
 
 /** [savedAt] is the time of the copy, or null for a guide that was just loaded. */
 class OpenedGuide(val nodes: List<GuideNode>, val savedAt: Long?)
@@ -60,14 +66,17 @@ class SavedGuides(
     /** Loads the guide, or its copy if that fails. Throws [PageError] if there is no copy either. */
     suspend fun open(
         guideUrl: String,
-        earnedTrophyNames: List<String>,
+        trophies: Map<String, Boolean>,
         client: HttpClient = NetworkClient.client
     ): OpenedGuide {
         val url = guideUrl.substringBefore("#")
         return try {
             loadPage(client, url) { html ->
                 val nodes = GuideRepository.readGuide(html)
-                if (isEnabled) save(SavedGuide(url, nodes.shortTitle(), earnedTrophyNames, now()), html)
+                if (isEnabled) {
+                    val (earned, open) = trophies.keys.partition { trophies[it] == true }
+                    save(SavedGuide(url, nodes.shortTitle(), earned, now(), openTrophyNames = open), html)
+                }
                 OpenedGuide(nodes, savedAt = null)
             }
         } catch (e: PageError) {
@@ -76,7 +85,7 @@ class SavedGuides(
     }
 
     /** Known from opening the guide through its game; a link does not tell them. */
-    fun earnedTrophyNames(guideUrl: String): List<String> = find(guideUrl)?.earnedTrophyNames.orEmpty()
+    fun trophies(guideUrl: String): Map<String, Boolean> = find(guideUrl)?.trophies.orEmpty()
 
     fun isKept(guideUrl: String): Boolean = find(guideUrl)?.hasPictures == true
 

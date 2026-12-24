@@ -19,7 +19,7 @@ A native [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatf
 - **Consolidated Trophy Guides**: Fragmented guide boxes are merged into single, cohesive trophy cards for a cleaner layout.
 - **Native Table Rendering**: Tables follow the column widths of the guide without breaking words apart; tables that are too wide scroll sideways ([details](docs/features/guide-layout/README.md)).
 - **Pinned Trophy Titles**: The title of a trophy stays visible, in green if earned, while you scroll through its text.
-- **Hide Earned Trophies**: Show only what is left, in the trophy list and in guides.
+- **Hide Earned Trophies**: Show only what is left, in the trophy list and in guides. If a guide covers several versions of a game, the one you came from counts.
 - **Home Screen Widgets** (Android): Last played games with progress, and trophy counts, updated every few hours or with a button ([details](docs/features/widgets/README.md)).
 - **Dark Mode**: Follows the phone, or is always light or dark ([details](docs/features/dark-mode/README.md)).
 - **Continue Reading**: A guide opens where you stopped last time.
