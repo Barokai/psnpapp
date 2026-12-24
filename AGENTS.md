@@ -1,4 +1,4 @@
-# AGENTS.md — psnprofiles-app
+# AGENTS.md — psnpapp
 
 PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` is the public plan of what comes next.
 
@@ -45,7 +45,7 @@ PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trop
 ## Screenshots
 Visible changes get screenshots in the PR and in `docs/features/<feature>/` with a short `README.md` (user's point of view, relative image links), listed in `docs/features/README.md`:
 - Made-up guide content only: no PSNProfiles content, no real profile. Before/after for fixes, 540 px wide, lowercase names with hyphens.
-- Embed them in the PR by commit SHA (`https://github.com/Barokai/psnprofiles-app/blob/<sha>/docs/.../image.png?raw=true`); branch links break when the branch is deleted.
+- Embed them in the PR by commit SHA (`https://github.com/Barokai/psnpapp/blob/<sha>/docs/.../image.png?raw=true`); branch links break when the branch is deleted.
 
 ## Git
 Branch per change, PR to `main`, squash-merge.

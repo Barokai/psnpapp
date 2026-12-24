@@ -69,7 +69,7 @@ class AboutScreen : Screen {
                 )
                 Divider(Modifier.padding(vertical = 8.dp))
                 LinkRow("PSNProfiles", "psnprofiles.com")
-                LinkRow("Source code, Apache License 2.0", "github.com/Barokai/psnprofiles-app")
+                LinkRow("Source code, Apache License 2.0", "github.com/Barokai/psnpapp")
                 rememberAppVersion()?.let {
                     Text(
                         "Version $it",
