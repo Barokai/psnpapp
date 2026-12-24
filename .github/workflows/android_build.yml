@@ -67,7 +67,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: psnprofiles-app-debug
+          name: psnpapp-debug
           path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 14
 
