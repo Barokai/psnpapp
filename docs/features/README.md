@@ -14,4 +14,5 @@ What the app can do, with screenshots of made-up games and guides. What comes ne
 | [Loading screens](loading/README.md) | Says what is coming and shows where it will be |
 | [Home screen widgets](widgets/README.md) | Last played games and trophy counts, updated every few hours (Android) |
 | [Dark mode](dark-mode/README.md) | Follows the phone, or is always light or dark |
+| [About this app](about/README.md) | Not affiliated with PSNProfiles, no server of its own, your data stays on the device |
 | [System bars and keyboard](system-bars/README.md) | Fills the screen without hiding anything behind bars or keyboard |
