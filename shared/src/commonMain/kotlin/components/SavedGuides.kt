@@ -51,7 +51,7 @@ fun SavedGuideList() {
             Divider()
             Row(
                 Modifier.fillMaxWidth()
-                    .clickable { navigator?.push(GuideScreen(guide.url, guide.earnedTrophyNames)) }
+                    .clickable { navigator?.push(GuideScreen(guide.url, guide.trophies)) }
                     .padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
