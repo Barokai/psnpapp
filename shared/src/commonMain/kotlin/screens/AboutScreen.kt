@@ -35,7 +35,7 @@ class AboutScreen : Screen {
         val navigator = LocalNavigator.current
         Column(Modifier.fillMaxSize()) {
             TopAppBar(
-                title = { Text("About this app") },
+                title = { Text("About PSNPapp") },
                 navigationIcon = {
                     IconButton(onClick = { navigator?.pop() }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -44,8 +44,8 @@ class AboutScreen : Screen {
             )
             Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
                 Section(
-                    "Not affiliated with PSNProfiles",
-                    "This is an independent app made by a fan. It is not affiliated with, endorsed by or " +
+                    "Unofficial app for PSNProfiles",
+                    "PSNPapp is an independent app made by a fan. It is not affiliated with, endorsed by or " +
                         "connected to PSNProfiles or Sony Interactive Entertainment. All trademarks belong to " +
                         "their owners."
                 )

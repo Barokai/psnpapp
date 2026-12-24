@@ -1,6 +1,6 @@
 # AGENTS.md — psnprofiles-app
 
-Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` is the public plan of what comes next.
+PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides by parsing the website's HTML (no official API). Public repo, Apache-2.0. See `README.md` and `CONTRIBUTING.md` for the user-facing side; `docs/PLAN.md` is the public plan of what comes next.
 
 ## Layout
 - `shared/`: KMP module (`commonMain`, `androidMain`, `iosMain`): parsing (`GuideRepository`, `GuideContentParser`, `GuideTableParser`), networking (Ktor), screens (Voyager) and the components that draw a parsed guide (`components/GuideNodes.kt` and the other `Guide*.kt`). Most changes go here.
@@ -26,6 +26,7 @@ Fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trophy guides
 - Repositories keep fetching and parsing apart: `parse*` functions take HTML and touch no network. Test parser changes there, with made-up HTML.
 - Load pages with `loadPage` and show them with `rememberPage` / `PageErrorMessage`. Expected failures are `PageError`s; screens must not call the HTTP client themselves.
 - Don't store or redistribute PSNProfiles content in the repo. The locally saved pages (`guide.html`, `game.html`, `brotato.html` and their `*_files/`) are gitignored test fixtures: keep them out of commits.
+- The app is called **PSNPapp**. Its application ID stays `com.psnp.app`, or updates would not install over older versions. "PSNProfiles" always means the website.
 - Only debug APKs are built; there is no release signing or Play Store distribution.
 - CI: `.github/scripts/check_apk.sh` lists the permissions the APK may ask for; `pr_title.yml` checks the PR title. Actions are pinned to commit SHAs.
 - CI: `.github/workflows/android_build.yml` builds on push/PR to `main`. Started by hand or by `release.yml`, it reports its result as the commit status `Build APK`, because GitHub does not count such runs for a pull request. `release.yml` runs release-please; merging its release PR publishes a release, so only do that when the maintainer asks.

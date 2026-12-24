@@ -1,4 +1,4 @@
-# Contributing to PSNProfiles KMP App
+# Contributing to PSNPapp
 
 Thanks for your interest in contributing! This is a fan-made hobby project, so keep expectations relaxed — PRs are welcome but may take time to review.
 
