@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.0](https://github.com/Barokai/psnprofiles-app/compare/v1.7.0...v1.8.0) (2026-12-24)
+
+
+### Features
+
+* add a page about the app and your data ([#88](https://github.com/Barokai/psnprofiles-app/issues/88)) ([74cab62](https://github.com/Barokai/psnprofiles-app/commit/74cab628fb10eaacce4fc78127dd630f41d78a66))
+
+
+### Bug Fixes
+
+* let the opened game decide which trophies are earned ([#86](https://github.com/Barokai/psnprofiles-app/issues/86)) ([9f613e4](https://github.com/Barokai/psnprofiles-app/commit/9f613e4165d326863230ff42bf58f5819966c95e))
+
 ## [1.7.0](https://github.com/Barokai/psnprofiles-app/compare/v1.6.0...v1.7.0) (2026-12-23)
 
 
