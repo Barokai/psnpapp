@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PSNProfiles</string>
+    <string name="app_name">PSNPapp</string>
     <string name="widget_games">Last played games</string>
     <string name="widget_games_description">Your last played games and their progress</string>
     <string name="widget_trophies">Trophy counts</string>

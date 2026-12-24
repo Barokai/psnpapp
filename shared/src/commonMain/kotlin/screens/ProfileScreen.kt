@@ -186,7 +186,7 @@ class ProfileScreen : Screen {
                                     modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
                                 )
                             }
-                            Text(profile?.psnId ?: "PSNProfiles")
+                            Text(profile?.psnId ?: "PSNPapp")
                         }
                     }
                 },

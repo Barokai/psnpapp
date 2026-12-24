@@ -1,6 +1,9 @@
 <img src="androidApp/src/androidMain/ic_launcher-playstore.png" alt="App icon: a trophy cup with a check mark" width="96">
 
-# PSNProfiles KMP Application
+# PSNPapp
+
+**Unofficial app for PSNProfiles**, made by a fan and not affiliated with the website.
+
 [![Android Build](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml/badge.svg)](https://github.com/Barokai/psnprofiles-app/actions/workflows/android_build.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 

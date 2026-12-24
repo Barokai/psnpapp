@@ -14,8 +14,8 @@ val appVersionCode = appVersionName.split(".").map { it.toInt() }.let { (major, 
 }
 
 base {
-    // Results in PSNP-v<version>-debug.apk
-    archivesName.set("PSNP-v$appVersionName")
+    // Results in PSNPapp-v<version>-debug.apk
+    archivesName.set("PSNPapp-v$appVersionName")
 }
 
 android {
