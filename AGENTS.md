@@ -55,6 +55,6 @@ Branch per change, PR to `main`, squash-merge.
 - Conventional Commits: `type(scope): subject`, English, imperative, no trailing period, first line max 72 characters. The scope is optional.
 - Types: `feat` (new capability), `fix` (bug, security, runtime dependency update), `docs`, `refactor`, `perf`, `test`, `build` (toolchain, dev dependencies), `ci` (workflows, Renovate config), `style`, `revert`. Avoid `chore`; use it only if no other type fits.
 - Breaking change: `!` after the type or scope, e.g. `feat(api)!: drop v1`.
-- Dependency updates (Renovate): `fix(deps)` runtime, `build(deps)` dev dependencies and toolchain, `ci(deps)` GitHub Actions.
+- Dependency updates (Renovate): `build(deps)` for minor and patch updates (libraries and toolchain), `fix(deps)` for library majors, `ci(deps)` for GitHub Actions.
 - The PR title becomes the squash commit on `main`, so it follows the same format.
 - PR description: compact, 2-6 lines or bullets with what and why and how it was verified. No filler sections.
