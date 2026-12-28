@@ -68,6 +68,13 @@ To run the parser tests (no device needed):
 ./gradlew :shared:testAndroidHostTest
 ```
 
+To see where the code needs work (these only report, they never fail the build):
+```bash
+./gradlew crap duplicates                # complex functions with few tests, and repeated code
+./gradlew mutants -Pclasses=GuideTable*  # changes to these classes that no test notices
+```
+The coverage behind `crap` comes from the tests in `shared`, so code for Android widgets and iOS always counts as untested.
+
 > **Note for developers**: Do **not** commit `org.gradle.java.home` to `gradle.properties`.
 > If you need to pin a specific local JDK, set it in your personal `~/.gradle/gradle.properties` file instead:
 > ```properties

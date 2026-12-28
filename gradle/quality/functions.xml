@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- Not style rules: they tell quality.gradle.kts where the functions are and where the code can take another path. -->
+<ruleset name="functions" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+    <description>Functions and their decisions</description>
+    <rule name="Function" language="kotlin" message="Function" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>A function</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath"><value>//FunctionDeclaration</value></property>
+        </properties>
+    </rule>
+    <rule name="Decision" language="kotlin" message="Decision" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule">
+        <description>A place where the code can take another path</description>
+        <priority>3</priority>
+        <properties>
+            <property name="xpath">
+                <value>
+                    //IfExpression | //WhenEntry[not(T-ELSE)] | //ForStatement | //WhileStatement | //DoWhileStatement
+                    | //CatchBlock | //T-DISJ | //T-CONJ | //Elvis
+                </value>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
