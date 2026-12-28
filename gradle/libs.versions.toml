@@ -8,12 +8,15 @@ androidxAppcompat = "1.8.0"
 androidxCore = "1.19.1"
 coroutines = "1.11.0"
 kamel = "1.0.9"
+kover = "0.9.11"
 kotlinxIo = "0.9.3"
 ksoup = "0.2.6"
 kotlinxSerialization = "1.11.0"
 ktlint = "1.8.0"
 ktor = "3.6.2"
 multiplatformSettings = "1.3.0"
+pitest = "1.31.1"
+pmd = "7.30.0"
 spotless = "8.12.0"
 voyager = "1.0.1"
 
@@ -40,6 +43,10 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatformSettings" }
 multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatformSettings" }
+# Run by gradle/quality.gradle.kts, not part of the app.
+pitest-command-line = { module = "org.pitest:pitest-command-line", version.ref = "pitest" }
+pmd-cli = { module = "net.sourceforge.pmd:pmd-cli", version.ref = "pmd" }
+pmd-kotlin = { module = "net.sourceforge.pmd:pmd-kotlin", version.ref = "pmd" }
 voyager-navigator = { module = "cafe.adriel.voyager:voyager-navigator", version.ref = "voyager" }
 voyager-screenmodel = { module = "cafe.adriel.voyager:voyager-screenmodel", version.ref = "voyager" }
 
@@ -49,5 +56,6 @@ android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

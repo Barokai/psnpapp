@@ -28,3 +28,5 @@ spotless {
         ktlint(ktlint)
     }
 }
+
+apply(from = "gradle/quality.gradle.kts")
