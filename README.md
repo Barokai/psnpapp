@@ -68,12 +68,12 @@ To run the tests, for parsing and for what the user sees (no device needed):
 ./gradlew :shared:testAndroidHostTest :androidApp:testDebugUnitTest
 ```
 
-To see where the code needs work (these only report, they never fail the build):
+To see where the code needs work (CI runs the first line and fails if it finds something, `mutants` only reports):
 ```bash
 ./gradlew crap duplicates                # complex functions with few tests, and repeated code
 ./gradlew mutants -Pclasses=GuideTable*  # changes to these classes that no test notices
 ```
-The tests run on the JVM, so for `crap` the code for iOS always counts as untested.
+The tests run on the JVM, so they cannot reach the code for iOS; for `crap` only its complexity counts there.
 
 > **Note for developers**: Do **not** commit `org.gradle.java.home` to `gradle.properties`.
 > If you need to pin a specific local JDK, set it in your personal `~/.gradle/gradle.properties` file instead:
@@ -83,7 +83,7 @@ The tests run on the JVM, so for `crap` the code for iOS always counts as untest
 > This keeps machine-specific paths out of version control and prevents CI failures.
 
 ### CI/CD Pipeline
-- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the tests, compile the iOS code and build a debug APK. Compiler warnings fail the build.
+- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the tests, compile the iOS code and build a debug APK. Compiler warnings, complex functions without enough tests and repeated code fail the build.
 - **APK Check**: The build fails if the APK asks for a new permission or is not signed with the shared debug key.
 - **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
 - **GitHub Artifacts**: The APK of every build is in the "Actions" tab for 14 days, for trying a change before its release.

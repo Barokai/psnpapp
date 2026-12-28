@@ -14,10 +14,10 @@ PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trop
 - `./gradlew :shared:compileTestKotlinIosSimulatorArm64`: compile the iOS code (works without macOS).
 - `./gradlew spotlessApply`: format the code (ktlint, rules in `.editorconfig`). `spotlessCheck` only checks.
 - `./gradlew :androidApp:lintDebug`: Android Lint; warnings count as errors.
-- `./gradlew crap duplicates`: list functions that are too complex for their tests (CRAP score of 10 or more) and repeated code. `./gradlew mutants -Pclasses=GuideTable*`: list changes to those classes that no test notices; without `-Pclasses` it takes about two minutes. They only report (`gradle/quality.gradle.kts`) and are not part of CI.
+- `./gradlew crap duplicates`: fail on functions that are too complex for their tests (CRAP score of 10 or more; for iOS code, which the tests cannot reach, a complexity of 10) and on repeated code. `./gradlew mutants -Pclasses=GuideTable*`: list changes to those classes that no test notices; without `-Pclasses` it takes about two minutes, only reports, and is not part of CI. All three are in `gradle/quality.gradle.kts`. Split or test the code instead of raising a limit.
 - `./gradlew installDebug`: install on a device/emulator.
 - `./gradlew clean` / `cleanup.sh`: clean build output and IDE state (the script deletes `.idea`, `.gradle`, `build`, iOS Pods).
-- CI runs all of the tasks above except the reports, `installDebug` and `clean`; run them before pushing.
+- CI runs all of the tasks above except `mutants`, `installDebug` and `clean`; run them before pushing.
 - Compiler warnings fail the build, deprecated calls included. Lint does not cover `shared/`, so this is its static analysis.
 - Requires JDK 17.
 

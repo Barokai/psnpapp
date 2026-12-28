@@ -1,8 +1,8 @@
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
-// Reports that show where the code needs work. They do not fail the build.
-// crap: complex functions with few tests, duplicates: repeated code, mutants: changes to the code that no test notices.
+// Shows where the code needs work. crap (complex functions with few tests) and duplicates (repeated code) fail if they find
+// something, and CI runs them. mutants (changes to the code that no test notices) only reports.
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
@@ -31,7 +31,7 @@ fun JavaExec.runPmd(vararg arguments: String) {
     inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
     val list = temporaryDir.resolve("files.txt")
     doFirst { list.writeText(sources.files.sorted().joinToString("\n")) }
-    args(*arguments, "--file-list", list, "--no-fail-on-violation")
+    args(*arguments, "--file-list", list)
 }
 
 val findFunctions = tasks.register<JavaExec>("findFunctions") {
@@ -40,12 +40,12 @@ val findFunctions = tasks.register<JavaExec>("findFunctions") {
     inputs.file(rules)
     outputs.file(report)
     runPmd("check", "--rulesets", "$rules", "--format", "xml", "--report-file", "$report", "--threads", "1C")
-    args("--no-cache", "--no-progress")
+    args("--no-cache", "--no-progress", "--no-fail-on-violation")
 }
 
 tasks.register<JavaExec>("duplicates") {
     group = "verification"
-    description = "Lists code that is repeated, tests left out."
+    description = "Fails if code is repeated, tests left out."
     runPmd("cpd", "--language", "kotlin", "--minimum-tokens", "50")
 }
 
@@ -85,6 +85,9 @@ fun sourceKey(file: File): SourceKey {
 
 data class Score(val place: String, val name: String, val complexity: Int, val coverage: Double) {
     val crap = complexity * complexity * Math.pow(1 - coverage, 3.0) + complexity
+
+    /** The tests run on the JVM and cannot reach the code for iOS, so only its complexity counts. */
+    val isTooHigh = (if ("/iosMain/" in place) complexity.toDouble() else crap) >= 10
 }
 
 fun scores(file: File, violations: List<Element>, coverage: Map<Int, Boolean>): List<Score> {
@@ -108,7 +111,7 @@ fun scores(file: File, violations: List<Element>, coverage: Map<Int, Boolean>): 
 
 tasks.register("crap") {
     group = "verification"
-    description = "Lists functions that are too complex for the tests they have (CRAP score of 10 or more)."
+    description = "Fails if functions are too complex for the tests they have (CRAP score of 10 or more)."
     val coverageReports = listOf(
         shared.layout.buildDirectory.file("reports/kover/report.xml"),
         project(":androidApp").layout.buildDirectory.file("reports/kover/reportDebug.xml")
@@ -120,14 +123,17 @@ tasks.register("crap") {
             val file = file(entry.getAttribute("name"))
             scores(file, entry.all("violation"), coverage[sourceKey(file)].orEmpty())
         }
-        val high = all.filter { it.crap >= 10 }.sortedByDescending { it.crap }
-        println("  CRAP  complexity  coverage")
+        check(all.isNotEmpty() && all.any { it.coverage > 0 }) { "Found no functions, or no coverage" }
+        val high = all.filter { it.isTooHigh }.sortedByDescending { it.crap }
+        if (high.isNotEmpty()) println("  CRAP  complexity  coverage")
         high.forEach {
             println(
                 "%6.0f  %10d  %7.0f%%  %s (%s)".format(it.crap, it.complexity, it.coverage * 100, it.name, it.place)
             )
         }
-        println("${high.size} of ${all.size} functions have a score of 10 or more.")
+        val result = "${high.size} of ${all.size} functions are too complex for their tests."
+        if (high.isNotEmpty()) throw GradleException("$result Split or test them.")
+        println(result)
     }
 }
 
