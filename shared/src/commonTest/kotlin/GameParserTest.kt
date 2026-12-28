@@ -97,4 +97,12 @@ class GameParserTest {
             ).details
         )
     }
+
+    @Test
+    fun readsNumbersFromAThousandOn() {
+        val details = parseGame(
+            """<table class="box"><tr><td><span class="small-info"><b>75</b> of <b>1,590</b></span></td></tr></table>"""
+        ).details
+        assertEquals(75 to 1590, details.earnedCount to details.totalCount)
+    }
 }
