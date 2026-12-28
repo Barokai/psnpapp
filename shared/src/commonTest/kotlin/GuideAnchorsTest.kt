@@ -34,4 +34,13 @@ class GuideAnchorsTest {
         val nodes = listOf(SectionHeader("No link", ""), SectionHeader("One", "x"), SectionHeader("Two", "x"))
         assertEquals(mapOf("x" to 1), nodes.anchorIndexes())
     }
+
+    @Test
+    fun countsTheDetailsBeforeAnAnchorInATrophy() {
+        val text = GuideNode.Paragraph(emptyList())
+        assertEquals(
+            mapOf("a" to 0, "nested" to 3),
+            listOf(trophy("a", text, SectionHeader("", "nested"))).anchorIndexes()
+        )
+    }
 }

@@ -50,4 +50,7 @@ class GuideSearchTest {
         assertEquals(listOf(0..1, 2..3), "aaaa".rangesOf("aa"))
         assertTrue("Owl".rangesOf("").isEmpty())
     }
+
+    @Test
+    fun findsTwoLetters() = assertEquals(5, guide.findText("la").size)
 }

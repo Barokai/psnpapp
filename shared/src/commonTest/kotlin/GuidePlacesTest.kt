@@ -64,4 +64,16 @@ class GuidePlacesTest {
     fun startsAgainAfterUnreadableData() {
         assertNull(GuidePlaces(MapSettings("guide_places" to "[old]"))[farm])
     }
+
+    @Test
+    fun theFirstItemOfASectionBelongsToIt() {
+        assertEquals(GuidePlace("2-roadmap", 0, 4, 0), sections.placeAt(4, 0))
+    }
+
+    @Test
+    fun remembersAPlaceInsideOfTheFirstItem() {
+        val places = GuidePlaces(MapSettings())
+        places[farm] = sections.placeAt(0, 30)
+        assertEquals(30, places[farm]?.offset)
+    }
 }
