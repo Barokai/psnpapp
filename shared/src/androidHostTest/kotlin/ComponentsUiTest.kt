@@ -92,7 +92,8 @@ class ComponentsUiTest : UiTest() {
     fun guidesOnTheDeviceCanBeRemoved() {
         runBlocking { saved.open(url, emptyMap(), site) }
         show { SavedGuideList(saved) }
-        listOf("Guides on this device", "Moon Farm", "Loaded just now", "1 KB").forEach(::isShown)
+        listOf("Guides on this device", "Moon Farm", "Loaded just now").forEach(::isShown)
+        waitFor("1 KB")
         compose.onNodeWithContentDescription("Remove Moon Farm").performClick()
         click("Remove from this device")
         compose.onNodeWithText("Guides on this device").assertDoesNotExist()
