@@ -38,6 +38,12 @@ PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trop
 - Keep `docs/PLAN.md` current: remove an item in the PR that finishes it, add new ones when they are decided. The repo is public, so describe ideas on their own and do not name the maintainer's other projects.
 - When behavior, build steps or CI change, update `README.md` (build/CI/architecture sections) and `CONTRIBUTING.md` in the same PR.
 
+## Every change
+1. **Make it work.** Write the test first and see it fail for the expected reason; before a refactoring, write tests that pass on the old code. Then make the smallest change that solves the problem, and fix causes, not symptoms. No honest test possible? Say so in the PR instead of writing a bad one.
+2. **Make it right.** Remove dead code before adding any, and keep each decision in one place. Test what a user or caller sees, not how the code does it.
+3. **Measure.** Run `./gradlew crap duplicates`: every function you touched stays below a CRAP score of 10 (split it, test it, or both), and nothing is repeated. For changed logic also run `mutants` on those classes and cover the changes that no test noticed, unless they make no difference.
+4. **Report.** Commit in small steps that say why. The PR says what was checked, and what was not.
+
 ## Emulator
 - This project uses the AVD `psnp_emu`. Every project has its own, named after the app (`<app>_emu`); never install, tap or type in another project's emulator, and never stop it.
 - Several emulators can run at once, so find the right one with `adb -s <serial> emu avd name` and pass `-s <serial>` to every `adb` command. `./gradlew installDebug` installs on all connected devices: set `ANDROID_SERIAL` first.
