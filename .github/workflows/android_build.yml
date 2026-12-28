@@ -35,7 +35,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Check Format, Lint, Test, Compile iOS Code and Build Debug APK
-        run: ./gradlew --continue spotlessCheck :androidApp:lintDebug :shared:testAndroidHostTest :shared:compileTestKotlinIosSimulatorArm64 :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
+        run: ./gradlew --continue spotlessCheck :androidApp:lintDebug :shared:testAndroidHostTest :androidApp:testDebugUnitTest :shared:compileTestKotlinIosSimulatorArm64 :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
 
       - name: Check Permissions and Signature of the APK
         run: bash .github/scripts/check_apk.sh androidApp/build/outputs/apk/debug/*.apk

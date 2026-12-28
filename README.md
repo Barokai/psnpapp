@@ -65,7 +65,7 @@ To format the code and run the static analysis:
 
 To run the tests, for parsing and for what the user sees (no device needed):
 ```bash
-./gradlew :shared:testAndroidHostTest
+./gradlew :shared:testAndroidHostTest :androidApp:testDebugUnitTest
 ```
 
 To see where the code needs work (these only report, they never fail the build):
@@ -73,7 +73,7 @@ To see where the code needs work (these only report, they never fail the build):
 ./gradlew crap duplicates                # complex functions with few tests, and repeated code
 ./gradlew mutants -Pclasses=GuideTable*  # changes to these classes that no test notices
 ```
-The coverage behind `crap` comes from the tests in `shared`, so code for Android widgets and iOS always counts as untested.
+The tests run on the JVM, so for `crap` the code for iOS always counts as untested.
 
 > **Note for developers**: Do **not** commit `org.gradle.java.home` to `gradle.properties`.
 > If you need to pin a specific local JDK, set it in your personal `~/.gradle/gradle.properties` file instead:

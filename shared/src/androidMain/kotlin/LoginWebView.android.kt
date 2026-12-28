@@ -22,7 +22,7 @@ actual fun LoginWebView(onCookiesReceived: (String) -> Unit) {
                 webViewClient = object : WebViewClient() {
                     override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                         super.onPageStarted(view, url, favicon)
-                        if (url.trimEnd('/') == "https://psnprofiles.com" || url == "https://psnprofiles.com/") {
+                        if (url.trimEnd('/') == "https://psnprofiles.com") {
                             // After success, it redirects to the front page
                             view.visibility = android.view.View.INVISIBLE
                         }

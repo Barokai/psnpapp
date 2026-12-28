@@ -10,7 +10,7 @@ PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trop
 
 ## Commands
 - `./gradlew :androidApp:assembleDebug`: build the debug APK.
-- `./gradlew :shared:testAndroidHostTest`: run all tests on the JVM (no device needed): `shared/src/commonTest`, and the UI tests in `shared/src/androidHostTest` (Robolectric; extend `UiTest`, end the name with `UiTest`, because `mutants` leaves those out).
+- `./gradlew :shared:testAndroidHostTest :androidApp:testDebugUnitTest`: run all tests on the JVM (no device needed): `shared/src/commonTest`, the tests of the widgets and of `MainActivity` in `androidApp/src/test` (extend `AppTest`), and the UI tests in `shared/src/androidHostTest` (Robolectric; extend `UiTest`, end the name with `UiTest`, because `mutants` leaves those out).
 - `./gradlew :shared:compileTestKotlinIosSimulatorArm64`: compile the iOS code (works without macOS).
 - `./gradlew spotlessApply`: format the code (ktlint, rules in `.editorconfig`). `spotlessCheck` only checks.
 - `./gradlew :androidApp:lintDebug`: Android Lint; warnings count as errors.

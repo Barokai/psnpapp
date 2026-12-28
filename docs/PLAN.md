@@ -8,10 +8,8 @@ urgent comes up. Finished items are removed; they are described in the [README](
 1. **Permission:** ask PSNProfiles whether the app may read its pages and keep copies on the device, and change the app if
    they want something different.
 
-2. **Simpler code, better tests:** go through the code once with the reports `crap`, `duplicates` and `mutants`, one pull
-   request per area: widgets and the code for Android and iOS.
-3. **Keep it that way:** let the build fail on complex untested functions and repeated code, and look at the mutants once
-   a month.
+2. **Keep the code simple:** let the build fail on complex untested functions and repeated code, and look at the
+   mutants once a month.
 
 ## Help wanted
 
