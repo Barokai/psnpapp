@@ -174,19 +174,22 @@ class GuideUiTest : UiTest() {
         assertEquals(listOf("#Platinum", "#Gold", "#Silver"), opened)
     }
 
+    /** Pictures load in the background. */
+    private fun waitForPictures(description: String, count: Int) = compose.waitUntil(10_000) {
+        compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().size == count
+    }
+
     @Test
     fun aTrophyShowsAllItsParts() {
         showGuide(trophy("Owl", false, text("Look up"), text("Look down")), trophy("Fox", true))
         listOf("Owl", "Look up", "Look down", "Fox").forEach(::isShown)
-        assertEquals(2, compose.onAllNodesWithContentDescription("Trophy Image").fetchSemanticsNodes().size)
+        waitForPictures("Trophy Image", 2)
     }
 
     @Test
     fun aTappedPictureOpensWithTheOthersNextToIt() {
         showGuide(trophy("Owl", false, picture("a"), picture("b")), GuideNode.GenericBox(listOf(picture("c"))))
-        compose.waitUntil(10_000) {
-            compose.onAllNodesWithContentDescription("Guide Image").fetchSemanticsNodes().size == 3
-        }
+        waitForPictures("Guide Image", 3)
         clickPicture(1)
         clickPicture(2)
         compose.onNodeWithContentDescription("Trophy Image").performClick()
