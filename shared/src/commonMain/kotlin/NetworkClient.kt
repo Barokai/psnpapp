@@ -1,12 +1,16 @@
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestPipeline
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.HttpReceivePipeline
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.request
 import io.ktor.http.Cookie
 import io.ktor.http.HttpHeaders
+import io.ktor.http.isSuccess
 import io.ktor.http.setCookie
 import io.ktor.util.date.GMTDate
+import kotlinx.coroutines.CancellationException
 
 object NetworkClient {
     val client: HttpClient by lazy {
@@ -19,6 +23,18 @@ object NetworkClient {
             }
         }
     }
+
+    /** Without the session, which image servers do not need: guides show pictures of other sites too. */
+    val pictures: HttpClient by lazy { HttpClient() }
+}
+
+/** The bytes of a picture, or null if it cannot be loaded. */
+suspend fun loadImage(url: String, client: HttpClient = NetworkClient.pictures): ByteArray? = try {
+    client.get(url).takeIf { it.status.isSuccess() }?.bodyAsBytes()?.takeIf { it.isNotEmpty() }
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    null
 }
 
 /**

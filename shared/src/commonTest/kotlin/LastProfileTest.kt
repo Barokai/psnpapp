@@ -73,6 +73,7 @@ class LastProfileTest {
     fun isOldAfterTwoHoursOrWithoutData() = runTest {
         assertTrue(last.isOld)
         last.refresh(site())
+        assertFalse(last.isOld)
         time += 2 * 60 * 60 * 1000L - 1
         assertFalse(last.isOld)
         time++
@@ -123,6 +124,7 @@ class LastProfileTest {
         )
         last.refresh(repository)
         assertNull(last.snapshot)
+        assertEquals(RefreshProblem.SIGNED_OUT, last.problem)
     }
 
     @Test
@@ -148,5 +150,12 @@ class LastProfileTest {
         assertFalse(isGamePage(".example.com/trophies/1"))
         assertFalse(isGamePage("/trophies/../logout"))
         assertFalse(isGamePage("/logout"))
+    }
+
+    @Test
+    fun signingOutForgetsTheProblem() = runTest {
+        last.refresh(site(status = HttpStatusCode.TooManyRequests))
+        last.clear()
+        assertNull(last.problem)
     }
 }

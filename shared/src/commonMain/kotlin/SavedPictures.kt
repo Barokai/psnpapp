@@ -1,20 +1,20 @@
 package repository
 
+import deleteFile
+import deleteFilesIn
+import filesIn
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsBytes
 import io.ktor.http.Url
-import io.ktor.http.isSuccess
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
-import kotlinx.io.IOException
-import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
+import loadImage
+import readFile
+import replaceFile
 
 /** How many pictures are loaded at the same time, so as not to flood the sites. */
 private const val PARALLEL_LOADS = 4
@@ -23,20 +23,7 @@ private const val PARALLEL_LOADS = 4
 internal class SavedPictures(private val directory: Path) {
     fun has(url: String): Boolean = SystemFileSystem.exists(file(url))
 
-    fun read(url: String): ByteArray? {
-        val file = file(url)
-        return try {
-            if (SystemFileSystem.exists(file)) {
-                SystemFileSystem.source(file).buffered().use {
-                    it.readByteArray()
-                }
-            } else {
-                null
-            }
-        } catch (_: IOException) {
-            null
-        }
-    }
+    fun read(url: String): ByteArray? = readFile(file(url)) { it.readByteArray() }
 
     /**
      * Makes [directory] hold exactly the pictures at [urls] and returns how many could not be loaded.
@@ -44,8 +31,8 @@ internal class SavedPictures(private val directory: Path) {
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun load(urls: List<String>, client: HttpClient, onProgress: (done: Int, total: Int) -> Unit): Int {
-        deleteExcept(urls.map { file(it).name })
-        val missing = urls.filter { !SystemFileSystem.exists(file(it)) }
+        deleteFilesIn(directory, except = urls.mapTo(mutableSetOf()) { file(it).name })
+        val missing = urls.filterNot(::has)
         if (missing.isEmpty()) return 0
         var done = urls.size - missing.size
         var failed = 0
@@ -58,51 +45,16 @@ internal class SavedPictures(private val directory: Path) {
     }
 
     fun delete() {
-        deleteExcept(emptyList())
-        try {
-            SystemFileSystem.delete(directory, mustExist = false)
-        } catch (_: IOException) {
-            // What is left is deleted when the guide is kept again, or with all others.
-        }
+        deleteFilesIn(directory)
+        deleteFile(directory)
     }
 
     /** How many bytes all pictures take. */
-    fun size(): Long = try {
-        if (SystemFileSystem.exists(directory)) {
-            SystemFileSystem.list(directory).sumOf { SystemFileSystem.metadataOrNull(it)?.size ?: 0 }
-        } else {
-            0
-        }
-    } catch (_: IOException) { // removed at the same time
-        0
-    }
+    fun size(): Long = filesIn(directory).sumOf { SystemFileSystem.metadataOrNull(it)?.size ?: 0 }
 
-    private suspend fun save(url: String, client: HttpClient): Boolean = try {
-        val response = client.get(url)
-        val bytes = response.bodyAsBytes()
-        if (response.status.isSuccess() && bytes.isNotEmpty()) {
-            SystemFileSystem.createDirectories(directory)
-            val unfinished = Path(directory, file(url).name + ".part")
-            SystemFileSystem.sink(unfinished).buffered().use { it.write(bytes) }
-            SystemFileSystem.atomicMove(unfinished, file(url))
-            true
-        } else {
-            false
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) { // no connection, or no space left
-        false
-    }
-
-    private fun deleteExcept(names: List<String>) {
-        val kept = names.toSet()
-        try {
-            if (!SystemFileSystem.exists(directory)) return
-            SystemFileSystem.list(directory).filter { it.name !in kept }.forEach { SystemFileSystem.delete(it) }
-        } catch (_: IOException) {
-            // The next time tries again.
-        }
+    private suspend fun save(url: String, client: HttpClient): Boolean {
+        val bytes = loadImage(url, client) ?: return false
+        return replaceFile(file(url)) { it.write(bytes) }
     }
 
     /** Written the way the image library has the address, and with a hash, because long names are cut. */

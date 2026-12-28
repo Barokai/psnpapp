@@ -41,4 +41,9 @@ class PictureGroupsTest {
         val icon = GuideNode.ImageNode("https://psnprofiles.com/lib/img/icons/40-gold.png")
         assertEquals(listOf("ab", "ab", "ab"), groups(box("a", "b"), icon, picture("a")))
     }
+
+    @Test
+    fun picturesBeforeATrophyStayInTheirSection() {
+        assertEquals(listOf("ab", "ab", "ab", "c"), groups(section("1"), box("a"), picture("b"), trophy("c")))
+    }
 }

@@ -3,19 +3,22 @@ package repository
 import AppSettings
 import NetworkClient
 import com.russhwolf.settings.Settings
+import deleteFile
+import deleteFilesIn
+import filesIn
 import filesPath
 import io.ktor.client.HttpClient
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.io.IOException
-import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import readFile
+import replaceFile
 
 @Serializable
 data class SavedGuide(
@@ -96,7 +99,7 @@ class SavedGuides(
     suspend fun keepPictures(
         guideUrl: String,
         nodes: List<GuideNode>,
-        client: HttpClient = pictureClient,
+        client: HttpClient = NetworkClient.pictures,
         onProgress: (done: Int, total: Int) -> Unit
     ): Int = withContext(Dispatchers.Default) {
         val guide = find(guideUrl) ?: return@withContext 0
@@ -139,28 +142,15 @@ class SavedGuides(
         guides.filter { it.hasPictures }.firstNotNullOfOrNull { pictures(it).read(url) }
 
     fun clear() {
-        try {
-            if (SystemFileSystem.exists(picturesDirectory)) {
-                SystemFileSystem.list(picturesDirectory).forEach { SavedPictures(it).delete() }
-                SystemFileSystem.delete(picturesDirectory)
-            }
-        } catch (_: IOException) {
-            // A picture is still being written; the next time tries again.
-        }
+        filesIn(picturesDirectory).forEach { SavedPictures(it).delete() }
+        deleteFile(picturesDirectory)
         settings.remove(KEY)
-        deleteFilesExcept(emptyList())
+        deleteFilesIn(directory)
     }
 
     /** A guide is only listed once its file is complete. If that fails, the guide is just not kept. */
     private fun save(guide: SavedGuide, html: String) {
-        try {
-            SystemFileSystem.createDirectories(directory)
-            val unfinished = Path(directory, "unfinished")
-            SystemFileSystem.sink(unfinished).buffered().use { it.writeString(html) }
-            SystemFileSystem.atomicMove(unfinished, file(guide.url))
-        } catch (_: IOException) {
-            return
-        }
+        if (!replaceFile(file(guide.url)) { it.writeString(html) }) return
         val kept = guide.copy(hasPictures = isKept(guide.url))
         guides = (listOf(kept) + guides.filter { it.url != guide.url }).withoutOldOnes()
         deleteFilesExcept(guides)
@@ -179,25 +169,16 @@ class SavedGuides(
 
     private fun read(url: String): OpenedGuide? {
         val guide = guides.find { it.url == url } ?: return null
+        val html = readFile(file(url)) { it.readString() } ?: return null
         return try {
-            val html = SystemFileSystem.source(file(url)).buffered().use { it.readString() }
             OpenedGuide(GuideRepository.readGuide(html), guide.savedAt)
-        } catch (_: IOException) {
-            null
         } catch (_: PageError.Unreadable) {
             null
         }
     }
 
-    private fun deleteFilesExcept(kept: List<SavedGuide>) {
-        val keptFiles = kept.map { file(it.url).name }
-        try {
-            if (!SystemFileSystem.exists(directory)) return
-            SystemFileSystem.list(directory).filter { it.name !in keptFiles }.forEach { SystemFileSystem.delete(it) }
-        } catch (_: IOException) {
-            // The next guide that is saved tries again.
-        }
-    }
+    private fun deleteFilesExcept(kept: List<SavedGuide>) =
+        deleteFilesIn(directory, except = kept.mapTo(mutableSetOf()) { file(it.url).name })
 
     private val picturesDirectory = Path("$directory-pictures")
 
@@ -210,9 +191,6 @@ class SavedGuides(
         private const val KEY = "saved_guides"
     }
 }
-
-/** Without the session, because guides show pictures of other sites too. */
-private val pictureClient by lazy { HttpClient() }
 
 val savedGuides by lazy { SavedGuides(AppSettings.settings, Path(filesPath, "guides")) }
 

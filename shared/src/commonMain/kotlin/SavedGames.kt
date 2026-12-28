@@ -2,14 +2,13 @@ package repository
 
 import JsonFile
 import NetworkClient
+import filesIn
 import filesPath
 import io.ktor.client.HttpClient
 import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.io.IOException
 import kotlinx.io.files.Path
-import kotlinx.io.files.SystemFileSystem
 import kotlinx.serialization.Serializable
 
 /** [savedAt] is the time of the copy, or null for a game that was just loaded. */
@@ -48,11 +47,7 @@ class SavedGames(
         files.sortedByDescending { it.load()?.savedAt ?: 0 }.drop(limit).forEach { it.clear() }
     }
 
-    private fun files(): List<JsonFile<GameCopy>> = try {
-        if (SystemFileSystem.exists(directory)) SystemFileSystem.list(directory).map(::jsonFile) else emptyList()
-    } catch (_: IOException) {
-        emptyList()
-    }
+    private fun files(): List<JsonFile<GameCopy>> = filesIn(directory).map(::jsonFile)
 
     private fun file(gameHref: String) =
         jsonFile(Path(directory, gameHref.trim('/').replace(Regex("[^A-Za-z0-9_-]+"), ".")))
