@@ -9,7 +9,7 @@ urgent comes up. Finished items are removed; they are described in the [README](
    they want something different.
 
 2. **Simpler code, better tests:** go through the code once with the reports `crap`, `duplicates` and `mutants`, one pull
-   request per area: guide parsing; profile, games and network; saved data and settings; guide components; screens;
+   request per area: profile, games and network; saved data and settings; guide components; screens;
    widgets and the code for Android and iOS.
 3. **Keep it that way:** let the build fail on complex untested functions and repeated code, and look at the mutants once
    a month.

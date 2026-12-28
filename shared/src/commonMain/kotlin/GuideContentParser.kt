@@ -10,13 +10,15 @@ internal fun parseContent(parent: Element): List<GuideNode> = GuideContentParser
 /** How the text at one place in the page looks and where it links to. */
 private data class TextContext(val isBold: Boolean = false, val isItalic: Boolean = false, val link: String? = null)
 
+/** A piece of a paragraph. If it is a [picture], it is only a small one in case there is text next to it. */
+private class Piece(val span: TextSpan, val picture: GuideNode.ImageNode? = null) {
+    val isText get() = span.iconUrl == null && span.text.isNotBlank()
+}
+
 /** Collects pieces of text until something ends the paragraph. */
 private class GuideContentParser {
     private val nodes = mutableListOf<GuideNode>()
-    private val spans = mutableListOf<TextSpan>()
-
-    /** Those of [spans] that are only small pictures if there is text next to them. */
-    private val pictures = mutableMapOf<TextSpan, GuideNode.ImageNode>()
+    private val pieces = mutableListOf<Piece>()
 
     fun parse(parent: Element): List<GuideNode> {
         parent.childNodes().filterNot { it is Element && it.isEmptyHeading() }.forEach { read(it, TextContext()) }
@@ -27,28 +29,23 @@ private class GuideContentParser {
     private fun Element.isEmptyHeading() = (hasClass("title") || tagName() in listOf("h3", "h4")) && text().isEmpty()
 
     private fun endParagraph(isHeader: Boolean = false) {
-        if (pictures.isEmpty() || spans.any { it.iconUrl == null && it.text.isNotBlank() }) {
-            addParagraph(spans.toList(), isHeader)
-        } else {
-            addWithLargePictures(isHeader)
+        val hasText = pieces.any { it.isText }
+        val spans = mutableListOf<TextSpan>()
+        for (piece in pieces) {
+            if (piece.picture == null || hasText) {
+                spans.add(piece.span)
+            } else {
+                addParagraph(spans, isHeader)
+                nodes.add(piece.picture)
+                spans.clear()
+            }
         }
-        spans.clear()
-        pictures.clear()
+        addParagraph(spans, isHeader)
+        pieces.clear()
     }
 
     private fun addParagraph(spans: List<TextSpan>, isHeader: Boolean) {
-        if (spans.any { it.text.isNotBlank() }) nodes.add(GuideNode.Paragraph(spans, isHeader))
-    }
-
-    private fun addWithLargePictures(isHeader: Boolean) {
-        var start = 0
-        spans.forEachIndexed { index, span ->
-            val picture = pictures[span] ?: return@forEachIndexed
-            addParagraph(spans.subList(start, index).toList(), isHeader)
-            nodes.add(picture)
-            start = index + 1
-        }
-        addParagraph(spans.drop(start), isHeader)
+        if (spans.any { it.text.isNotBlank() }) nodes.add(GuideNode.Paragraph(spans.toList(), isHeader))
     }
 
     private fun addBlock(node: GuideNode?) {
@@ -57,7 +54,7 @@ private class GuideContentParser {
     }
 
     private fun addText(text: String, context: TextContext) {
-        if (text.isNotEmpty()) spans.add(TextSpan(text, context.isBold, context.isItalic, context.link))
+        if (text.isNotEmpty()) pieces.add(Piece(TextSpan(text, context.isBold, context.isItalic, context.link)))
     }
 
     /** Some editors of guides lose the class, but not the folder with the icons of the site. */
@@ -69,7 +66,7 @@ private class GuideContentParser {
         // Some guides call every trophy just "Trophy", but the picture says which one it is.
         val type = listOf("Platinum", "Gold", "Silver", "Bronze").find { url.endsWith("/${it.lowercase()}.png") }
         val name = type ?: image.attr("alt").ifBlank { "Icon" }
-        spans.add(TextSpan(name, link = context.link, iconUrl = url))
+        pieces.add(Piece(TextSpan(name, link = context.link, iconUrl = url)))
     }
 
     /**
@@ -79,9 +76,22 @@ private class GuideContentParser {
     private fun addPicture(image: Element, context: TextContext) {
         val node = parseImage(image)
         if (node !is GuideNode.ImageNode || !image.hasClass("fr-dii")) return addBlock(node)
-        val span = TextSpan("Picture", link = context.link, iconUrl = node.url)
-        spans.add(span)
-        pictures[span] = node
+        pieces.add(Piece(TextSpan("Picture", link = context.link, iconUrl = node.url), node))
+    }
+
+    private fun readImage(image: Element, context: TextContext) = when {
+        image.isInlineIcon() -> addIcon(image, context)
+
+        // Drawn by the style sheet of the site, so there is no picture to show.
+        image.hasClass("icon-sprite") -> image.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
+
+        else -> addPicture(image, context)
+    }
+
+    private fun readSpan(span: Element, context: TextContext) {
+        if (!span.hasClass("tag")) return readChildren(span, context.withClassesOf(span))
+        val text = span.text().trim()
+        addBlock(if (text.isEmpty()) null else GuideNode.TagNode(text, tagColor(span)))
     }
 
     private fun readChildren(element: Element, context: TextContext) =
@@ -105,7 +115,7 @@ private class GuideContentParser {
 
     private fun readTag(element: Element, context: TextContext) {
         when (val tag = element.tagName().lowercase()) {
-            "br", "p", "div", "li", "ul", "ol" -> {
+            "br", "hr", "p", "div", "li", "ul", "ol" -> {
                 endParagraph()
                 readChildren(element, context)
                 endParagraph()
@@ -117,29 +127,14 @@ private class GuideContentParser {
                 endParagraph(isHeader = true)
             }
 
-            "hr" -> endParagraph()
-
             "table" -> {
                 endParagraph()
                 nodes.addAll(parseTable(element))
             }
 
-            "span" -> if (element.hasClass("tag")) {
-                val text = element.text().trim()
-                addBlock(if (text.isEmpty()) null else GuideNode.TagNode(text, tagColor(element)))
-            } else {
-                readChildren(element, context.withClassesOf(element))
-            }
+            "span" -> readSpan(element, context)
 
-            "img" -> when {
-                element.isInlineIcon() -> addIcon(element, context)
-
-                // Drawn by the style sheet of the site, so there is no picture to show.
-                element.hasClass("icon-sprite") ->
-                    element.attr("alt").let { if (it.isNotEmpty()) addText("[$it]", context) }
-
-                else -> addPicture(element, context)
-            }
+            "img" -> readImage(element, context)
 
             "iframe" -> addBlock(parseVideoFrame(element))
 
@@ -148,14 +143,14 @@ private class GuideContentParser {
                 context.withClassesOf(element).copy(link = resolveLink(element.attr("href")) ?: context.link)
             )
 
-            else -> readChildren(
-                element,
-                context.copy(
-                    isBold = context.isBold || tag == "b" || tag == "strong",
-                    isItalic = context.isItalic || tag == "i" || tag == "em"
-                )
-            )
+            else -> readChildren(element, context.withStyleOf(tag))
         }
+    }
+
+    private fun TextContext.withStyleOf(tag: String) = when (tag) {
+        "b", "strong" -> copy(isBold = true)
+        "i", "em" -> copy(isItalic = true)
+        else -> this
     }
 
     private fun TextContext.withClassesOf(element: Element) =
