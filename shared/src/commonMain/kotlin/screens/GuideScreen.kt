@@ -1,29 +1,28 @@
 package screens
 
 import AppSettings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.BackButton
+import components.Dot
 import components.FullscreenPictures
 import components.GuidePlaceholder
 import components.GuideSearch
@@ -31,13 +30,18 @@ import components.GuideSearchBar
 import components.HideEarnedSwitch
 import components.KeepGuideButton
 import components.KeepGuideNotice
+import components.KeptGuide
 import components.LocalGuideSearch
 import components.OnBack
 import components.PageErrorMessage
+import components.PageState
+import components.PullToRefresh
 import components.SavedCopyNotice
+import components.ScrollToTopButton
 import components.SearchField
 import components.earnedText
 import components.hexColor
+import components.isAwayFromTop
 import components.rememberKeptGuide
 import components.rememberPage
 import components.renderGuideNodes
@@ -48,6 +52,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import repository.GuideLink
 import repository.GuideNode
+import repository.OpenedGuide
 import repository.anchorIndexes
 import repository.guidePlaces
 import repository.indexOf
@@ -73,210 +78,198 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
         return guidePlaces[guideUrl]?.let { anchorIndexes.indexOf(it) to it.offset }
     }
 
-    @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
+    /** Only the first list with content knows where to start; its state then survives like any other. */
     @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.current
-        val page = rememberPage { savedGuides.open(guideUrl, trophies) }
-        val guideNodes = page.content?.nodes
-        val keptGuide = rememberKeptGuide(guideUrl, page.content)
-        var localHideEarned by remember {
-            mutableStateOf(AppSettings.hideEarnedTrophies && trophies[trophyName] != true)
-        }
-        var showTocMenu by remember { mutableStateOf(false) }
-        val coroutineScope = rememberCoroutineScope()
-        val pinnedTitleHeight = with(LocalDensity.current) { 72.dp.roundToPx() }
-        var openedPictures by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
-
-        val pullRefreshState = rememberPullRefreshState(
-            refreshing = page.isReloading,
-            onRefresh = page::reload
-        )
-
-        val search = remember { GuideSearch() }
-
-        // Native offline-ready data filtering mapped precisely to the local toggle
-        val filteredNodes = remember(guideNodes, localHideEarned) {
-            val markedNodes = guideNodes?.markEarned(trophies)
-            if (localHideEarned) markedNodes?.withoutEarned() else markedNodes
-        }
-
-        val docTitleNode = guideNodes?.firstOrNull { it is GuideNode.GuideTitle } as? GuideNode.GuideTitle
-        val appBarTitle = docTitleNode?.title ?: "Trophy guide"
-        val tocNode = filteredNodes?.firstOrNull { it is GuideNode.TableOfContents } as? GuideNode.TableOfContents
-
-        val anchorIndexMap = remember(filteredNodes) { filteredNodes.orEmpty().anchorIndexes() }
-
-        // Only the first list with content knows where to start; its state then survives like any other.
-        val listState = key(filteredNodes != null) {
-            val start = remember { startPlace(filteredNodes.orEmpty(), anchorIndexMap) }
+    private fun rememberListState(nodes: List<GuideNode>?, anchorIndexes: Map<String, Int>): LazyListState =
+        key(nodes != null) {
+            val start = remember { startPlace(nodes.orEmpty(), anchorIndexes) }
             rememberLazyListState(start?.first ?: 0, start?.second ?: 0)
         }
-        // Whenever the list rests, because nothing tells the app before it is removed from memory.
-        LaunchedEffect(anchorIndexMap, listState) {
-            if (filteredNodes == null) return@LaunchedEffect
-            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
-                .drop(1)
-                .collectLatest { (index, offset) ->
-                    delay(300)
-                    guidePlaces[guideUrl] = anchorIndexMap.placeAt(index, offset)
-                }
-        }
 
-        LaunchedEffect(filteredNodes, search.input) { search.find(filteredNodes.orEmpty()) }
-        LaunchedEffect(search.current) {
-            // Below the pinned title, which would cover the text.
-            search.current?.let { listState.scrollToItem(it.item, if (it.paragraph == null) 0 else -pinnedTitleHeight) }
+    @Composable
+    override fun Content() {
+        val page = rememberPage { savedGuides.open(guideUrl, trophies) }
+        val nodes = page.content?.nodes
+        val keptGuide = rememberKeptGuide(guideUrl, page.content)
+        var hideEarned by remember {
+            mutableStateOf(AppSettings.hideEarnedTrophies && trophies[trophyName] != true)
         }
+        var openedPictures by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
+        val search = remember { GuideSearch() }
+        val shownNodes = remember(nodes, hideEarned) { nodes?.shown(hideEarned) }
+        val anchorIndexes = remember(shownNodes) { shownNodes.orEmpty().anchorIndexes() }
+
+        val listState = rememberListState(shownNodes, anchorIndexes)
+        if (shownNodes != null) RememberPlace(anchorIndexes, listState)
+        ShowMatches(search, shownNodes.orEmpty(), listState)
         OnBack(enabled = search.isOpen) { search.close() }
-
-        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-        val followLink: (String) -> Unit = { link ->
-            when (val target = resolveGuideLink(link, guideUrl)) {
-                is GuideLink.Page -> uriHandler.openUri(target.url)
-
-                is GuideLink.Guide -> navigator?.push(GuideScreen(target.url, trophies))
-
-                is GuideLink.Section -> anchorIndexMap[target.anchor]?.let { index ->
-                    coroutineScope.launch { listState.animateScrollToItem(index) }
-                }
-            }
-        }
+        val followLink = rememberFollowLink(anchorIndexes, listState)
 
         CompositionLocalProvider(LocalGuideSearch provides search.state) {
-            Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
+            PullToRefresh(page) {
                 Column(Modifier.fillMaxSize()) {
-                    TopAppBar(
-                        title = {
-                            val input = search.input
-                            if (input != null) {
-                                SearchField(input, "Search this guide") { search.input = it }
-                            } else {
-                                Text(
-                                    text = appBarTitle,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { navigator?.pop() }) {
-                                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                            }
-                        },
-                        actions = {
-                            if (search.isOpen) {
-                                IconButton(onClick = search::close) {
-                                    Icon(Icons.Default.Close, contentDescription = "Close search")
-                                }
-                                return@TopAppBar
-                            }
-                            if (guideNodes != null) {
-                                IconButton(onClick = { search.open(listState.firstVisibleItemIndex) }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Search")
-                                }
-                            }
-                            if (guideNodes != null && savedGuides.isEnabled) KeepGuideButton(keptGuide, guideNodes)
-                            if (tocNode != null && tocNode.items.isNotEmpty()) {
-                                IconButton(onClick = { showTocMenu = !showTocMenu }) {
-                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Table of Contents")
-                                }
-                                DropdownMenu(
-                                    expanded = showTocMenu,
-                                    onDismissRequest = { showTocMenu = false }
-                                ) {
-                                    tocNode.items.forEach { tocItem ->
-                                        val rColor = hexColor(tocItem.colorHex)
-                                        val colors = MaterialTheme.colors
-                                        val txtColor = if (tocItem.isEarned) colors.earnedText else colors.onSurface
-                                        val txtStyle = if (tocItem.isEarned) TextDecoration.LineThrough else null
-                                        DropdownMenuItem(onClick = {
-                                            showTocMenu = false
-                                            followLink(tocItem.anchor)
-                                        }) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Box(modifier = Modifier.size(8.dp).background(rColor, CircleShape))
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(
-                                                    tocItem.name,
-                                                    color = txtColor,
-                                                    textDecoration = txtStyle,
-                                                    style = MaterialTheme.typography.body2
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    )
-
-                    // Toggle controller dynamically localizing the hide logic physically on screen
                     if (search.isOpen) {
-                        GuideSearchBar(search)
+                        SearchBars(search)
                     } else {
-                        HideEarnedSwitch(localHideEarned) { localHideEarned = it }
+                        TopAppBar(
+                            title = { Text(nodes?.title() ?: "Trophy guide", maxLines = 1, overflow = Ellipsis) },
+                            navigationIcon = { BackButton() },
+                            actions = {
+                                if (nodes != null) GuideActions(nodes, search, keptGuide, listState)
+                                TableOfContents(shownNodes.orEmpty(), followLink)
+                            }
+                        )
+                        HideEarnedSwitch(hideEarned) { hideEarned = it }
                     }
-
                     Divider()
 
-                    page.error?.let { PageErrorMessage(it, page::reload) }
-                    page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
+                    Notices(page)
                     KeepGuideNotice(keptGuide)
-                    if (trophyName != null && guideNodes != null && guideNodes.trophyIndex(trophyName) == null) {
-                        Text(
-                            "This guide has no section for “$trophyName”.",
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.body2,
-                            color = MaterialTheme.colors.secondaryText
-                        )
-                    }
+                    if (nodes != null) MissingTrophyNotice(nodes)
 
-                    if (filteredNodes != null) {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            LazyColumn(
-                                state = listState,
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
-                                contentPadding = PaddingValues(bottom = 12.dp)
-                            ) {
-                                renderGuideNodes(
-                                    nodes = filteredNodes,
-                                    onAnchorClick = followLink,
-                                    onOpenPictures = { urls, index -> openedPictures = urls to index }
-                                )
-                            }
-
-                            // Floating scroll to top button
-                            val showButton by remember { derivedStateOf { listState.firstVisibleItemIndex > 2 } }
-                            if (showButton) {
-                                androidx.compose.material.FloatingActionButton(
-                                    onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
-                                    modifier = Modifier.align(Alignment.BottomEnd)
-                                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 48.dp),
-                                    backgroundColor = MaterialTheme.colors.primary
-                                ) {
-                                    Icon(
-                                        Icons.Default.KeyboardArrowUp,
-                                        contentDescription = "Scroll to top",
-                                        tint = MaterialTheme.colors.onPrimary
-                                    )
-                                }
-                            }
+                    if (shownNodes != null) {
+                        GuideList(listState) {
+                            renderGuideNodes(shownNodes, followLink) { urls, index -> openedPictures = urls to index }
                         }
                     } else if (page.error == null) {
                         GuidePlaceholder()
                     }
                 }
-                PullRefreshIndicator(
-                    refreshing = page.isReloading,
-                    state = pullRefreshState,
-                    modifier = Modifier.align(Alignment.TopCenter)
-                )
+            }
+            openedPictures?.let { (urls, index) ->
+                FullscreenPictures(urls, index, onClose = { openedPictures = null })
+            }
+        }
+    }
 
-                openedPictures?.let { (urls, index) ->
-                    FullscreenPictures(urls, index, onClose = { openedPictures = null })
+    private fun List<GuideNode>.shown(hideEarned: Boolean): List<GuideNode> =
+        markEarned(trophies).let { if (hideEarned) it.withoutEarned() else it }
+
+    /** Whenever the list rests, because nothing tells the app before it is removed from memory. */
+    @Composable
+    private fun RememberPlace(anchorIndexes: Map<String, Int>, listState: LazyListState) {
+        LaunchedEffect(anchorIndexes, listState) {
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                .drop(1)
+                .collectLatest { (index, offset) ->
+                    delay(300)
+                    guidePlaces[guideUrl] = anchorIndexes.placeAt(index, offset)
+                }
+        }
+    }
+
+    @Composable
+    private fun rememberFollowLink(anchorIndexes: Map<String, Int>, listState: LazyListState): (String) -> Unit {
+        val navigator = LocalNavigator.current
+        val uriHandler = LocalUriHandler.current
+        val scope = rememberCoroutineScope()
+        return { link ->
+            when (val target = resolveGuideLink(link, guideUrl)) {
+                is GuideLink.Page -> uriHandler.openUri(target.url)
+
+                is GuideLink.Guide -> navigator?.push(GuideScreen(target.url, trophies))
+
+                is GuideLink.Section -> anchorIndexes[target.anchor]?.let { index ->
+                    scope.launch { listState.animateScrollToItem(index) }
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun MissingTrophyNotice(nodes: List<GuideNode>) {
+        if (trophyName == null || nodes.trophyIndex(trophyName) != null) return
+        Text(
+            "This guide has no section for “$trophyName”.",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.body2,
+            color = MaterialTheme.colors.secondaryText
+        )
+    }
+}
+
+@Composable
+private fun Notices(page: PageState<OpenedGuide>) {
+    page.error?.let { PageErrorMessage(it, page::reload) }
+    page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
+}
+
+private fun List<GuideNode>.title(): String? = filterIsInstance<GuideNode.GuideTitle>().firstOrNull()?.title
+
+/** Searches [nodes] for what is typed, and scrolls to the current match. */
+@Composable
+private fun ShowMatches(search: GuideSearch, nodes: List<GuideNode>, listState: LazyListState) {
+    val pinnedTitleHeight = with(LocalDensity.current) { 72.dp.roundToPx() }
+    LaunchedEffect(nodes, search.input) { search.find(nodes) }
+    LaunchedEffect(search.current) {
+        // Below the pinned title, which would cover the text.
+        search.current?.let { listState.scrollToItem(it.item, if (it.paragraph == null) 0 else -pinnedTitleHeight) }
+    }
+}
+
+@Composable
+private fun GuideActions(nodes: List<GuideNode>, search: GuideSearch, keptGuide: KeptGuide, listState: LazyListState) {
+    IconButton(onClick = { search.open(listState.firstVisibleItemIndex) }) {
+        Icon(Icons.Default.Search, contentDescription = "Search")
+    }
+    if (savedGuides.isEnabled) KeepGuideButton(keptGuide, nodes)
+}
+
+/** Take the place of the title and the switch. */
+@Composable
+private fun SearchBars(search: GuideSearch) {
+    TopAppBar(
+        title = { SearchField(search.input.orEmpty(), "Search this guide") { search.input = it } },
+        navigationIcon = { BackButton() },
+        actions = {
+            IconButton(onClick = search::close) { Icon(Icons.Default.Close, contentDescription = "Close search") }
+        }
+    )
+    GuideSearchBar(search)
+}
+
+@Composable
+private fun TableOfContents(nodes: List<GuideNode>, onOpen: (anchor: String) -> Unit) {
+    val items = nodes.filterIsInstance<GuideNode.TableOfContents>().firstOrNull()?.items.orEmpty()
+    if (items.isEmpty()) return
+    var isOpen by remember { mutableStateOf(false) }
+    IconButton(onClick = { isOpen = !isOpen }) {
+        Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Table of Contents")
+    }
+    DropdownMenu(isOpen, onDismissRequest = { isOpen = false }) {
+        items.forEach { item ->
+            DropdownMenuItem(onClick = {
+                isOpen = false
+                onOpen(item.anchor)
+            }) {
+                Dot(hexColor(item.colorHex), 8.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    item.name,
+                    color = with(MaterialTheme.colors) { if (item.isEarned) earnedText else onSurface },
+                    textDecoration = if (item.isEarned) TextDecoration.LineThrough else null,
+                    style = MaterialTheme.typography.body2
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideList(listState: LazyListState, content: LazyListScope.() -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
+            contentPadding = PaddingValues(bottom = 12.dp),
+            content = content
+        )
+        val showButton by listState.isAwayFromTop()
+        if (showButton) {
+            ScrollToTopButton(
+                listState,
+                Modifier.align(Alignment.BottomEnd).padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 48.dp)
+            )
         }
     }
 }

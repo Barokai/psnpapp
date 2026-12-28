@@ -42,8 +42,6 @@ class GuideUiTest : UiTest() {
         LazyColumn { renderGuideNodes(nodes.toList(), opened::add) { urls, index -> pictures += urls to index } }
     }
 
-    private fun isShown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
-
     private fun clickPicture(index: Int) = compose.onAllNodesWithContentDescription("Guide Image")[index].performClick()
 
     @Test

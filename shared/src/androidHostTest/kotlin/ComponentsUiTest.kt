@@ -47,7 +47,6 @@ class ComponentsUiTest : UiTest() {
 
     private fun pictures(count: Int) = List(count) { GuideNode.ImageNode("https://example.com/$it.png") }
     private fun click(text: String) = compose.onNodeWithText(text).performClick()
-    private fun isShown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
 
     @After
     fun cleanUp() = saved.clear()

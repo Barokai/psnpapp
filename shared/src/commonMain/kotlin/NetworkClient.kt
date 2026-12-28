@@ -13,8 +13,11 @@ import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.CancellationException
 
 object NetworkClient {
+    /** UI tests put a made-up website here before the first request. */
+    internal var newClient: () -> HttpClient = { HttpClient() }
+
     val client: HttpClient by lazy {
-        HttpClient().apply {
+        newClient().apply {
             keepCookies(read = { AppSettings.sessionCookies }, store = { AppSettings.sessionCookies = it })
             requestPipeline.intercept(HttpRequestPipeline.State) {
                 AppSettings.userAgent?.let { ua ->
@@ -25,7 +28,7 @@ object NetworkClient {
     }
 
     /** Without the session, which image servers do not need: guides show pictures of other sites too. */
-    val pictures: HttpClient by lazy { HttpClient() }
+    val pictures: HttpClient by lazy { newClient() }
 }
 
 /** The bytes of a picture, or null if it cannot be loaded. */
