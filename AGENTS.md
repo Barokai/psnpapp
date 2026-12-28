@@ -44,6 +44,8 @@ PSNPapp: fan-made Kotlin/Compose Multiplatform app that browses PSNProfiles trop
 3. **Measure.** Run `./gradlew crap duplicates`: every function you touched stays below a CRAP score of 10 (split it, test it, or both), and nothing is repeated. For changed logic also run `mutants` on those classes and cover the changes that no test noticed, unless they make no difference.
 4. **Report.** Commit in small steps that say why. The PR says what was checked, and what was not.
 
+Once a month one area gets a closer look: `docs/QUALITY.md` says how, and which one is next.
+
 ## Emulator
 - This project uses the AVD `psnp_emu`. Every project has its own, named after the app (`<app>_emu`); never install, tap or type in another project's emulator, and never stop it.
 - Several emulators can run at once, so find the right one with `adb -s <serial> emu avd name` and pass `-s <serial>` to every `adb` command. `./gradlew installDebug` installs on all connected devices: set `ANDROID_SERIAL` first.

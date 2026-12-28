@@ -8,8 +8,6 @@ urgent comes up. Finished items are removed; they are described in the [README](
 1. **Permission:** ask PSNProfiles whether the app may read its pages and keep copies on the device, and change the app if
    they want something different.
 
-2. **Keep the tests honest:** look at the changes that no test notices (`mutants`) once a month.
-
 ## Help wanted
 
 - **iOS:** try the app on a real iPhone. Signing in and videos are built, but the maintainer has no iPhone to test them.
