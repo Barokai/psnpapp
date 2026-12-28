@@ -19,9 +19,10 @@ A new test must not depend on luck: what loads in the background needs `waitFor`
 | Screens | `screens/*` | not yet | | |
 | Widgets and Android code | `androidApp`, `shared/src/androidMain` | not yet | | |
 | Components | `components/*` | not yet | | |
-| Parsing of guides | `Guide*Parser*`, `GuideHtml*`, `GuideNode*`, `GuideRepository*`, `GuideTable*`, `GuideAnchors*`, `GuideEarned*`, `GuideLink*`, `GuideSearch*`, `PictureGroups*` | 2026-12-28 | | 447 of 454 |
-| Profile, games and network | `Game*`, `ProfileRepository*`, `NetworkClient*`, `PageLoader*`, `SiteLink*`, `SitePages*`, `ScreenRequest*` | 2026-12-28 | | 301 of 312 |
-| Saved data | `Saved*`, `Files*`, `JsonFile*`, `LastProfile*`, `GuidePlaces*`, `PictureUrls*`, `Session*`, `AppSettings*` | 2026-12-28 | | 277 of 286 |
+| Parsing of guides | `Guide*Parser*`, `GuideHtml*`, `GuideNode*`, `GuideRepository*`, `GuideTable*`, `GuideAnchors*`, `GuideEarned*`, `GuideLink*`, `GuideSearch*`, `PictureGroups*` | 2026-12-28 | | 442 of 450 |
+| Profile, games and network | `Game*`, `ProfileRepository*`, `NetworkClient*`, `PageLoader*`, `SiteLink*`, `SitePages*`, `ScreenRequest*` | 2026-12-28 | | 267 of 278 |
+| Saved data | `Saved*`, `Files*`, `JsonFile*`, `LastProfile*`, `GuidePlaces*`, `PictureUrls*`, `Session*`, `AppSettings*` | 2026-12-28 | | 243 of 253 |
 
-The numbers count errors in code that the tests run without the UI tests. The code for iOS is not in the table, because the
+The numbers are from `mutants` with the classes of the row (commas between them), which counts errors in code that runs
+without the UI tests. Small data classes with other names are left out. The code for iOS is not in the table, because the
 tests cannot run it.
