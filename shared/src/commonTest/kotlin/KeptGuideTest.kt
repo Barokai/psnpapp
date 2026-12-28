@@ -22,13 +22,22 @@ import repository.SavedGuides
 class KeptGuideTest {
     private val url = "https://psnprofiles.com/guide/1-moon-farm"
     private val saved = SavedGuides(MapSettings(), Path(SystemTemporaryDirectory, "kept-guide-${Random.nextLong()}"))
-    private var broken = 0
+    private var broken = emptySet<String>()
     private val site = HttpClient(
         MockEngine { request ->
             if (request.url.encodedPath.startsWith("/guide")) {
                 respond("""<div id="SectionContainer1"><div id="1-a"><div class="title"><h3>A</h3></div></div></div>""")
             } else {
-                respond("picture", if (broken-- > 0) HttpStatusCode.NotFound else HttpStatusCode.OK)
+                respond(
+                    "picture",
+                    if (request.url.encodedPath in
+                        broken
+                    ) {
+                        HttpStatusCode.NotFound
+                    } else {
+                        HttpStatusCode.OK
+                    }
+                )
             }
         }
     )
@@ -45,6 +54,7 @@ class KeptGuideTest {
     fun keepsAllPictures() = runTest {
         val kept = openedGuide()
         kept.keep()
+        assertTrue(kept.isKept)
         kept.loadPictures(guideWith(30), isMetered = { true }, site)
         assertNull(kept.message)
         assertEquals(0, saved.missingPictures(url, guideWith(30).nodes))
@@ -55,10 +65,10 @@ class KeptGuideTest {
     fun tellsHowManyPicturesAreMissing() = runTest {
         val kept = openedGuide()
         kept.keep()
-        broken = 2
+        broken = setOf("/0.png", "/1.png")
         kept.loadPictures(guideWith(3), isMetered = { false }, site)
         assertEquals("2 pictures could not be loaded. Open the guide again to retry.", kept.message)
-        broken = 1
+        broken = setOf("/0.png")
         kept.loadPictures(guideWith(3), isMetered = { false }, site)
         assertEquals("One picture could not be loaded. Open the guide again to retry.", kept.message)
     }
@@ -76,10 +86,32 @@ class KeptGuideTest {
     }
 
     @Test
+    fun tellsHowFarTheDownloadIs() = runTest {
+        val kept = openedGuide()
+        var message: String? = null
+        val watched = HttpClient(
+            MockEngine {
+                message = kept.message
+                respond("picture")
+            }
+        )
+        kept.loadPictures(guideWith(1), isMetered = { false }, watched)
+        assertEquals("Keeping this guide with its pictures… (0 of 1)", message)
+    }
+
+    @Test
+    fun nothingWaitsAfterTheGuideWasRemoved() = runTest {
+        val kept = openedGuide()
+        kept.loadPictures(guideWith(30), isMetered = { true }, site)
+        kept.remove()
+        assertEquals(0, kept.waitingPictures)
+    }
+
+    @Test
     fun forgetsEverythingWhenRemoved() = runTest {
         val kept = openedGuide()
         kept.keep()
-        broken = 1
+        broken = setOf("/0.png")
         kept.loadPictures(guideWith(3), isMetered = { false }, site)
         kept.remove()
         assertFalse(kept.isKept)

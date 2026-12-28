@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class TimeAgoTest {
-    private fun ago(time: Duration) = timeAgo(then = 0, now = time.inWholeMilliseconds)
+    private fun ago(time: Duration) = timeAgo(then = 86_400_000, now = 86_400_000 + time.inWholeMilliseconds)
 
     @Test
     fun usesTheLargestUnit() {

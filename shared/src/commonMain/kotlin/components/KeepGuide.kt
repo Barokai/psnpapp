@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.AlertDialog
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
@@ -113,12 +111,7 @@ fun KeepGuideButton(guide: KeptGuide, nodes: List<GuideNode>) {
                 if (asksBeforeLoading(pictures, isMetered())) showQuestion = true else guide.keep()
             }) { Icon(keepIcon, "Keep on this device with pictures") }
         }
-        DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
-            DropdownMenuItem(onClick = {
-                showMenu = false
-                guide.remove()
-            }) { Text("Remove from this device") }
-        }
+        RemoveGuideMenu(showMenu, onClose = { showMenu = false }, onRemove = guide::remove)
     }
 }
 

@@ -83,12 +83,17 @@ private fun RemoveGuideButton(title: String, onRemove: () -> Unit) {
         IconButton(onClick = { showMenu = true }) {
             Icon(Icons.Default.Delete, "Remove $title", tint = MaterialTheme.colors.mutedText)
         }
-        DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
-            DropdownMenuItem(onClick = {
-                showMenu = false
-                onRemove()
-            }) { Text("Remove from this device") }
-        }
+        RemoveGuideMenu(showMenu, onClose = { showMenu = false }, onRemove)
+    }
+}
+
+@Composable
+internal fun RemoveGuideMenu(isOpen: Boolean, onClose: () -> Unit, onRemove: () -> Unit) {
+    DropdownMenu(isOpen, onClose) {
+        DropdownMenuItem(onClick = {
+            onClose()
+            onRemove()
+        }) { Text("Remove from this device") }
     }
 }
 
