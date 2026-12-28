@@ -13,8 +13,8 @@ import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.CancellationException
 
 object NetworkClient {
-    /** UI tests put a made-up website here before the first request. */
-    internal var newClient: () -> HttpClient = { HttpClient() }
+    /** Tests put a made-up website here before the first request. */
+    var newClient: () -> HttpClient = { HttpClient() }
 
     val client: HttpClient by lazy {
         newClient().apply {

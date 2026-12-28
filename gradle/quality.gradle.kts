@@ -22,7 +22,7 @@ val shared = project(":shared")
 val reports = layout.buildDirectory.dir("reports/quality")
 val sources = files("shared/src", "androidApp/src").asFileTree.matching {
     include("**/*.kt")
-    exclude("*Test/**")
+    exclude("*Test/**", "test/**")
 }
 
 fun JavaExec.runPmd(vararg arguments: String) {
@@ -62,9 +62,9 @@ fun Element.int(attribute: String) = getAttribute(attribute).toInt()
 data class SourceKey(val packageName: String, val fileName: String)
 
 /** For each file the lines with code, and whether a test ran them. */
-fun readCoverage(report: File): Map<SourceKey, Map<Int, Boolean>> {
+fun readCoverage(reports: List<File>): Map<SourceKey, Map<Int, Boolean>> {
     val lines = mutableMapOf<SourceKey, MutableMap<Int, Boolean>>()
-    parseXml(report).all("package").forEach { group ->
+    reports.flatMap { parseXml(it).all("package") }.forEach { group ->
         // Kover gives a class without a package a group of its own, with the name of the class.
         val name = group.getAttribute("name")
         val hasPackage = group.all("class").all { it.getAttribute("name").startsWith("$name/") }
@@ -109,10 +109,13 @@ fun scores(file: File, violations: List<Element>, coverage: Map<Int, Boolean>): 
 tasks.register("crap") {
     group = "verification"
     description = "Lists functions that are too complex for the tests they have (CRAP score of 10 or more)."
-    val coverageReport = shared.layout.buildDirectory.file("reports/kover/report.xml")
-    dependsOn(findFunctions, ":shared:koverXmlReport")
+    val coverageReports = listOf(
+        shared.layout.buildDirectory.file("reports/kover/report.xml"),
+        project(":androidApp").layout.buildDirectory.file("reports/kover/reportDebug.xml")
+    )
+    dependsOn(findFunctions, ":shared:koverXmlReport", ":androidApp:koverXmlReportDebug")
     doLast {
-        val coverage = readCoverage(coverageReport.get().asFile)
+        val coverage = readCoverage(coverageReports.map { it.get().asFile })
         val all = parseXml(findFunctions.get().outputs.files.singleFile).all("file").flatMap { entry ->
             val file = file(entry.getAttribute("name"))
             scores(file, entry.all("violation"), coverage[sourceKey(file)].orEmpty())
