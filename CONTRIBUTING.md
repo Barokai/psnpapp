@@ -48,7 +48,8 @@ Out of scope:
 4. **Test parser changes** in `shared/src/commonTest` with made-up HTML (never copied PSNProfiles content) and run `./gradlew :shared:testAndroidHostTest :androidApp:testDebugUnitTest`.
    Tests of what is shown and tapped extend `UiTest` in `shared/src/androidHostTest`; they need no device either.
    Format the code with `./gradlew spotlessApply` and run `./gradlew :androidApp:lintDebug`; CI checks both.
-   `./gradlew crap duplicates` and `./gradlew mutants -Pclasses=<name>*` show where tests are missing or code is repeated.
+   CI also fails on functions that are too complex for their tests and on repeated code; `./gradlew crap duplicates` lists them.
+   `./gradlew mutants -Pclasses=<name>*` shows changes to the code that no test notices.
 5. **Follow the existing code style** — Kotlin official style, Compose best practices.
 6. Fill in the **PR template** when opening the PR.
 

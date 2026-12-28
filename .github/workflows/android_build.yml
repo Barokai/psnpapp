@@ -34,8 +34,8 @@ jobs:
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      - name: Check Format, Lint, Test, Compile iOS Code and Build Debug APK
-        run: ./gradlew --continue spotlessCheck :androidApp:lintDebug :shared:testAndroidHostTest :androidApp:testDebugUnitTest :shared:compileTestKotlinIosSimulatorArm64 :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
+      - name: Check Format, Lint, Test, Complexity and Duplicates, Compile iOS Code and Build Debug APK
+        run: ./gradlew --continue spotlessCheck :androidApp:lintDebug :shared:testAndroidHostTest :androidApp:testDebugUnitTest crap duplicates :shared:compileTestKotlinIosSimulatorArm64 :androidApp:assembleDebug --stacktrace --warning-mode all 2>&1 | tee build-output.log; exit ${PIPESTATUS[0]}
 
       - name: Check Permissions and Signature of the APK
         run: bash .github/scripts/check_apk.sh androidApp/build/outputs/apk/debug/*.apk
@@ -59,9 +59,9 @@ jobs:
             echo "📄 **Gradle Problems Report** uploaded as artifact \`gradle-problems-report\`." >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
           fi
-          echo "### Compiler Errors, Failed Tests, Format and Lint Findings" >> $GITHUB_STEP_SUMMARY
+          echo "### Compiler Errors, Failed Tests, Format, Lint, Complexity and Duplicate Findings" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          grep -E "^e: | FAILED$|ktlint\(|: Error: .*\[[A-Za-z]+\]" build-output.log 2>/dev/null | head -30 >> $GITHUB_STEP_SUMMARY || true
+          grep -E "^e: | FAILED$|ktlint\(|: Error: .*\[[A-Za-z]+\]|^ +[0-9]+ +[0-9]+ +[0-9]+%|^Found a .* duplication|^Starting at line" build-output.log 2>/dev/null | head -30 >> $GITHUB_STEP_SUMMARY || true
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload APK Artifact
