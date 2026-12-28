@@ -7,23 +7,20 @@ private val percentWidth = Regex("width:\\s*([0-9.]+)?%")
 
 /** The [table] as a node, or only its content if all it holds is a heading. Headings above the columns come first. */
 internal fun parseTable(table: Element): List<GuideNode> {
-    val headings = mutableListOf<GuideNode>()
-    val htmlRows = mutableListOf<List<HtmlCell>>()
-    for (row in table.rows()) {
-        val cells = row.children().filter { it.tagName() == "th" || it.tagName() == "td" }.map(::parseCell)
-        val onlyCell = cells.singleOrNull()?.cell
-        if (onlyCell != null && onlyCell.colSpan > 1 && onlyCell.content.any { it.isHeading() }) {
-            headings.addAll(onlyCell.content)
-        } else if (cells.isNotEmpty()) {
-            htmlRows.add(cells)
-        }
-    }
+    val (headingRows, htmlRows) = table.rows().map(::parseCells).filter { it.isNotEmpty() }.partition(::isHeading)
+    val headings = headingRows.flatMap { it.single().cell.content }
     val rows = alignRowspans(htmlRows)
     val filledRows = rows.map { row -> row.filterNot { it.isEmpty() } }.filter { it.isNotEmpty() }
     if (filledRows.isEmpty()) return headings
     val onlyContent = filledRows.singleOrNull()?.singleOrNull()?.content
     if (onlyContent != null && onlyContent.first().isHeading()) return headings + onlyContent
     return headings + GuideNode.Table(rows, table.hasClass("invisible"), joinsPrevious = table.followsTable())
+}
+
+/** True for a row with nothing but a heading above several columns. */
+private fun isHeading(row: List<HtmlCell>): Boolean {
+    val cell = row.singleOrNull()?.cell ?: return false
+    return cell.colSpan > 1 && cell.content.any { it.isHeading() }
 }
 
 /** The rows of this table, but not those of tables inside of it. */
@@ -34,6 +31,9 @@ private fun Element.rows(): List<Element> = children().flatMap { child ->
         else -> emptyList()
     }
 }
+
+private fun parseCells(row: Element): List<HtmlCell> =
+    row.children().filter { it.tagName() == "th" || it.tagName() == "td" }.map(::parseCell)
 
 private fun parseCell(cell: Element): HtmlCell {
     val content = parseContent(cell)
@@ -59,31 +59,17 @@ private fun Element.followsTable(): Boolean {
 
 /** Puts tables that belong together into one, if they have the same number of columns. */
 internal fun mergeAdjacentTables(nodes: List<GuideNode>): List<GuideNode> {
-    val result = mutableListOf<GuideNode>()
-    var pendingTable: GuideNode.Table? = null
-
+    val merged = mutableListOf<GuideNode>()
     for (node in nodes) {
-        if (node is GuideNode.Table) {
-            if (pendingTable == null) {
-                pendingTable = node
-            } else {
-                val pendingCols = pendingTable.rows.firstOrNull()?.size ?: 0
-                val currentCols = node.rows.firstOrNull()?.size ?: 0
-                if (node.joinsPrevious && pendingCols == currentCols && pendingCols > 0) {
-                    pendingTable = pendingTable.copy(rows = pendingTable.rows + node.rows)
-                } else {
-                    result.add(pendingTable.withoutSpacers())
-                    pendingTable = node
-                }
-            }
+        val previous = merged.lastOrNull()
+        if (node is GuideNode.Table && previous is GuideNode.Table && node.continues(previous)) {
+            merged[merged.lastIndex] = previous.copy(rows = previous.rows + node.rows)
         } else {
-            if (pendingTable != null) {
-                result.add(pendingTable.withoutSpacers())
-                pendingTable = null
-            }
-            result.add(node)
+            merged.add(node)
         }
     }
-    if (pendingTable != null) result.add(pendingTable.withoutSpacers())
-    return result
+    return merged.map { if (it is GuideNode.Table) it.withoutSpacers() else it }
 }
+
+private fun GuideNode.Table.continues(previous: GuideNode.Table) =
+    joinsPrevious && rows.first().size == previous.rows.first().size

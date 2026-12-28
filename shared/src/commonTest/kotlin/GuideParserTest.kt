@@ -456,4 +456,37 @@ class GuideParserTest {
             "the author put it on its own"
         )
     }
+
+    @Test
+    fun blocksEndTheTextBeforeThem() {
+        fun textBefore(block: String) = parseBox("Before$block").first()
+        val before = Paragraph(listOf(TextSpan("Before")))
+        assertEquals(before, textBefore("<p>After</p>"))
+        assertEquals(before, textBefore("<h2>After</h2>"))
+        assertEquals(before, textBefore("<table><tr><td>After</td></tr></table>"))
+    }
+
+    @Test
+    fun keepsIconsNextToALargePicture() {
+        fun icon(name: String) = """<img class="input" alt="$name" src="/$name.svg">"""
+        fun iconText(name: String) = Paragraph(listOf(TextSpan(name, iconUrl = "https://psnprofiles.com/$name.svg")))
+        assertEquals(
+            listOf(iconText("L1"), ImageNode("https://psnprofiles.com/map.png"), iconText("R1")),
+            parseBox("""<p>${icon("L1")}<img class="fr-dii" src="/map.png">${icon("R1")}</p>""")
+        )
+    }
+
+    @Test
+    fun aLinkWithANameIsNotALinkedGuide() {
+        val nodes = parseBox("""<p><a href="/guide/2-night-harvest"><span class="name">Night Harvest</span></a></p>""")
+        assertEquals("Night Harvest", (nodes.single() as Paragraph).text())
+    }
+
+    @Test
+    fun skipsRoadmapTrophiesWithoutAName() {
+        fun trophy(name: String) =
+            """<div class="col-xs-6"><div class="trophy"><a class="title">$name</a></div></div>"""
+        val nodes = parseBox("""<div class="roadmap-intended-trophies">${trophy(" ")}${trophy("Rain")}</div>""")
+        assertEquals(listOf("Rain"), (nodes.single() as RoadmapGrid).trophies.map { it.name })
+    }
 }

@@ -65,10 +65,6 @@ internal fun Table.forEachCell(action: (cell: TableCell, column: Int) -> Unit) {
     }
 }
 
-internal fun TableCell.isEmpty(): Boolean = content.all { node ->
-    when (node) {
-        is GuideNode.Paragraph -> node.spans.all { it.text.isBlank() }
-        is Table -> node.rows.all { row -> row.all { it.isEmpty() } }
-        else -> false
-    }
-}
+/** Tables inside of a cell always have content, or the parser would have left them out. */
+internal fun TableCell.isEmpty(): Boolean =
+    content.all { node -> node is GuideNode.Paragraph && node.spans.all { it.text.isBlank() } }
