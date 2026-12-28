@@ -9,6 +9,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -149,6 +150,7 @@ class SavedGuidesTest {
         assertEquals(listOf<String?>("bytes of one.png", "bytes of two.png"), pictures.map(::picture))
         assertTrue(pictures.all { saved.hasPicture(Url(it).toString()) })
         assertNull(picture("https://a.example/other.png"))
+        assertFalse(saved.hasPicture("https://a.example/other.png"))
         assertTrue(saved.isKept(farm))
     }
 
@@ -229,5 +231,30 @@ class SavedGuidesTest {
         saved.isEnabled = false
         assertNull(picture(pictures[0]))
         assertTrue(!SystemFileSystem.exists(Path("$directory-pictures")))
+    }
+
+    @Test
+    fun removedPicturesTakeNoSpace() = runTest {
+        saved.open(farm, emptyMap(), site)
+        val text = saved.size(farm)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.removePictures(farm)
+        assertEquals(text, saved.size(farm))
+
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        saved.remove(farm)
+        assertTrue(files().isEmpty())
+        saved.open(farm, emptyMap(), site)
+        assertEquals(text, saved.size(farm))
+    }
+
+    @Test
+    fun anOldGuideGoesWithItsPictures() = runTest {
+        saved.open(farm, emptyMap(), site)
+        saved.keepPictures(farm, nodes, pictureSite) { _, _ -> }
+        for (name in listOf("a", "b")) saved.open("https://psnprofiles.com/guide/$name", emptyMap(), site)
+        saved.removePictures(farm)
+        assertEquals(listOf("Guide b", "Guide a"), saved.guides.map { it.title })
+        assertEquals(2, files().size)
     }
 }
