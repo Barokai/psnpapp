@@ -30,9 +30,11 @@ import components.GuideSearchBar
 import components.HideEarnedSwitch
 import components.KeepGuideButton
 import components.KeepGuideNotice
+import components.KeptGuide
 import components.LocalGuideSearch
 import components.OnBack
 import components.PageErrorMessage
+import components.PageState
 import components.PullToRefresh
 import components.SavedCopyNotice
 import components.ScrollToTopButton
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import repository.GuideLink
 import repository.GuideNode
+import repository.OpenedGuide
 import repository.anchorIndexes
 import repository.guidePlaces
 import repository.indexOf
@@ -75,6 +78,14 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
         return guidePlaces[guideUrl]?.let { anchorIndexes.indexOf(it) to it.offset }
     }
 
+    /** Only the first list with content knows where to start; its state then survives like any other. */
+    @Composable
+    private fun rememberListState(nodes: List<GuideNode>?, anchorIndexes: Map<String, Int>): LazyListState =
+        key(nodes != null) {
+            val start = remember { startPlace(nodes.orEmpty(), anchorIndexes) }
+            rememberLazyListState(start?.first ?: 0, start?.second ?: 0)
+        }
+
     @Composable
     override fun Content() {
         val page = rememberPage { savedGuides.open(guideUrl, trophies) }
@@ -85,17 +96,10 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
         }
         var openedPictures by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
         val search = remember { GuideSearch() }
-        val shownNodes = remember(nodes, hideEarned) {
-            val markedNodes = nodes?.markEarned(trophies)
-            if (hideEarned) markedNodes?.withoutEarned() else markedNodes
-        }
+        val shownNodes = remember(nodes, hideEarned) { nodes?.shown(hideEarned) }
         val anchorIndexes = remember(shownNodes) { shownNodes.orEmpty().anchorIndexes() }
 
-        // Only the first list with content knows where to start; its state then survives like any other.
-        val listState = key(shownNodes != null) {
-            val start = remember { startPlace(shownNodes.orEmpty(), anchorIndexes) }
-            rememberLazyListState(start?.first ?: 0, start?.second ?: 0)
-        }
+        val listState = rememberListState(shownNodes, anchorIndexes)
         if (shownNodes != null) RememberPlace(anchorIndexes, listState)
         ShowMatches(search, shownNodes.orEmpty(), listState)
         OnBack(enabled = search.isOpen) { search.close() }
@@ -111,10 +115,7 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
                             title = { Text(nodes?.title() ?: "Trophy guide", maxLines = 1, overflow = Ellipsis) },
                             navigationIcon = { BackButton() },
                             actions = {
-                                if (nodes != null) {
-                                    SearchButton { search.open(listState.firstVisibleItemIndex) }
-                                    if (savedGuides.isEnabled) KeepGuideButton(keptGuide, nodes)
-                                }
+                                if (nodes != null) GuideActions(nodes, search, keptGuide, listState)
                                 TableOfContents(shownNodes.orEmpty(), followLink)
                             }
                         )
@@ -122,8 +123,7 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
                     }
                     Divider()
 
-                    page.error?.let { PageErrorMessage(it, page::reload) }
-                    page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
+                    Notices(page)
                     KeepGuideNotice(keptGuide)
                     if (nodes != null) MissingTrophyNotice(nodes)
 
@@ -141,6 +141,9 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
             }
         }
     }
+
+    private fun List<GuideNode>.shown(hideEarned: Boolean): List<GuideNode> =
+        markEarned(trophies).let { if (hideEarned) it.withoutEarned() else it }
 
     /** Whenever the list rests, because nothing tells the app before it is removed from memory. */
     @Composable
@@ -185,6 +188,12 @@ class GuideScreen(val guideUrl: String, val trophies: Map<String, Boolean>, val 
     }
 }
 
+@Composable
+private fun Notices(page: PageState<OpenedGuide>) {
+    page.error?.let { PageErrorMessage(it, page::reload) }
+    page.content?.savedAt?.let { SavedCopyNotice(it, page::reload) }
+}
+
 private fun List<GuideNode>.title(): String? = filterIsInstance<GuideNode.GuideTitle>().firstOrNull()?.title
 
 /** Searches [nodes] for what is typed, and scrolls to the current match. */
@@ -199,8 +208,11 @@ private fun ShowMatches(search: GuideSearch, nodes: List<GuideNode>, listState: 
 }
 
 @Composable
-private fun SearchButton(onClick: () -> Unit) {
-    IconButton(onClick) { Icon(Icons.Default.Search, contentDescription = "Search") }
+private fun GuideActions(nodes: List<GuideNode>, search: GuideSearch, keptGuide: KeptGuide, listState: LazyListState) {
+    IconButton(onClick = { search.open(listState.firstVisibleItemIndex) }) {
+        Icon(Icons.Default.Search, contentDescription = "Search")
+    }
+    if (savedGuides.isEnabled) KeepGuideButton(keptGuide, nodes)
 }
 
 /** Take the place of the title and the switch. */
