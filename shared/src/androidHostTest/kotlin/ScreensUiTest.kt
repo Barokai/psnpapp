@@ -67,6 +67,8 @@ class ScreensUiTest : UiTest() {
         <div class="title"><h3>$title</h3></div><div class="box">$text</div></div></div>"""
 
     private val guidePage = "<title>Farm Guide • PSNProfiles.com</title>" +
+        """<ul id="TOCWrapper"><li class="earned"><a class="icon-sprite gold" href="#2-x">Go to 2</a></li>
+        <li><a href="#7-x">Go to 7</a></li></ul>""" +
         section(1, "Start", """Plant an owl. <a href="/guide/2-night">Night guide</a>""") +
         (2..9).joinToString("") { section(it, "Part $it", "Text $it<br>".repeat(9)) }
 
@@ -313,6 +315,17 @@ class ScreensUiTest : UiTest() {
         isShown("Part 7")
         press("Close search")
         isShown("Hide earned trophies")
+    }
+
+    @Test
+    fun theTableOfContentsLeadsToASection() {
+        openGuide()
+        press("Table of Contents")
+        isShown("Go to 2")
+        click("Go to 7")
+        isGone("Go to 2")
+        isShown("Part 7")
+        isGone("Plant an owl. Night guide")
     }
 
     @Test
