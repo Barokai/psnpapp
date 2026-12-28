@@ -24,8 +24,6 @@ class PicturesUiTest : UiTest() {
         }
     }
 
-    private fun isShown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
-
     @Test
     fun arrowsLeadToTheOtherPictures() {
         showPictures("a", "b", "c", start = 1)
