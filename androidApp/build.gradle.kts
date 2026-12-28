@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kover)
 }
 
 val appVersionName = (findProperty("app.versionName") as? String) ?: "1.0.0"
@@ -55,6 +56,8 @@ android {
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -72,4 +75,8 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.coroutines.core)
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.compose.ui.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.ktor.client.mock)
 }

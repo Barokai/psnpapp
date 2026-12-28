@@ -86,24 +86,24 @@ abstract class ProfileWidget(private val layout: Int) : AppWidgetProvider() {
     }
 
     private fun status(context: Context, snapshot: ProfileSnapshot?): String {
-        val problem = lastProfile.problem
-        if (snapshot == null) {
-            return context.getString(
-                when {
-                    isRefreshing.get() -> R.string.widget_loading
-                    !Session.isStored || problem == RefreshProblem.SIGNED_OUT -> R.string.widget_empty_signed_out
-                    problem == RefreshProblem.FAILED -> R.string.widget_empty_failed
-                    else -> R.string.widget_empty
-                }
-            )
-        }
+        if (snapshot == null) return context.getString(emptyStatus())
         val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
-        val text = when (problem) {
+        val text = when (lastProfile.problem) {
             RefreshProblem.SIGNED_OUT -> R.string.widget_signed_out
             RefreshProblem.FAILED -> R.string.widget_failed
             null -> R.string.widget_updated
         }
         return context.getString(text, DateUtils.formatDateTime(context, snapshot.updatedAt, flags))
+    }
+
+    private fun emptyStatus(): Int {
+        val problem = lastProfile.problem
+        return when {
+            isRefreshing.get() -> R.string.widget_loading
+            !Session.isStored || problem == RefreshProblem.SIGNED_OUT -> R.string.widget_empty_signed_out
+            problem == RefreshProblem.FAILED -> R.string.widget_empty_failed
+            else -> R.string.widget_empty
+        }
     }
 
     private fun refreshIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
