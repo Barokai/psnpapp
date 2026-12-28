@@ -79,8 +79,29 @@ class ColumnWidthsTest {
     fun columnsUnderASpanningCellHoldItsContent() {
         val title = cell(span = 2)
         assertEquals(
-            listOf(100f, 100f, 100f),
-            widths(listOf(title, cell()), listOf(cell(5), cell(5), cell(90))) { if (it === title) 200f else 100f }
+            listOf(80f, 130f, 130f),
+            widths(listOf(cell(), title), listOf(cell(90), cell(5), cell(5))) { if (it === title) 260f else 80f }
         )
+    }
+
+    @Test
+    fun aSpanningCellThatFitsChangesNothing() {
+        assertEquals(listOf(200f, 200f), widths(listOf(cell(span = 2)), listOf(cell(), cell())) { 200f })
+    }
+
+    @Test
+    fun theLongestRowTellsTheNumberOfColumns() {
+        assertEquals(List(3) { 100f }, widths(listOf(cell()), listOf(cell(), cell(span = 2)), listOf(cell())))
+    }
+
+    @Test
+    fun columnsWithoutAWidthGetTheirShareWhenThePercentagesLeaveNothing() {
+        assertEquals(listOf(150f, 150f), widths(listOf(cell(100), cell())))
+    }
+
+    @Test
+    fun aTableAQuarterTooWideIsStillSqueezed() {
+        val table = Table(listOf(listOf(cell(), cell(), cell())), isInvisible = false)
+        assertEquals(List(3) { 100f }, readableColumnWidths(table, 300f, minWidth = { 80f }, readableWidth = { 125f }))
     }
 }

@@ -1,5 +1,6 @@
 package components
 
+import NetworkClient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,8 +26,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import io.ktor.client.HttpClient
 import repository.GuideNode
 import repository.OpenedGuide
+import repository.SavedGuides
 import repository.pictureUrls
 import repository.savedGuides
 
@@ -36,8 +39,8 @@ private const val MANY_PICTURES = 20
 internal fun asksBeforeLoading(pictures: Int, isMetered: Boolean) = isMetered && pictures >= MANY_PICTURES
 
 /** Whether the user keeps a guide on the device with its pictures, and how far loading them is. */
-class KeptGuide(private val url: String) {
-    var isKept by mutableStateOf(savedGuides.isKept(url))
+class KeptGuide(private val url: String, private val guides: SavedGuides = savedGuides) {
+    var isKept by mutableStateOf(guides.isKept(url))
         private set
 
     /** What to tell the user, or null. */
@@ -58,18 +61,22 @@ class KeptGuide(private val url: String) {
     }
 
     fun remove() {
-        savedGuides.removePictures(url)
+        guides.removePictures(url)
         isKept = false
         isWanted = false
         waitingPictures = 0
         message = null
     }
 
-    suspend fun loadPictures(guide: OpenedGuide, isMetered: () -> Boolean) {
-        val missing = savedGuides.missingPictures(url, guide.nodes)
+    suspend fun loadPictures(
+        guide: OpenedGuide,
+        isMetered: () -> Boolean,
+        client: HttpClient = NetworkClient.pictures
+    ) {
+        val missing = guides.missingPictures(url, guide.nodes)
         waitingPictures = if (!isWanted && asksBeforeLoading(missing, isMetered())) missing else 0
         if (waitingPictures > 0) return
-        val failed = savedGuides.keepPictures(url, guide.nodes) { done, total ->
+        val failed = guides.keepPictures(url, guide.nodes, client) { done, total ->
             message = "Keeping this guide with its pictures… ($done of $total)"
         }
         message = when (failed) {
