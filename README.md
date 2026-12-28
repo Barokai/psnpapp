@@ -63,7 +63,7 @@ To format the code and run the static analysis:
 ./gradlew spotlessApply :androidApp:lintDebug
 ```
 
-To run the parser tests (no device needed):
+To run the tests, for parsing and for what the user sees (no device needed):
 ```bash
 ./gradlew :shared:testAndroidHostTest
 ```
@@ -83,7 +83,7 @@ The coverage behind `crap` comes from the tests in `shared`, so code for Android
 > This keeps machine-specific paths out of version control and prevents CI failures.
 
 ### CI/CD Pipeline
-- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the parser tests, compile the iOS code and build a debug APK. Compiler warnings fail the build.
+- **Automated Builds**: Every push to `main` and all Pull Requests check the code format, run Android Lint and the tests, compile the iOS code and build a debug APK. Compiler warnings fail the build.
 - **APK Check**: The build fails if the APK asks for a new permission or is not signed with the shared debug key.
 - **Pull Request Titles** must be [Conventional Commits](https://www.conventionalcommits.org), because they become the commits on `main`.
 - **GitHub Artifacts**: The APK of every build is in the "Actions" tab for 14 days, for trying a change before its release.

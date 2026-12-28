@@ -36,6 +36,14 @@ class PictureZoomTest {
     }
 
     @Test
+    fun aHighPictureMovesUpAndDownToItsEdges() {
+        val high = Size(500f, 2000f)
+        val down = PictureZoom(2f).changedBy(1f, Offset.Zero, Offset(0f, 9000f), high, screen)
+        assertEquals(Offset(0f, 1000f), down.offset)
+        assertEquals(Offset(0f, -1000f), down.changedBy(1f, Offset.Zero, Offset(0f, -9000f), high, screen).offset)
+    }
+
+    @Test
     fun aPictureLowerThanTheScreenStaysInTheMiddle() {
         assertEquals(0f, PictureZoom(2f).changedBy(1f, Offset.Zero, Offset(0f, 300f), picture, screen).offset.y)
     }

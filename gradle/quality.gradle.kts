@@ -152,6 +152,8 @@ tasks.register<JavaExec>("mutants") {
             .map { it.relativeTo(code).invariantSeparatorsPath.removeSuffix(".class").replace('/', '.') }.toList()
         check(names.isNotEmpty()) { "No class matches ${classes.get()}" }
         args("--targetClasses", names.joinToString(",") { "$it,$it$*" })
+        // Robolectric loads the code of the UI tests a second time, where Pitest cannot change it.
+        args("--excludedTestClasses", "*UiTest")
         args("--targetTests", "*Test", "--sourceDirs", shared.file("src/commonMain/kotlin"))
         args("--threads", (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1))
         args("--reportDir", report, "--outputFormats", "HTML,XML", "--timestampedReports", "false")

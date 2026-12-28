@@ -46,6 +46,7 @@ Out of scope:
 2. **Keep PRs focused** — one concern per PR.
 3. **Test on a real device or emulator** before submitting — add screenshots for UI changes under `docs/features/<feature>/` and to the PR description (made-up content only, before/after for fixes, 540 px wide).
 4. **Test parser changes** in `shared/src/commonTest` with made-up HTML (never copied PSNProfiles content) and run `./gradlew :shared:testAndroidHostTest`.
+   Tests of what is shown and tapped extend `UiTest` in `shared/src/androidHostTest`; they need no device either.
    Format the code with `./gradlew spotlessApply` and run `./gradlew :androidApp:lintDebug`; CI checks both.
    `./gradlew crap duplicates` and `./gradlew mutants -Pclasses=<name>*` show where tests are missing or code is repeated.
 5. **Follow the existing code style** — Kotlin official style, Compose best practices.

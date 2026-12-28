@@ -23,7 +23,9 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
-        withHostTest {}
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
 
     listOf(
@@ -64,6 +66,10 @@ kotlin {
             implementation(libs.coroutines.test)
             implementation(libs.ktor.client.mock)
             implementation(libs.multiplatform.settings.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.compose.ui.test)
+            implementation(libs.robolectric)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

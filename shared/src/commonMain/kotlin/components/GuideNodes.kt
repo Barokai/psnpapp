@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -124,38 +125,51 @@ private fun StaticGuideNode(
 private fun GuideText(node: GuideNode.Paragraph, onLinkClick: (String) -> Unit) {
     if (node.spans.isEmpty()) return
     val search = LocalGuideSearch.current
-    val matchStyle = SpanStyle(background = MaterialTheme.colors.searchMatch)
     // Boxes and tables can be higher than the screen, so the list alone does not lead to the right line.
     val requester = remember { BringIntoViewRequester() }
     LaunchedEffect(search?.current) { if (search?.current?.paragraph === node) requester.bringIntoView() }
-    val annotatedString = buildAnnotatedString {
-        for (span in node.spans) {
-            val link = span.link?.takeIf { it.isNotEmpty() }
-            if (link != null) pushLink(LinkAnnotation.Clickable(link) { onLinkClick(link) })
-            withStyle(
-                style = SpanStyle(
-                    fontWeight = if (span.isBold) FontWeight.Bold else null,
-                    fontStyle = if (span.isItalic) FontStyle.Italic else null,
-                    color = if (span.link != null) MaterialTheme.colors.primary else Color.Unspecified,
-                    textDecoration = if (span.link != null) TextDecoration.Underline else null
-                )
-            ) {
-                if (span.iconUrl != null) appendInlineContent(span.iconUrl, span.text) else append(span.text)
-            }
-            if (link != null) pop()
-        }
-        toAnnotatedString().text.rangesOf(search?.text.orEmpty()).forEach {
-            addStyle(matchStyle, it.first, it.last + 1)
-        }
-    }
     Text(
-        text = annotatedString,
+        text = guideText(
+            node.spans,
+            search?.text.orEmpty(),
+            linkColor = MaterialTheme.colors.primary,
+            matchColor = MaterialTheme.colors.searchMatch,
+            onLinkClick
+        ),
         inlineContent = remember(node) { inlineIcons(node.spans) },
         style = with(MaterialTheme.typography) { if (node.isHeader) h6 else body1 }
             .copy(color = MaterialTheme.colors.onSurface),
         modifier = Modifier.bringIntoViewRequester(requester).padding(bottom = 6.dp).fillMaxWidth()
     )
 }
+
+/** [spans] as one text, in which every occurrence of [searched] is marked. */
+internal fun guideText(
+    spans: List<TextSpan>,
+    searched: String,
+    linkColor: Color,
+    matchColor: Color,
+    onLinkClick: (String) -> Unit
+): AnnotatedString = buildAnnotatedString {
+    for (span in spans) {
+        val link = span.link?.takeIf { it.isNotEmpty() }
+        if (link != null) pushLink(LinkAnnotation.Clickable(link) { onLinkClick(link) })
+        withStyle(span.style(linkColor)) {
+            if (span.iconUrl != null) appendInlineContent(span.iconUrl, span.text) else append(span.text)
+        }
+        if (link != null) pop()
+    }
+    toAnnotatedString().text.rangesOf(searched).forEach {
+        addStyle(SpanStyle(background = matchColor), it.first, it.last + 1)
+    }
+}
+
+private fun TextSpan.style(linkColor: Color) = SpanStyle(
+    fontWeight = if (isBold) FontWeight.Bold else null,
+    fontStyle = if (isItalic) FontStyle.Italic else null,
+    color = if (link != null) linkColor else Color.Unspecified,
+    textDecoration = if (link != null) TextDecoration.Underline else null
+)
 
 private fun inlineIcons(spans: List<TextSpan>): Map<String, InlineTextContent> =
     spans.filter { it.iconUrl != null }.associate { span ->

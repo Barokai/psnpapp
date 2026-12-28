@@ -32,17 +32,18 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import repository.SavedGuides
 import repository.savedGuides
 import screens.GuideScreen
 
 /** The way to the guides on the device while the pages leading to them cannot be loaded. */
 @Composable
-fun SavedGuideList() {
+fun SavedGuideList(saved: SavedGuides = savedGuides) {
     val navigator = LocalNavigator.current
-    var guides by remember { mutableStateOf(savedGuides.guides) }
+    var guides by remember { mutableStateOf(saved.guides) }
     var sizes by remember { mutableStateOf(emptyMap<String, Long>()) }
     LaunchedEffect(guides) {
-        sizes = withContext(Dispatchers.Default) { guides.associate { it.url to savedGuides.size(it.url) } }
+        sizes = withContext(Dispatchers.Default) { guides.associate { it.url to saved.size(it.url) } }
     }
     if (guides.isEmpty()) return
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -65,8 +66,8 @@ fun SavedGuideList() {
                 }
                 sizes[guide.url]?.let { Text(sizeText(it), style = MaterialTheme.typography.caption) }
                 RemoveGuideButton(guide.title) {
-                    savedGuides.remove(guide.url)
-                    guides = savedGuides.guides
+                    saved.remove(guide.url)
+                    guides = saved.guides
                 }
             }
         }
@@ -82,12 +83,17 @@ private fun RemoveGuideButton(title: String, onRemove: () -> Unit) {
         IconButton(onClick = { showMenu = true }) {
             Icon(Icons.Default.Delete, "Remove $title", tint = MaterialTheme.colors.mutedText)
         }
-        DropdownMenu(showMenu, onDismissRequest = { showMenu = false }) {
-            DropdownMenuItem(onClick = {
-                showMenu = false
-                onRemove()
-            }) { Text("Remove from this device") }
-        }
+        RemoveGuideMenu(showMenu, onClose = { showMenu = false }, onRemove)
+    }
+}
+
+@Composable
+internal fun RemoveGuideMenu(isOpen: Boolean, onClose: () -> Unit, onRemove: () -> Unit) {
+    DropdownMenu(isOpen, onClose) {
+        DropdownMenuItem(onClick = {
+            onClose()
+            onRemove()
+        }) { Text("Remove from this device") }
     }
 }
 
