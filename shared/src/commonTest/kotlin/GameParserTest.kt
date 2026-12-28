@@ -85,4 +85,24 @@ class GameParserTest {
             details
         )
     }
+
+    @Test
+    fun aPageWithoutProgressAndStatsHasNone() {
+        val nothing = GameDetails(null, null, 0, 0, null, 0, null, emptyList(), 0, 0, 0, 0, 0, 0)
+        assertEquals(nothing, parseGame("<p>hi</p>").details)
+        assertEquals(
+            nothing.copy(rank = ""),
+            parseGame(
+                """<table class="box"><tr><td><span class="small-info"><b>?</b></span></td></tr></table>"""
+            ).details
+        )
+    }
+
+    @Test
+    fun readsNumbersFromAThousandOn() {
+        val details = parseGame(
+            """<table class="box"><tr><td><span class="small-info"><b>75</b> of <b>1,590</b></span></td></tr></table>"""
+        ).details
+        assertEquals(75 to 1590, details.earnedCount to details.totalCount)
+    }
 }

@@ -1,5 +1,6 @@
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
+import com.fleeksoft.ksoup.nodes.Element
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.header
@@ -14,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import repository.PageError
 import repository.loadPage
+import repository.resolveUrl
 
 @Serializable
 data class GameListRow(
@@ -54,6 +56,16 @@ sealed interface UpdateStatus {
 /** The site itself asks about as often. */
 private const val UPDATE_CHECK_MILLIS = 2_000L
 private const val MAX_UPDATE_CHECKS = 30
+
+/** The classes of the numbers at the top of a profile, and how the app calls them. */
+private val statLabels = mapOf(
+    "platinum" to "Plat",
+    "gold" to "Gold",
+    "silver" to "Silver",
+    "bronze" to "Bronze",
+    "total" to "Total",
+    "level" to "Level"
+)
 
 class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
     suspend fun fetchProfileOverview(): ProfileOverview {
@@ -113,49 +125,32 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
 
     /** Throws [PageError.SignedOut] if the page offers a login instead of the user menu. */
     fun parseSignedInUser(frontPageHtml: String): SignedInUser {
-        val doc1: Document = Ksoup.parse(frontPageHtml)
-        val userMenuNode = doc1.selectFirst("a.dropdown-toggle")
-            ?: throw if (doc1.selectFirst("a[href=/login]") != null) PageError.SignedOut() else PageError.Unreadable()
-        val profileUrl = userMenuNode.attr("href")
-        val username = userMenuNode.text().trim()
-        var avatarUrl = userMenuNode.selectFirst("img")?.attr("src")
-        if (avatarUrl?.startsWith("/") == true) avatarUrl = "https://psnprofiles.com$avatarUrl"
-        return SignedInUser(username, profileUrl, avatarUrl)
+        val doc = Ksoup.parse(frontPageHtml)
+        val menu = doc.selectFirst("a.dropdown-toggle")
+            ?: throw if (doc.selectFirst("a[href=/login]") != null) PageError.SignedOut() else PageError.Unreadable()
+        val avatarUrl = menu.selectFirst("img")?.attr("src")?.let(::resolveUrl)
+        return SignedInUser(menu.text().trim(), menu.attr("href"), avatarUrl)
     }
 
     fun parseProfile(profileHtml: String, user: SignedInUser): ProfileOverview {
-        val doc2: Document = Ksoup.parse(profileHtml)
-
-        val barStatsNodes = doc2.select("ul.profile-bar li")
-        val parsedStats = mutableListOf<String>()
-        for (stat in barStatsNodes) {
-            val txt = stat.text().trim()
-            if (stat.hasClass("platinum") && txt.isNotEmpty()) {
-                parsedStats.add("Plat: $txt")
-            } else if (stat.hasClass("gold") && txt.isNotEmpty()) {
-                parsedStats.add("Gold: $txt")
-            } else if (stat.hasClass("silver") && txt.isNotEmpty()) {
-                parsedStats.add("Silver: $txt")
-            } else if (stat.hasClass("bronze") && txt.isNotEmpty()) {
-                parsedStats.add("Bronze: $txt")
-            } else if (stat.hasClass("total") && txt.isNotEmpty()) {
-                parsedStats.add("Total: $txt")
-            } else if (stat.hasClass("level") && txt.isNotEmpty()) {
-                parsedStats.add("Level: $txt")
-            } else if (stat.hasClass("plus")) {
-                parsedStats.add("PS+")
-            } else if (txt.isNotEmpty()) {
-                parsedStats.add(txt)
-            }
-        }
-
+        val doc = Ksoup.parse(profileHtml)
         return ProfileOverview(
             psnId = user.username,
             profileUrl = user.profileUrl,
-            games = parseGames(doc2),
-            barStats = parsedStats,
+            games = parseGames(doc),
+            barStats = doc.select("ul.profile-bar li").mapNotNull(::parseStat),
             avatarUrl = user.avatarUrl
         )
+    }
+
+    private fun parseStat(stat: Element): String? {
+        val text = stat.text().trim()
+        val label = statLabels.entries.firstOrNull { stat.hasClass(it.key) }?.value
+        return when {
+            label != null && text.isNotEmpty() -> "$label: $text"
+            stat.hasClass("plus") -> "PS+"
+            else -> text.ifEmpty { null }
+        }
     }
 
     /** Reads the JSON answer that carries the table rows of a further page. */
@@ -176,53 +171,25 @@ class ProfileRepository(private val client: HttpClient = NetworkClient.client) {
     }
 
     private fun parseGames(doc: Document): GamesPage {
-        val games = mutableListOf<GameListRow>()
-        var hasMore = false
-        val tableRows = doc.select("table.zebra tr")
+        val rows = doc.select("table.zebra tr").mapNotNull { row -> row.selectFirst("a.title")?.let { row to it } }
+        // The last row can be a link that loads further pages.
+        val (links, games) = rows.partition { (_, title) -> title.text().contains("more games", ignoreCase = true) }
+        return GamesPage(games.map { (row, title) -> parseGame(row, title) }, hasMore = links.isNotEmpty())
+    }
 
-        for (row in tableRows) {
-            val titleNode = row.selectFirst("a.title")
-            if (titleNode != null) {
-                val title = titleNode.text()
-                if (title.contains("more games", ignoreCase = true)) {
-                    hasMore = true
-                    continue
-                }
-
-                val href = titleNode.attr("href") // e.g. /trophies/1234-game
-                val platforms = row.select("span.platform").joinToString(" ") { it.text() }
-                val progress = row.selectFirst("div.progress-bar span")?.text() ?: "0%"
-                val lastPlayed = row.select("td.typo-bottom").last()?.text()?.trim() ?: ""
-
-                var imageUrl = row.selectFirst("picture.game img, img")?.attr("src") ?: ""
-                if (imageUrl.startsWith("/")) imageUrl = "https://psnprofiles.com$imageUrl"
-
-                var earnedTrophies = ""
-                var totalTrophies = ""
-                val smallInfoNode = row.selectFirst(".small-info")
-                if (smallInfoNode != null) {
-                    val bTags = smallInfoNode.select("b")
-                    if (bTags.size >= 2) {
-                        earnedTrophies = bTags[0].text().trim()
-                        totalTrophies = bTags[1].text().trim()
-                    }
-                }
-
-                games.add(
-                    GameListRow(
-                        title = title,
-                        platform = platforms,
-                        progress = progress,
-                        lastPlayed = lastPlayed,
-                        gameIdUrl = href,
-                        imageUrl = imageUrl,
-                        earnedTrophies = earnedTrophies,
-                        totalTrophies = totalTrophies,
-                        hasPlatinum = row.hasClass("platinum")
-                    )
-                )
-            }
-        }
-        return GamesPage(games, hasMore)
+    private fun parseGame(row: Element, title: Element): GameListRow {
+        val trophies = row.selectFirst(".small-info")?.select("b").orEmpty().map { it.text().trim() }
+        val (earned, total) = if (trophies.size < 2) listOf("", "") else trophies
+        return GameListRow(
+            title = title.text(),
+            platform = row.select("span.platform").joinToString(" ") { it.text() },
+            progress = row.selectFirst("div.progress-bar span")?.text() ?: "0%",
+            lastPlayed = row.select("td.typo-bottom").lastOrNull()?.text().orEmpty().trim(),
+            gameIdUrl = title.attr("href"), // e.g. /trophies/1234-game
+            imageUrl = resolveUrl(row.selectFirst("picture.game img, img")?.attr("src").orEmpty()),
+            earnedTrophies = earned,
+            totalTrophies = total,
+            hasPlatinum = row.hasClass("platinum")
+        )
     }
 }
