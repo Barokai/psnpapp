@@ -2,12 +2,11 @@ package screens
 
 import GameFilter
 import GameList
+import GameListRow
 import GamesPage
 import ProfileOverview
 import ProfileRepository
 import UpdateStatus
-import androidx.compose.animation.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,24 +18,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
-import androidx.compose.material.pullrefresh.pullRefresh
-import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
+import components.Dot
 import components.EdgeShadow
 import components.GameFilterBar
 import components.GamesPlaceholder
@@ -44,11 +39,14 @@ import components.LoadPage
 import components.OnBack
 import components.PageErrorMessage
 import components.PageState
+import components.PullToRefresh
 import components.SavedCopyNotice
 import components.SavedGuideList
+import components.ScrollToTop
 import components.SearchField
 import components.guidesIcon
 import components.secondaryText
+import components.trophyDotColor
 import components.userMessage
 import filteredBy
 import io.kamel.image.KamelImage
@@ -147,15 +145,13 @@ private const val UPDATING = "Updating your profile…"
 private const val LOAD_AHEAD = 15
 
 class ProfileScreen : Screen {
-    @OptIn(androidx.compose.material.ExperimentalMaterialApi::class)
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.current
         val model = rememberScreenModel { ProfileModel() }
         val page = model.page
         LoadPage(page, model::fetch)
-        val profile = page.content?.profile
-        SaveGames(page.content)
+        val content = page.content
+        SaveGames(content)
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         val show = { filter: GameFilter, searchText: String? ->
@@ -166,206 +162,196 @@ class ProfileScreen : Screen {
         }
         OnBack(enabled = model.searchText != null) { show(model.filter, null) }
 
-        val pullRefreshState = rememberPullRefreshState(
-            refreshing = page.isReloading,
-            onRefresh = page::reload
-        )
-
         Column(Modifier.fillMaxWidth()) {
-            TopAppBar(
-                title = {
-                    val searchText = model.searchText
-                    if (searchText != null) {
-                        SearchField(searchText, "Search your games") { show(model.filter, it) }
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (profile?.avatarUrl != null) {
-                                KamelImage(
-                                    resource = { asyncPainterResource(data = profile.avatarUrl) },
-                                    contentDescription = "Avatar",
-                                    modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
-                                )
-                            }
-                            Text(profile?.psnId ?: "PSNPapp")
-                        }
-                    }
-                },
-                actions = {
-                    if (model.searchText != null) {
-                        IconButton(onClick = { show(model.filter, null) }) {
-                            Icon(imageVector = Icons.Default.Close, contentDescription = "Close search")
-                        }
-                        return@TopAppBar
-                    }
-                    if (profile != null) {
-                        IconButton(onClick = { show(model.filter, "") }) {
-                            Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
-                        }
-                    }
-                    if (savedGuides.isEnabled) {
-                        IconButton(onClick = { navigator?.push(SavedGuidesScreen()) }) {
-                            Icon(guidesIcon, contentDescription = "Guides on this device")
-                        }
-                    }
-                    IconButton(onClick = model::update, enabled = model.updateStatus == null) {
-                        if (model.updateStatus == null) {
-                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update Profile")
-                        } else {
-                            CircularProgressIndicator(
-                                Modifier.size(20.dp),
-                                LocalContentColor.current,
-                                strokeWidth = 2.dp
-                            )
-                        }
-                    }
-                    IconButton(onClick = { navigator?.push(SettingsScreen()) }) {
-                        Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
-                    }
-                }
-            )
-
-            model.updateStatus?.let { UpdateNotice(it) }
-            model.updateProblem?.let { UpdateNotice(it, onDismiss = { model.updateProblem = null }) }
-            val savedAt = page.content?.savedAt
-            val error = page.error
-            if (error != null) {
-                PageErrorMessage(error, page::reload)
-            } else if (savedAt != null) {
-                SavedCopyNotice(savedAt, page::reload)
-            }
-            if (page.error != null && page.content == null) SavedGuideList()
-
-            val games = page.content?.games(model.filter)
-            if (profile != null && games != null) {
-                val search = model.searchText.orEmpty()
-                val shownGames = remember(games.games, search) { games.games.matching(search) }
-                LoadMoreGames(games, listState, loadAll = search.isNotBlank())
-                Box(modifier = Modifier.fillMaxSize().pullRefresh(pullRefreshState)) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        // Synthesize the extracted ul.profile-bar explicitly over the Game List
-                        val barState = rememberLazyListState()
-                        Box {
-                            LazyRow(
-                                state = barState,
-                                modifier = Modifier.fillMaxWidth(),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                items(profile.barStats) { stat ->
-                                    val color = when {
-                                        stat.startsWith("Plat:") -> Color(0xFFB0BEC5)
-                                        stat.startsWith("Gold:") -> Color(0xFFFFD700)
-                                        stat.startsWith("Silver:") -> Color(0xFFC0C0C0)
-                                        stat.startsWith("Bronze:") -> Color(0xFFCD7F32)
-                                        else -> Color.Transparent
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        if (color != Color.Transparent) {
-                                            Box(modifier = Modifier.size(10.dp).background(color, CircleShape))
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                        }
-                                        Text(
-                                            text = stat,
-                                            style = MaterialTheme.typography.subtitle2,
-                                            color = if (color !=
-                                                Color.Transparent
-                                            ) {
-                                                MaterialTheme.colors.secondaryText
-                                            } else {
-                                                MaterialTheme.colors.primary
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                            if (barState.canScrollForward) EdgeShadow(toRight = true)
-                            if (barState.canScrollBackward) EdgeShadow(toRight = false)
-                        }
+            ProfileBar(model, content?.profile, onSearch = { show(model.filter, it) })
+            Notices(model)
+            val games = content?.games(model.filter)
+            if (games != null) {
+                PullToRefresh(page) {
+                    Column(Modifier.fillMaxSize()) {
+                        ProfileStats(content.profile.barStats)
                         Divider()
                         GameFilterBar(model.filter) { show(it, model.searchText) }
                         Divider()
-
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            state = listState,
-                            contentPadding = PaddingValues(bottom = 88.dp) // room for the scroll-to-top button
-                        ) {
-                            items(shownGames) { game ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl))
-                                    }.padding(16.dp)
-                                ) {
-                                    // Safe Image Load preventing Ktor Malformed Exceptions
-                                    if (game.imageUrl.startsWith("http")) {
-                                        KamelImage(
-                                            resource = { asyncPainterResource(data = game.imageUrl) },
-                                            contentDescription = "Game Image",
-                                            modifier = Modifier.size(60.dp).padding(end = 16.dp)
-                                        )
-                                    }
-
-                                    Column(Modifier.weight(1f)) {
-                                        Text(game.title, style = MaterialTheme.typography.subtitle1)
-                                        Text(game.platform, style = MaterialTheme.typography.caption)
-                                        if (game.earnedTrophies.isNotEmpty() && game.totalTrophies.isNotEmpty()) {
-                                            Text(
-                                                "${game.earnedTrophies} of ${game.totalTrophies} Trophies",
-                                                style = MaterialTheme.typography.caption,
-                                                modifier = Modifier.padding(top = 4.dp)
-                                            )
-                                        }
-                                    }
-                                    Spacer(Modifier.width(16.dp))
-                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                                        Text(game.progress, color = MaterialTheme.colors.primary)
-                                        Text(game.lastPlayed, style = MaterialTheme.typography.caption)
-                                    }
-                                }
-                                Divider(startIndent = 16.dp)
-                            }
-                            if (games.canLoadMore && games.games.isEmpty()) {
-                                item { GamesPlaceholder("Loading games…") }
-                            } else if (games.hasMore) {
-                                item { MoreGamesFooter(games) }
-                            } else if (shownGames.isEmpty()) {
-                                item {
-                                    NoGamesFound(onShowAll = { show(GameFilter(), null) })
-                                }
-                            }
-                            if (page.content?.gamesAreMissing == true && !games.hasMore) {
-                                item { MissingGamesNotice() }
-                            }
-                        }
+                        Games(content, games, model.searchText.orEmpty(), listState) { show(GameFilter(), null) }
                     }
-
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = listState.firstVisibleItemIndex > 2,
-                            enter = fadeIn() + slideInVertically(initialOffsetY = { 50 }),
-                            exit = fadeOut() + slideOutVertically(targetOffsetY = { 50 }),
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            FloatingActionButton(
-                                onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
-                                backgroundColor = MaterialTheme.colors.primary,
-                                contentColor = MaterialTheme.colors.onPrimary
-                            ) {
-                                Icon(imageVector = Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
-                            }
-                        }
-                    }
-
-                    PullRefreshIndicator(
-                        refreshing = page.isReloading,
-                        state = pullRefreshState,
-                        modifier = Modifier.align(Alignment.TopCenter)
-                    )
+                    ScrollToTop(listState)
                 }
             } else if (page.error == null) {
                 GamesPlaceholder()
             }
+        }
+    }
+}
+
+/** The user's name, or the search field while [ProfileModel.searchText] is not null. */
+@Composable
+private fun ProfileBar(model: ProfileModel, profile: ProfileOverview?, onSearch: (String?) -> Unit) {
+    val searchText = model.searchText
+    if (searchText != null) {
+        TopAppBar(
+            title = { SearchField(searchText, "Search your games", onSearch) },
+            actions = {
+                IconButton(onClick = { onSearch(null) }) {
+                    Icon(imageVector = Icons.Default.Close, contentDescription = "Close search")
+                }
+            }
+        )
+    } else {
+        TopAppBar(title = { UserName(profile) }, actions = { ProfileActions(model, profile != null, onSearch) })
+    }
+}
+
+@Composable
+private fun UserName(profile: ProfileOverview?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (profile?.avatarUrl != null) {
+            KamelImage(
+                resource = { asyncPainterResource(data = profile.avatarUrl) },
+                contentDescription = "Avatar",
+                modifier = Modifier.size(32.dp).clip(CircleShape).padding(end = 8.dp)
+            )
+        }
+        Text(profile?.psnId ?: "PSNPapp")
+    }
+}
+
+@Composable
+private fun ProfileActions(model: ProfileModel, hasGames: Boolean, onSearch: (String?) -> Unit) {
+    val navigator = LocalNavigator.current
+    if (hasGames) {
+        IconButton(onClick = { onSearch("") }) {
+            Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
+        }
+    }
+    if (savedGuides.isEnabled) {
+        IconButton(onClick = { navigator?.push(SavedGuidesScreen()) }) {
+            Icon(guidesIcon, contentDescription = "Guides on this device")
+        }
+    }
+    IconButton(onClick = model::update, enabled = model.updateStatus == null) {
+        if (model.updateStatus == null) {
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Update Profile")
+        } else {
+            CircularProgressIndicator(Modifier.size(20.dp), LocalContentColor.current, strokeWidth = 2.dp)
+        }
+    }
+    IconButton(onClick = { navigator?.push(SettingsScreen()) }) {
+        Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings")
+    }
+}
+
+/** What the user should know about the update and about how old the games are. */
+@Composable
+private fun Notices(model: ProfileModel) {
+    val page = model.page
+    model.updateStatus?.let { UpdateNotice(it) }
+    model.updateProblem?.let { UpdateNotice(it, onDismiss = { model.updateProblem = null }) }
+    val savedAt = page.content?.savedAt
+    val error = page.error
+    if (error != null) {
+        PageErrorMessage(error, page::reload)
+    } else if (savedAt != null) {
+        SavedCopyNotice(savedAt, page::reload)
+    }
+    if (error != null && page.content == null) SavedGuideList()
+}
+
+@Composable
+private fun ProfileStats(stats: List<String>) {
+    val state = rememberLazyListState()
+    Box {
+        LazyRow(
+            state = state,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(stats) { ProfileStat(it) }
+        }
+        if (state.canScrollForward) EdgeShadow(toRight = true)
+        if (state.canScrollBackward) EdgeShadow(toRight = false)
+    }
+}
+
+/** The names of the trophy types in [ProfileOverview.barStats]. */
+private val trophyStats = mapOf("Plat" to "Platinum", "Gold" to "Gold", "Silver" to "Silver", "Bronze" to "Bronze")
+
+@Composable
+private fun ProfileStat(stat: String) {
+    val trophyType = trophyStats[stat.substringBefore(":", missingDelimiterValue = "")]
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (trophyType != null) {
+            Dot(trophyDotColor(trophyType))
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(
+            text = stat,
+            style = MaterialTheme.typography.subtitle2,
+            color = with(MaterialTheme.colors) { if (trophyType != null) secondaryText else primary }
+        )
+    }
+}
+
+/** The [games] that match [search], and below them what else there is to know about the list. */
+@Composable
+private fun ColumnScope.Games(
+    content: ProfileModel.Content,
+    games: GameList,
+    search: String,
+    listState: LazyListState,
+    onShowAll: () -> Unit
+) {
+    val navigator = LocalNavigator.current
+    val shownGames = remember(games.games, search) { games.games.matching(search) }
+    LoadMoreGames(games, listState, loadAll = search.isNotBlank())
+    LazyColumn(
+        modifier = Modifier.weight(1f),
+        state = listState,
+        contentPadding = PaddingValues(bottom = 88.dp) // room for the scroll-to-top button
+    ) {
+        items(shownGames) { game ->
+            GameRow(game, onClick = { navigator?.push(GameTrophiesScreen(game.title, game.gameIdUrl)) })
+            Divider(startIndent = 16.dp)
+        }
+        if (games.canLoadMore && games.games.isEmpty()) {
+            item { GamesPlaceholder("Loading games…") }
+        } else if (games.hasMore) {
+            item { MoreGamesFooter(games) }
+        } else if (shownGames.isEmpty()) {
+            item { NoGamesFound(onShowAll) }
+        }
+        if (content.gamesAreMissing && !games.hasMore) item { MissingGamesNotice() }
+    }
+}
+
+@Composable
+private fun GameRow(game: GameListRow, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp)) {
+        // Some games have no picture.
+        if (game.imageUrl.startsWith("http")) {
+            KamelImage(
+                resource = { asyncPainterResource(data = game.imageUrl) },
+                contentDescription = "Game Image",
+                modifier = Modifier.size(60.dp).padding(end = 16.dp)
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(game.title, style = MaterialTheme.typography.subtitle1)
+            Text(game.platform, style = MaterialTheme.typography.caption)
+            if (game.earnedTrophies.isNotEmpty() && game.totalTrophies.isNotEmpty()) {
+                Text(
+                    "${game.earnedTrophies} of ${game.totalTrophies} Trophies",
+                    style = MaterialTheme.typography.caption,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(game.progress, color = MaterialTheme.colors.primary)
+            Text(game.lastPlayed, style = MaterialTheme.typography.caption)
         }
     }
 }

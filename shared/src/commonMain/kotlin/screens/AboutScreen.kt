@@ -10,13 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,7 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
+import components.TitleBar
 import components.rememberAppVersion
 import components.secondaryText
 
@@ -32,16 +27,8 @@ import components.secondaryText
 class AboutScreen : Screen {
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.current
         Column(Modifier.fillMaxSize()) {
-            TopAppBar(
-                title = { Text("About PSNPapp") },
-                navigationIcon = {
-                    IconButton(onClick = { navigator?.pop() }) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
+            TitleBar("About PSNPapp")
             Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
                 Section(
                     "Unofficial app for PSNProfiles",
