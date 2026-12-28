@@ -45,4 +45,10 @@ class SessionCookiesTest {
         site("session=x").get("https://psnprofiles.com/")
         assertEquals(null, stored)
     }
+
+    @Test
+    fun dropsCookiesThatHaveExpired() = runTest {
+        site("session=x; expires=Thu, 01 Jan 2015 00:00:00 GMT; path=/").get("https://psnprofiles.com/")
+        assertEquals("remember=me", stored)
+    }
 }

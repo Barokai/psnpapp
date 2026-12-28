@@ -85,4 +85,16 @@ class GameParserTest {
             details
         )
     }
+
+    @Test
+    fun aPageWithoutProgressAndStatsHasNone() {
+        val nothing = GameDetails(null, null, 0, 0, null, 0, null, emptyList(), 0, 0, 0, 0, 0, 0)
+        assertEquals(nothing, parseGame("<p>hi</p>").details)
+        assertEquals(
+            nothing.copy(rank = ""),
+            parseGame(
+                """<table class="box"><tr><td><span class="small-info"><b>?</b></span></td></tr></table>"""
+            ).details
+        )
+    }
 }

@@ -64,4 +64,28 @@ class ProfileParserTest {
         val games = ProfileRepository().parseProfile("""<table class="zebra">$rows</table>""", farmer).games.games
         assertEquals(listOf("earned"), games.filter { it.hasPlatinum }.map { it.title })
     }
+
+    @Test
+    fun namesEveryStatThatHasAValue() {
+        val stats = ProfileRepository().parseProfile(
+            """<ul class="profile-bar"><li class="platinum">1</li><li class="gold">2</li><li class="silver">3</li>
+            <li class="bronze">4</li><li class="total">10</li><li class="level">5</li><li class="plus"></li>
+            <li class="silver"></li><li class="total"> </li><li></li></ul>""",
+            farmer
+        ).barStats
+        assertEquals(listOf("Plat: 1", "Gold: 2", "Silver: 3", "Bronze: 4", "Total: 10", "Level: 5", "PS+"), stats)
+    }
+
+    @Test
+    fun aGameCanLackEverythingButItsTitle() {
+        val games = ProfileRepository().parseProfile(
+            """<table class="zebra"><tr><th>Games</th></tr><tr><td><a class="title" href="/trophies/1-moon">Moon</a>
+            <div class="small-info">No trophies</div></td></tr></table>""",
+            farmer
+        ).games
+        assertEquals(
+            GamesPage(listOf(GameListRow("Moon", "", "0%", "", "/trophies/1-moon", "", "", "", false)), false),
+            games
+        )
+    }
 }

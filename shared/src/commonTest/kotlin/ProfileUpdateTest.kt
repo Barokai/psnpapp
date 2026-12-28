@@ -8,7 +8,6 @@ import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import repository.PageError
 
@@ -62,7 +61,7 @@ class ProfileUpdateTest {
         val update = requests.single { it.url.encodedPath == "/xhr/update" }
         assertEquals(HttpMethod.Post, update.method)
         assertEquals("t0ken", update.headers["X-CSRF-TOKEN"])
-        assertTrue("psnId=farmer_1" in update.body.toByteArray().decodeToString())
+        assertEquals("psnId=farmer_1&g-recaptcha-response=", update.body.toByteArray().decodeToString())
     }
 
     @Test
@@ -78,7 +77,7 @@ class ProfileUpdateTest {
     @Test
     fun stopsAskingWhenTheQueueIsLong() = runTest {
         assertEquals(UpdateStatus.Waiting("In Queue"), site(queued, queued).updateProfile {})
-        assertTrue(requests.size < 50)
+        assertEquals(30, requests.count { it.url.encodedPath == "/xhr/update/status" })
     }
 
     @Test
