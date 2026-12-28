@@ -26,21 +26,13 @@ object AppSettings {
     /** The login browser's user agent; the session was created with it. */
     var userAgent: String?
         get() = settings.getStringOrNull("user_agent")
-        set(value) {
-            if (value != null) {
-                settings.putString("user_agent", value)
-            } else {
-                settings.remove("user_agent")
-            }
-        }
+        set(value) = settings.putOrRemove("user_agent", value)
 
     var sessionCookies: String?
         get() = settings.getStringOrNull("session_cookies")
-        set(value) {
-            if (value != null) {
-                settings.putString("session_cookies", value)
-            } else {
-                settings.remove("session_cookies")
-            }
-        }
+        set(value) = settings.putOrRemove("session_cookies", value)
 }
+
+/** Null means that nothing is stored. */
+internal fun Settings.putOrRemove(key: String, value: String?) =
+    if (value != null) putString(key, value) else remove(key)

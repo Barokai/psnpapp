@@ -1,12 +1,7 @@
 import com.russhwolf.settings.Settings
-import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsBytes
-import io.ktor.http.isSuccess
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -63,24 +58,12 @@ class LastProfile(
                 null
             }
         }
-        private set(value) {
-            if (value != null) {
-                settings.putString("last_profile", Json.encodeToString(value))
-            } else {
-                settings.remove("last_profile")
-            }
-        }
+        private set(value) = settings.putOrRemove("last_profile", value?.let { Json.encodeToString(it) })
 
     var problem: RefreshProblem?
         get() = settings.getStringOrNull("last_profile_problem")
             ?.let { name -> RefreshProblem.entries.find { it.name == name } }
-        private set(value) {
-            if (value != null) {
-                settings.putString("last_profile_problem", value.name)
-            } else {
-                settings.remove("last_profile_problem")
-            }
-        }
+        private set(value) = settings.putOrRemove("last_profile_problem", value?.name)
 
     /** Whether widgets should load the profile again by themselves. */
     val isOld: Boolean
@@ -151,14 +134,3 @@ private fun ProfileOverview.toSnapshot(time: Long) = ProfileSnapshot(
     },
     updatedAt = time
 )
-
-private val imageClient by lazy { HttpClient() }
-
-/** Loads a picture without the session, which image servers do not need. Null if that fails. */
-suspend fun loadImage(url: String): ByteArray? = try {
-    imageClient.get(url).takeIf { it.status.isSuccess() }?.bodyAsBytes()
-} catch (e: CancellationException) {
-    throw e
-} catch (_: Exception) {
-    null
-}
